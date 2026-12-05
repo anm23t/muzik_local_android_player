@@ -41,9 +41,21 @@ internal class MediaControllerPlayer
         private val _state = MutableStateFlow(PlayerState())
         override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
-        private var controller: MediaController? = null
-        private var connecting = false
-        private val pending = ArrayDeque<(MediaController) -> Unit>()
+        /** Reconnects when the service has ended, so commands never go to a dead controller (task 2.6.2). */
+        private val connection: ControllerConnection<MediaController> =
+            ControllerConnection(
+                connector = { onResult -> buildController(context, controllerListener, onResult) },
+                isAlive = MediaController::isConnected,
+                release = MediaController::release,
+                onConnected = ::onControllerConnected,
+                onLost = { player ->
+                    // The service ended: nothing plays any more; the track stays on screen until the next connection.
+                    player.removeListener(listener)
+                    positionJob?.cancel()
+                    restored = false
+                    _state.update { it.copy(isPlaying = false) }
+                },
+            )
         private var positionJob: Job? = null
 
         /** Saving starts only after the previous run was restored, otherwise an empty queue would overwrite it. */
@@ -68,7 +80,7 @@ internal class MediaControllerPlayer
 
                 override fun onPlayerError(error: PlaybackException) {
                     // A broken file must not stop the queue: move on to the next track.
-                    val player = controller ?: return
+                    val player = connection.current ?: return
                     if (player.hasNextMediaItem()) {
                         player.seekToNextMediaItem()
                         player.prepare()
@@ -82,30 +94,26 @@ internal class MediaControllerPlayer
                 }
             }
 
-        override fun connect() = withController { }
-
-        private fun withController(action: (MediaController) -> Unit) {
-            controller?.let(action) ?: run {
-                pending += action
-                if (connecting) return
-                connecting = true
-                val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-                val future = MediaController.Builder(context, token).buildAsync()
-                future.addListener({
-                    val connected = future.get()
-                    controller = connected
-                    connected.addListener(listener)
-                    publish(connected, queueChanged = true)
-                    if (connected.isPlaying) positionJob = scope.launch { trackPosition() }
-                    scope.launch { restoreIfEmpty(connected) }
-                }, Runnable::run)
+        private val controllerListener: MediaController.Listener =
+            object : MediaController.Listener {
+                override fun onDisconnected(controller: MediaController) = connection.onDisconnected(controller)
             }
+
+        override fun connect() = connection.send { }
+
+        private fun onControllerConnected(player: MediaController) {
+            player.addListener(listener)
+            publish(player, queueChanged = true)
+            if (player.isPlaying) positionJob = scope.launch { trackPosition() }
+            scope.launch { restoreIfEmpty(player) }
         }
 
         private suspend fun restoreIfEmpty(player: MediaController) {
             if (player.mediaItemCount == 0) restore(player)
+            // Lost while restoring: the next connection restores again.
+            if (connection.current !== player) return
             restored = true
-            while (pending.isNotEmpty()) pending.removeFirst()(player)
+            connection.runPending()
         }
 
         private suspend fun restore(player: MediaController) {
@@ -126,7 +134,7 @@ internal class MediaControllerPlayer
             startIndex: Int,
             playlistId: Long?,
             generatedKind: String?,
-        ) = withController { player ->
+        ) = connection.send { player ->
             val items = tracks.map { it.toMediaItem(playlistId, generatedKind) }
             if (player.shuffleModeEnabled) {
                 // A new queue with shuffle on: the chosen track first, the rest shuffled.
@@ -140,16 +148,16 @@ internal class MediaControllerPlayer
             player.play()
         }
 
-        override fun togglePlayPause() = withController { if (it.isPlaying) it.pause() else it.play() }
+        override fun togglePlayPause() = connection.send { if (it.isPlaying) it.pause() else it.play() }
 
-        override fun next() = withController { it.seekToNextMediaItem() }
+        override fun next() = connection.send { it.seekToNextMediaItem() }
 
-        override fun previous() = withController { it.seekToPreviousMediaItem() }
+        override fun previous() = connection.send { it.seekToPreviousMediaItem() }
 
-        override fun seekTo(positionMs: Long) = withController { it.seekTo(positionMs) }
+        override fun seekTo(positionMs: Long) = connection.send { it.seekTo(positionMs) }
 
         override fun playNext(track: Track) =
-            withController { player ->
+            connection.send { player ->
                 if (player.mediaItemCount == 0) {
                     play(listOf(track), 0)
                 } else {
@@ -158,12 +166,12 @@ internal class MediaControllerPlayer
             }
 
         override fun addToQueue(track: Track) =
-            withController { player ->
+            connection.send { player ->
                 if (player.mediaItemCount == 0) play(listOf(track), 0) else player.addMediaItem(track.toMediaItem())
             }
 
         override fun skipTo(index: Int) =
-            withController {
+            connection.send {
                 if (index in 0 until it.mediaItemCount) {
                     it.seekTo(index, 0)
                     it.play()
@@ -173,16 +181,16 @@ internal class MediaControllerPlayer
         override fun moveQueueItem(
             from: Int,
             to: Int,
-        ) = withController {
+        ) = connection.send {
             if (from in 0 until it.mediaItemCount && to in 0 until it.mediaItemCount) it.moveMediaItem(from, to)
         }
 
         override fun removeQueueItem(index: Int) =
-            withController {
+            connection.send {
                 if (index in 0 until it.mediaItemCount) it.removeMediaItem(index)
             }
 
-        override fun toggleShuffle() = withController { it.shuffleModeEnabled = !it.shuffleModeEnabled }
+        override fun toggleShuffle() = connection.send { it.shuffleModeEnabled = !it.shuffleModeEnabled }
 
         /**
          * Reorders the queue after the shuffle flag changed, whoever changed it (this app or a Bluetooth control).
@@ -205,7 +213,7 @@ internal class MediaControllerPlayer
         }
 
         override fun cycleRepeatMode() =
-            withController {
+            connection.send {
                 it.repeatMode =
                     when (it.repeatMode.toRepeatMode()) {
                         RepeatMode.OFF -> Player.REPEAT_MODE_ALL
@@ -217,7 +225,7 @@ internal class MediaControllerPlayer
         private suspend fun trackPosition() {
             var ticks = 0
             while (true) {
-                controller?.let { player ->
+                connection.current?.let { player ->
                     updatePosition(player)
                     if (restored && ++ticks % SAVE_EVERY_TICKS == 0) save(player)
                 }
@@ -308,6 +316,17 @@ internal class MediaControllerPlayer
                 )
         }
     }
+
+/** Connects to [PlaybackService] and reports the controller, or why it could not connect. */
+private fun buildController(
+    context: Context,
+    listener: MediaController.Listener,
+    onResult: (Result<MediaController>) -> Unit,
+) {
+    val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+    val future = MediaController.Builder(context, token).setListener(listener).buildAsync()
+    future.addListener({ onResult(runCatching { future.get() }) }, Runnable::run)
+}
 
 /** Id of a queue item not made by this app; such items never match an original position. */
 private const val UNKNOWN_ID = -1L
