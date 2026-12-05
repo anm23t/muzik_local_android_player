@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.muzzzlo.player.core.designsystem.component.ArtistChoice
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.designsystem.gesture.AxisSwipe
@@ -241,8 +240,7 @@ private val LineGap = MuzzzloDimens.SmallGap
 @Composable
 internal fun CompactTitle(
     state: PlayerState,
-    loadArtists: suspend (Long) -> List<ArtistChoice>,
-    onOpenArtist: (Long) -> Unit,
+    links: TitleLinks,
     onCoverClick: () -> Unit,
     coverModifier: Modifier = Modifier,
 ) {
@@ -262,6 +260,6 @@ internal fun CompactTitle(
                     .clickable(onClickLabel = description, onClick = onCoverClick),
             placeholderShape = MuzzzloDimens.TileShape,
         )
-        TrackTitle(state, loadArtists, onOpenArtist, Modifier.weight(1f), compact = true)
+        TrackTitle(state, links, Modifier.weight(1f), compact = true)
     }
 }

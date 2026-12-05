@@ -7,6 +7,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,7 +75,7 @@ private const val PLAYER_COVER_ASPECT = 316f / 319f
 
 /**
  * Full screen player (1:3): cover, title, artists, progress, controls and the bottom menu
- * (artists, albums, queue, home). Each artist of the track opens their card.
+ * (artists, albums, queue, home). The title opens the album of the track, each artist opens their card.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -115,6 +116,7 @@ fun PlayerScreen(
 
     val coverLift = rememberCoverLift(lyricsViewModel, onSheetDrag, onSheetRelease)
     val lyrics = lyricsState.lyrics
+    val titleLinks = TitleLinks(viewModel::artistChoices, onOpenArtist, viewModel::albumOf, onOpenAlbum)
 
     ScreenFrame(modifier.swipeGestures(vertical = closeSwipe), spacing = MuzzzloDimens.SmallGap) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -174,8 +176,7 @@ fun PlayerScreen(
                         Spacer(Modifier.height(MuzzzloDimens.SmallGap))
                         CompactTitle(
                             state,
-                            viewModel::artistChoices,
-                            onOpenArtist,
+                            titleLinks,
                             onCoverClick = lyricsViewModel::onToggle,
                             coverModifier = sharedCover,
                         )
@@ -217,7 +218,7 @@ fun PlayerScreen(
                             )
                         }
                         sleepBadge()
-                        TrackTitle(state, viewModel::artistChoices, onOpenArtist)
+                        TrackTitle(state, titleLinks)
                     }
                 }
             }
@@ -271,11 +272,18 @@ private data class ShownTrack(
     val artists: List<String>,
 )
 
+/** Where the title leads: a tap on the name of the track opens its album, a tap on the artists their cards. */
+internal class TitleLinks(
+    val loadArtists: suspend (Long) -> List<ArtistChoice>,
+    val onOpenArtist: (Long) -> Unit,
+    val loadAlbum: suspend (Long) -> Long?,
+    val onOpenAlbum: (Long) -> Unit,
+)
+
 @Composable
 internal fun TrackTitle(
     state: PlayerState,
-    loadArtists: suspend (Long) -> List<ArtistChoice>,
-    onOpenArtist: (Long) -> Unit,
+    links: TitleLinks,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
@@ -283,11 +291,12 @@ internal fun TrackTitle(
     val scope = rememberCoroutineScope()
     var choices by remember { mutableStateOf<List<ArtistChoice>?>(null) }
     choices?.let { artists ->
-        ArtistPickerMenu(artists = artists, onPick = { onOpenArtist(it.id) }, onDismiss = { choices = null })
+        ArtistPickerMenu(artists = artists, onPick = { links.onOpenArtist(it.id) }, onDismiss = { choices = null })
     }
     val textAlign = if (compact) TextAlign.Start else TextAlign.Center
     val titleStyle = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
     val alignment = if (compact) Alignment.Start else Alignment.CenterHorizontally
+    val openAlbumLabel = stringResource(R.string.player_open_album)
     Column(modifier.fillMaxWidth(), horizontalAlignment = alignment) {
         // A new track fades in over the old one (task 2.0.9); a new rating of the same track does not.
         Crossfade(
@@ -301,6 +310,17 @@ internal fun TrackTitle(
                     text = shown?.title ?: stringResource(R.string.player_nothing_playing),
                     style = titleStyle,
                     color = MuzzzloColors.TextPrimary,
+                    // The title looks like plain text, as in the mockup, so the tap draws no ripple.
+                    modifier =
+                        Modifier.clickable(
+                            interactionSource = null,
+                            indication = null,
+                            enabled = shown != null,
+                            onClickLabel = openAlbumLabel,
+                        ) {
+                            val id = shown?.id ?: return@clickable
+                            scope.launch { links.loadAlbum(id)?.let(links.onOpenAlbum) }
+                        },
                     textAlign = textAlign,
                 )
                 Spacer(Modifier.height(MuzzzloDimens.SmallGap))
@@ -310,8 +330,8 @@ internal fun TrackTitle(
                     onClick = {
                         if (shown != null) {
                             scope.launch {
-                                when (val tap = ArtistTap.of(loadArtists(shown.id))) {
-                                    is ArtistTap.Open -> onOpenArtist(tap.artist.id)
+                                when (val tap = ArtistTap.of(links.loadArtists(shown.id))) {
+                                    is ArtistTap.Open -> links.onOpenArtist(tap.artist.id)
                                     is ArtistTap.Choose -> choices = tap.artists
                                     ArtistTap.Nothing -> Unit
                                 }

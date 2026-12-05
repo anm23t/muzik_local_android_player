@@ -52,6 +52,12 @@ class PlayerViewModel
         suspend fun artistChoices(trackId: Long): List<ArtistChoice> =
             library.artistsOfTrack(trackId).map { ArtistChoice(it.id, it.name, it.photoPath) }
 
+        /**
+         * The album a tap on the track title opens; null when the track has none. Asked from the library, because
+         * the queue holds the track as it was added and its album may have changed in the tags since.
+         */
+        suspend fun albumOf(trackId: Long): Long? = library.tracksByIds(listOf(trackId)).firstOrNull()?.albumId
+
         /** "Add to playlist" of the track menu. */
         fun addToPlaylist(trackId: Long): AddToPlaylist = playlists.addToPlaylist(viewModelScope, trackId)
 

@@ -9,9 +9,10 @@ import org.muzzzlo.player.core.model.ArtistRef
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.Track
 
-/** Library that knows only the artists of tracks, which is all the player asks it. */
+/** Library that knows tracks by id and their artists, which is all the player asks it. */
 class FakeLibrary(
     private val artistsByTrack: Map<Long, List<ArtistRef>> = emptyMap(),
+    private val tracks: List<Track> = emptyList(),
 ) : LibraryRepository {
     override fun observeTracks(): Flow<List<Track>> = emptyFlow()
 
@@ -36,7 +37,7 @@ class FakeLibrary(
 
     override suspend fun removeArtistPhoto(artistId: Long) = Unit
 
-    override suspend fun tracksByIds(ids: List<Long>): List<Track> = emptyList()
+    override suspend fun tracksByIds(ids: List<Long>): List<Track> = tracks.filter { it.id in ids }
 
     override suspend fun scan() = Unit
 }

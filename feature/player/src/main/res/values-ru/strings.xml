@@ -33,4 +33,5 @@
     </plurals>
     <string name="player_lyrics">Текст</string>
     <string name="player_show_cover">Показать обложку</string>
+    <string name="player_open_album">Открыть альбом</string>
 </resources>
