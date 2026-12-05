@@ -103,7 +103,7 @@ internal class CrossfadePlayer(
                 .setPlayerError(deck.playerError)
                 .setRepeatMode(deck.repeatMode)
                 .setShuffleModeEnabled(shuffleEnabled)
-                .setIsLoading(deck.isLoading)
+                .setIsLoading(isLoadingIn(deck.playbackState, deck.isLoading))
                 .setAudioAttributes(deck.audioAttributes)
                 .setVolume(volume)
                 .setPlaylist(deck.currentTimeline, deck.currentTracks, deck.mediaMetadata)
@@ -474,6 +474,15 @@ private fun ExoPlayer.messageAt(
         .send()
 
 private fun done(): ListenableFuture<*> = Futures.immediateVoidFuture()
+
+/**
+ * The loading flag of the player in [playbackState]. Media3 rejects a loading player that is stopped or ended, while
+ * a deck may still report the flag right after `stop()`.
+ */
+internal fun isLoadingIn(
+    playbackState: Int,
+    deckIsLoading: Boolean,
+): Boolean = deckIsLoading && playbackState != Player.STATE_IDLE && playbackState != Player.STATE_ENDED
 
 /** The session commands the player supports, as far as the deck allows them now. */
 @UnstableApi
