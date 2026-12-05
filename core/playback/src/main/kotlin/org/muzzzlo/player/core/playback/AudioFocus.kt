@@ -36,6 +36,48 @@ internal fun focusChangeOf(change: Int): FocusChange? =
 internal fun FocusChange.under(action: TransientFocusAction): FocusChange =
     if (this == FocusChange.DUCK && action == TransientFocusAction.PAUSE) FocusChange.PAUSE else this
 
+/** What a Play press gets from the audio focus. */
+internal enum class FocusAnswer {
+    /** The player may play; a pause that waited for the focus is over. */
+    GRANTED,
+
+    /** Refused: the player stays paused. */
+    REFUSED,
+
+    /** Refused while a pause waits for the focus: nothing changes, `AUDIOFOCUS_GAIN` may still end it. */
+    KEEP_WAITING,
+}
+
+/**
+ * Whether the player holds the focus, over the system calls [ask] (true when granted) and [giveBack].
+ *
+ * A held focus is not asked for twice, except while a pause waits for it: the promised `AUDIOFOCUS_GAIN` may never
+ * come, so a Play press must be able to take the focus back (task 2.6.3).
+ */
+internal class FocusHold(
+    private val ask: () -> Boolean,
+    private val giveBack: () -> Unit,
+) {
+    private var held = false
+
+    /** A Play press; [waiting] while the playback waits out a short loss of the focus. */
+    fun play(waiting: Boolean): FocusAnswer {
+        if (held && !waiting) return FocusAnswer.GRANTED
+        if (ask()) {
+            held = true
+            return FocusAnswer.GRANTED
+        }
+        return if (waiting) FocusAnswer.KEEP_WAITING else FocusAnswer.REFUSED
+    }
+
+    /** Gives the focus back, if held. */
+    fun abandon() {
+        if (!held) return
+        giveBack()
+        held = false
+    }
+}
+
 /**
  * Audio focus of the whole player. The two decks of [CrossfadePlayer] run without their own focus handling,
  * otherwise each request of one deck would take the focus from the other (docs/decisions/011-crossfade.md).
@@ -58,18 +100,15 @@ internal class AudioFocus(
             .setWillPauseWhenDucked(false)
             .setOnAudioFocusChangeListener({ change -> focusChangeOf(change)?.let(onChange) }, handler)
             .build()
-    private var held = false
+    private val hold =
+        FocusHold(
+            ask = { audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED },
+            giveBack = { audioManager.abandonAudioFocusRequest(request) },
+        )
 
-    /** Asks for the focus; true when the player may play. */
-    fun request(): Boolean {
-        if (!held) held = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        return held
-    }
+    /** Asks for the focus on a Play press, see [FocusHold.play]. */
+    fun play(waiting: Boolean): FocusAnswer = hold.play(waiting)
 
     /** Gives the focus back, if held. */
-    fun abandon() {
-        if (!held) return
-        audioManager.abandonAudioFocusRequest(request)
-        held = false
-    }
+    fun abandon() = hold.abandon()
 }
