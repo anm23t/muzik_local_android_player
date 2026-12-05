@@ -80,7 +80,7 @@ internal class MediaControllerPlayer
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    connection.current?.let(::onBrokenTrack)
+                    connection.current?.moveOnFromBrokenTrack(errorSkips)
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -88,21 +88,6 @@ internal class MediaControllerPlayer
                     if (isPlaying) positionJob = scope.launch { trackPosition() }
                 }
             }
-
-        /**
-         * A broken file must not stop the queue: move on to the next track, playing or paused as before. The message
-         * about the file stays when there is nowhere left to go.
-         */
-        private fun onBrokenTrack(player: Player) {
-            when (errorSkips.onError(player.hasNextMediaItem(), player.mediaItemCount)) {
-                AfterError.SKIP -> {
-                    player.seekToNextMediaItem()
-                    player.prepare()
-                }
-                AfterError.STOP -> player.pause()
-                AfterError.STAY -> Unit
-            }
-        }
 
         private val controllerListener: MediaController.Listener =
             object : MediaController.Listener {
@@ -121,20 +106,13 @@ internal class MediaControllerPlayer
         private suspend fun restoreThenRunCommands(player: MediaController) {
             restoreIfStillEmpty(
                 isEmpty = { player.mediaItemCount == 0 },
-                load = { loadSavedQueue() },
+                load = { loadSavedQueue(store, library) },
                 apply = { (saved, tracks) -> applySavedQueue(player, saved, tracks) },
             )
             // Lost while restoring: the next connection restores again.
             if (connection.current !== player) return
             restored = true
             connection.onReady()
-        }
-
-        /** The saved playback with the tracks that still exist; null when there is nothing to restore. */
-        private suspend fun loadSavedQueue(): Pair<SavedPlayback, List<Track>>? {
-            val saved = store.load() ?: return null
-            val tracks = library.tracksByIds(saved.trackIds)
-            return if (tracks.isEmpty()) null else saved to tracks
         }
 
         private fun applySavedQueue(
@@ -352,6 +330,31 @@ private fun buildController(
     val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
     val future = MediaController.Builder(context, token).setListener(listener).buildAsync()
     future.addListener({ onResult(runCatching { future.get() }) }, Runnable::run)
+}
+
+/** The saved playback with the tracks that still exist; null when there is nothing to restore. */
+private suspend fun loadSavedQueue(
+    store: PlaybackStateStore,
+    library: LibraryRepository,
+): Pair<SavedPlayback, List<Track>>? {
+    val saved = store.load() ?: return null
+    val tracks = library.tracksByIds(saved.trackIds)
+    return if (tracks.isEmpty()) null else saved to tracks
+}
+
+/**
+ * A broken file must not stop the queue: moves on to the next track, playing or paused as before. When there is
+ * nowhere left to go, the message about the file stays.
+ */
+private fun Player.moveOnFromBrokenTrack(skips: ErrorSkips) {
+    when (skips.onError(hasNextMediaItem(), mediaItemCount)) {
+        AfterError.SKIP -> {
+            seekToNextMediaItem()
+            prepare()
+        }
+        AfterError.STOP -> pause()
+        AfterError.STAY -> Unit
+    }
 }
 
 /** Id of a queue item not made by this app; such items never match an original position. */

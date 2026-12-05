@@ -121,7 +121,12 @@ internal class CrossfadePlayer(
         val answer = if (playWhenReady) focus.play(waiting = focusPaused) else null
         // Refused during a call or the like: the pause goes on and ends by itself when the focus comes back.
         if (answer == FocusAnswer.KEEP_WAITING) return done()
-        if (answer == FocusAnswer.GRANTED) endFocusPause()
+        if (answer == FocusAnswer.GRANTED) {
+            // The focus is ours: a pause that waited for it is over, and so is a lowered volume.
+            focusPaused = false
+            duck = 1f
+            applyVolumes()
+        }
         val refused = answer == FocusAnswer.REFUSED
         this.playWhenReady = playWhenReady && !refused
         playWhenReadyReason = if (refused) FOCUS_LOSS else USER_REQUEST
@@ -240,7 +245,10 @@ internal class CrossfadePlayer(
 
     private fun onFocusChange(received: FocusChange) {
         when (received.under(transientFocus)) {
-            FocusChange.GAIN -> endFocusPause()
+            FocusChange.GAIN -> {
+                duck = 1f
+                focusPaused = false
+            }
             FocusChange.LOSS -> {
                 focusPaused = false
                 playWhenReady = false
@@ -253,13 +261,6 @@ internal class CrossfadePlayer(
         applyVolumes()
         applyPlayWhenReady()
         invalidateState()
-    }
-
-    /** The focus is ours: full volume, and a pause that waited for it is over. */
-    private fun endFocusPause() {
-        focusPaused = false
-        duck = 1f
-        applyVolumes()
     }
 
     /**
