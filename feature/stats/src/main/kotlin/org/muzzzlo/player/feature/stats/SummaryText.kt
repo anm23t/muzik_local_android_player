@@ -25,44 +25,45 @@ internal fun fittedScale(
     room: Int,
 ): Float = if (textWidth <= room || room <= 0) 1f else room.toFloat() / textWidth
 
-/** One centered line in [style], made smaller when it is wider than the slide. */
+/**
+ * Centered text in [style] that breaks only where [text] has a line break, made smaller when its widest line does
+ * not fit the slide.
+ */
 @Composable
-internal fun FittedLine(
+internal fun FittedText(
     text: String,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
     val measurer = rememberTextMeasurer()
+    val lines = text.count { it == '\n' } + 1
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
         val scale =
             remember(text, style, room, measurer) {
-                fittedScale(measurer.measure(text, style, softWrap = false, maxLines = 1).size.width, room)
+                fittedScale(measurer.measure(text, style, softWrap = false, maxLines = lines).size.width, room)
             }
         Text(
             text = text,
             style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale),
             color = color,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = lines,
             softWrap = false,
             overflow = TextOverflow.Visible,
         )
     }
 }
 
-/** The heading of a slide, up to two centered lines. */
+/** The heading of a slide: whole in its lines, never wrapped inside one or cut. */
 @Composable
-internal fun SlideTitle(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.displaySmall,
-        color = MuzzzloColors.TextPrimary,
-        textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
+internal fun SlideTitle(
+    text: String,
+    style: TextStyle = MaterialTheme.typography.displaySmall,
+    color: Color = MuzzzloColors.TextPrimary,
+) {
+    FittedText(text, style, color)
 }
 
 /** A text of a slide, centered, cut after [maxLines]. */
@@ -94,7 +95,7 @@ internal fun BigFigure(
     captionStyle: TextStyle = MaterialTheme.typography.titleSmall,
 ) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        FittedLine(value, valueStyle, MuzzzloTheme.accent.accent)
+        FittedText(value, valueStyle, MuzzzloTheme.accent.accent)
         SlideText(caption, captionStyle)
     }
 }

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -145,13 +147,36 @@ internal fun SlideRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = listOfNotNull(subtitle?.ifEmpty { null }, playsText(plays)).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MuzzzloColors.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            SlideRowDetails(subtitle?.ifEmpty { null }, playsText(plays))
         }
     }
+}
+
+/**
+ * "Artists · 9 plays"; when both do not fit one line the listens go under the artists, so they are never cut
+ * (task 2.6.11).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SlideRowDetails(
+    subtitle: String?,
+    plays: String,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.SmallGap)) {
+        if (subtitle != null) {
+            SlideRowDetail("$subtitle ·")
+        }
+        SlideRowDetail(plays)
+    }
+}
+
+@Composable
+private fun SlideRowDetail(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MuzzzloColors.TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }

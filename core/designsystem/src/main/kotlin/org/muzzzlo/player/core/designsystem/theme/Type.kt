@@ -72,9 +72,15 @@ object SummaryType {
     /** The name of the period on the cover; lining figures, so the digits of a year are all one height. */
     val Hero = style(PlayfairDisplay, FontWeight.Bold, size = 120, lineHeight = 136).copy(fontFeatureSettings = "lnum")
 
-    /** A big number or name of a slide: the figures of the cover, the loudest month, the days of a streak. */
+    /** The heading of a year slide that says something about the listener, and the name of the loudest month. */
+    val Title = style(PlayfairDisplay, FontWeight.Bold, size = 52, lineHeight = 62)
+
+    /** A big number of a slide: the figures of the cover, the days of a streak. */
     val Figure = style(PlayfairDisplay, FontWeight.Bold, size = 64, lineHeight = 76)
 
     /** The words under such a number. */
     val Caption = style(Literata, FontWeight.Normal, size = 26, lineHeight = 34)
+
+    /** The words of the streak slide, which has room for larger ones. */
+    val Lead = style(Literata, FontWeight.Normal, size = 32, lineHeight = 40)
 }

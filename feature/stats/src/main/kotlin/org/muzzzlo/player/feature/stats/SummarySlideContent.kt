@@ -41,7 +41,8 @@ internal fun SummarySlideContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.padding(MuzzzloDimens.FrameInnerPadding),
+        // Narrow sides: the large headings of the owner's mockups need the width.
+        modifier.padding(horizontal = MuzzzloDimens.SmallGap, vertical = MuzzzloDimens.FrameInnerPadding),
         verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -68,7 +69,7 @@ internal fun SummarySlideContent(
 private fun ColumnScope.CoverSlide(summary: PeriodSummary) {
     Spacer(Modifier.weight(COVER_TOP))
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        FittedLine(periodTitle(summary.period), SummaryType.Hero, MuzzzloTheme.accent.accent)
+        FittedText(periodTitle(summary.period), SummaryType.Hero, MuzzzloTheme.accent.accent)
         SlideText(stringResource(R.string.summary_in_short), MaterialTheme.typography.headlineMedium)
         if (!summary.isFinished) {
             SlideText(

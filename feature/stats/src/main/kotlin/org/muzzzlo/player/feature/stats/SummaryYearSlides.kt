@@ -1,6 +1,7 @@
 package org.muzzzlo.player.feature.stats
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,7 @@ import org.muzzzlo.player.core.designsystem.component.ColumnBars
 import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.designsystem.theme.SummaryType
 import org.muzzzlo.player.core.model.DayRecordHighlight
 import org.muzzzlo.player.core.model.MonthsHighlight
@@ -29,7 +31,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 /** The cover of the track of a day takes at most this share of the width. */
-private const val DAY_COVER_SHARE = 0.62f
+private const val DAY_COVER_SHARE = 0.7f
 
 /**
  * The extra slides of a year summary (tasks 2.6.8, 2.6.11, no mockup, DESIGN.md, section 7). Every one has a title
@@ -77,7 +79,7 @@ private fun ColumnScope.DayRecordSlide(record: DayRecordHighlight) {
 /** The release year big, its listens and up to three of its tracks. */
 @Composable
 private fun ColumnScope.ReleaseYearSlide(release: ReleaseYearHighlight) {
-    SlideTitle(stringResource(R.string.summary_release_year_title))
+    SlideTitle(stringResource(R.string.summary_release_year_title), SummaryType.Title)
     BigFigure(
         value = release.year.toString(),
         caption = pluralStringResource(R.plurals.summary_release_year_plays, release.plays, release.plays),
@@ -96,12 +98,12 @@ private fun ColumnScope.NewArtistsSlide(fresh: NewArtistsHighlight) {
 /** The loudest month with its minutes and the time of every month as bars under it. */
 @Composable
 private fun ColumnScope.MonthsSlide(months: MonthsHighlight) {
-    SlideTitle(stringResource(R.string.summary_months_title))
+    SlideTitle(stringResource(R.string.summary_months_title), SummaryType.Title)
     val minutes = minutesOf(months.playedMs.first { it.first == months.top }.second)
     BigFigure(
         value = monthName(months.top),
         caption = pluralStringResource(R.plurals.summary_minutes, minutes, minutes),
-        valueStyle = SummaryType.Figure,
+        valueStyle = SummaryType.Title,
         captionStyle = MaterialTheme.typography.titleMedium,
     )
     val locale = LocalConfiguration.current.locales[0]
@@ -116,20 +118,18 @@ private fun ColumnScope.MonthsSlide(months: MonthsHighlight) {
 /** The longest streak: the number of days big and the dates it ran. */
 @Composable
 private fun StreakSlide(streak: StreakHighlight) {
-    FittedLine(
-        text = stringResource(R.string.summary_streak_title),
-        style = MaterialTheme.typography.displaySmall,
-        color = MuzzzloColors.TextPrimary,
-    )
-    BigFigure(
-        value = streak.days.toString(),
-        caption = pluralStringResource(R.plurals.summary_streak_caption, streak.days),
-        valueStyle = SummaryType.Figure,
-        captionStyle = SummaryType.Caption,
-    )
-    SlideText(
+    SlideTitle(stringResource(R.string.summary_streak_title), SummaryType.Title)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        FittedText(streak.days.toString(), SummaryType.Figure, MuzzzloTheme.accent.accent)
+        FittedText(
+            text = pluralStringResource(R.plurals.summary_streak_caption, streak.days),
+            style = SummaryType.Lead,
+            color = MuzzzloColors.TextPrimary,
+        )
+    }
+    FittedText(
         text = stringResource(R.string.summary_date_range, dayText(streak.first), dayText(streak.last)),
-        style = SummaryType.Caption,
+        style = SummaryType.Lead,
         color = MuzzzloColors.TextSecondary,
     )
 }

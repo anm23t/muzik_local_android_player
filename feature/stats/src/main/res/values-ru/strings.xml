@@ -71,7 +71,7 @@
         <item quantity="many">исполнителей, которых вы услышали впервые</item>
         <item quantity="other">исполнителя, которых вы услышали впервые</item>
     </plurals>
-    <string name="summary_months_title">Самый «громкий» месяц</string>
+    <string name="summary_months_title">Самый «громкий»\nмесяц</string>
     <string name="summary_day_part_morning">Утро</string>
     <string name="summary_day_part_afternoon">День</string>
     <string name="summary_day_part_evening">Вечер</string>

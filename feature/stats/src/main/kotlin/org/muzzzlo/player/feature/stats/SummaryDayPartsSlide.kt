@@ -18,6 +18,7 @@ import org.muzzzlo.player.core.designsystem.component.ProgressBar
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
+import org.muzzzlo.player.core.designsystem.theme.SummaryType
 import org.muzzzlo.player.core.model.DayPart
 import org.muzzzlo.player.core.model.DayPartsHighlight
 import kotlin.math.roundToInt
@@ -30,11 +31,7 @@ private const val DAY_PART_LABEL_SHARE = 0.3f
 /** The part of the day with the most listens as the heading and a bar with the share of every part. */
 @Composable
 internal fun DayPartsSlide(parts: DayPartsHighlight) {
-    FittedLine(
-        text = stringResource(topPartText(parts.top)),
-        style = MaterialTheme.typography.displaySmall,
-        color = MuzzzloTheme.accent.accent,
-    )
+    SlideTitle(stringResource(topPartText(parts.top)), SummaryType.Title, MuzzzloTheme.accent.accent)
     val total = parts.plays.values.sum().coerceAtLeast(1)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val labelWidth = maxWidth * DAY_PART_LABEL_SHARE
