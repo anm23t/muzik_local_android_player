@@ -51,6 +51,8 @@ data class SummaryArtist(
  * period is there.
  *
  * @property isFinished false for the period that is still running ("so far").
+ * @property plays the counted listens, repeats included.
+ * @property trackCount the different tracks among the listens, all of them and not only the places of the top.
  * @property favoriteGenre the genre with the most listens; null when no listened track has a genre.
  * @property highlights the extra slides of a year (task 2.6.8); null for other periods.
  */
@@ -58,6 +60,7 @@ data class PeriodSummary(
     val period: CalendarPeriod,
     val isFinished: Boolean,
     val plays: Int,
+    val trackCount: Int,
     val playedMs: Long,
     val tracks: List<SummaryTrack>,
     val albums: List<SummaryAlbum>,

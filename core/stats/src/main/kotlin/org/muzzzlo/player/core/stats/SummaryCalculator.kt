@@ -81,6 +81,7 @@ internal object SummaryCalculator {
             period = period,
             isFinished = isFinished,
             plays = listens.size,
+            trackCount = listens.distinctBy { it.trackKey }.size,
             playedMs = listens.sumOf { it.playedMs },
             tracks = topTracks(listens, trackArtists),
             albums = topAlbums(listens),

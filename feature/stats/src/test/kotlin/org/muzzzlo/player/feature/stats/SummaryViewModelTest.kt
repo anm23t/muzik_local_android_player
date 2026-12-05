@@ -47,7 +47,13 @@ class SummaryViewModelTest {
     private val album = SummaryAlbum(3, "Post", 4, 600_000)
     private val artist = SummaryArtist(1, "Björk", 4, 600_000, image = null)
     private val full =
-        PeriodSummary(month, true, 4, 600_000, listOf(track), listOf(album), listOf(artist), favoriteGenre = "Art pop")
+        PeriodSummary(
+            month, true, 4, 1, 600_000,
+            listOf(
+                track,
+            ),
+            listOf(album), listOf(artist), favoriteGenre = "Art pop",
+        )
 
     private val defaultPalette = listOf(1, 2, 3, 4)
     private val trackPalette = listOf(5, 6, 7, 8)

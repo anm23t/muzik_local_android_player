@@ -54,6 +54,23 @@ class SummaryCalculatorTest {
     }
 
     @Test
+    fun `the number of tracks counts each track once, a deleted one by its snapshot`() {
+        val listens =
+            listOf(
+                listen(1),
+                listen(1),
+                listen(2),
+                listen(null, title = "Gone", snapshot = listOf("A")),
+                listen(null, title = "Gone", snapshot = listOf("A")),
+                listen(null, title = "Gone", snapshot = listOf("B")),
+            )
+
+        assertEquals(4, calculate(listens)!!.trackCount)
+        // The tops keep five places, the number does not.
+        assertEquals(8, calculate((1L..8L).map { listen(it) })!!.trackCount)
+    }
+
+    @Test
     fun `few listens give as many places as there are`() {
         val summary = calculate(listOf(listen(1)), mapOf(1L to listOf(bjork)))!!
         assertEquals(1, summary.tracks.size)
