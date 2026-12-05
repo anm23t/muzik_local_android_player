@@ -2,6 +2,7 @@ package org.muzzzlo.player.feature.stats
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,7 @@ import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloMotion
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.model.PeriodSummary
 import org.muzzzlo.player.core.designsystem.R as DesignR
@@ -85,15 +87,16 @@ fun SummaryScreen(
         viewModel.onShareOpened()
     }
     val time = rememberSummaryClock()
-    // The background is recorded as a layer too: "Share" puts the slide over it where it is on the screen.
+    // The backdrop is recorded as a layer too: "Share" puts the slide over it where it is on the screen.
     val background = rememberGraphicsLayer()
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
+    val pager = rememberPagerState { state.slides.size }
     Box(modifier.fillMaxSize()) {
-        LiveBackground(
-            colors = state.palette.map(::Color),
-            timeSec = { time() },
-            colorAmount = { 1f },
-            dim = SUMMARY_DIM,
+        SummaryBackdrop(
+            palette = state.palette,
+            final = state.slides.getOrNull(pager.currentPage) == SummarySlide.FINAL,
+            hasSlides = state.summary != null,
+            time = time,
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -109,7 +112,7 @@ fun SummaryScreen(
             verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap),
         ) {
             if (summary != null) {
-                SummaryPager(state, summary, time, onBack) { slide, layer, slideOrigin ->
+                SummaryPager(state, summary, pager, onBack) { slide, layer, slideOrigin ->
                     val place = slideOrigin - screenOrigin
                     ScreenCapture(
                         background = background.toImageBitmap(),
@@ -132,16 +135,43 @@ fun SummaryScreen(
     }
 }
 
+/**
+ * What is behind the slides, over the whole screen: the live background and the effect of the current slide. The
+ * effect is not part of a slide, so the edges of a slide do not cut it (task 2.6.11).
+ */
+@Composable
+private fun SummaryBackdrop(
+    palette: List<Int>,
+    final: Boolean,
+    hasSlides: Boolean,
+    time: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier) {
+        LiveBackground(
+            colors = palette.map(::Color),
+            timeSec = { time() },
+            colorAmount = { 1f },
+            dim = SUMMARY_DIM,
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (hasSlides) {
+            Crossfade(final, animationSpec = MuzzzloMotion.timed<Float>(MuzzzloMotion.MEDIUM_MS), label = "effect") {
+                SlideEffect(final = it, timeSec = time, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
 @Composable
 private fun ColumnScope.SummaryPager(
     state: SummaryUiState,
     summary: PeriodSummary,
-    time: () -> Float,
+    pager: PagerState,
     onBack: () -> Unit,
     onShare: suspend (SummarySlide, GraphicsLayer, Offset) -> Unit,
 ) {
     val slides = state.slides
-    val pager = rememberPagerState { slides.size }
     val scope = rememberCoroutineScope()
     // Not state: the layers and their places only serve "Share" and must not recompose anything.
     val layers = remember { HashMap<Int, GraphicsLayer>() }
@@ -159,7 +189,6 @@ private fun ColumnScope.SummaryPager(
         SummarySlideContent(
             slide = slides[page],
             summary = summary,
-            timeSec = time,
             modifier =
                 Modifier
                     .fillMaxSize()

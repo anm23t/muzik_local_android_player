@@ -34,10 +34,13 @@ import org.muzzzlo.player.core.model.SummaryTrack
 /** A picture in a list never takes more than this share of the width, however tall the row is. */
 private const val PICTURE_MAX_WIDTH_SHARE = 0.28f
 
-/** Tracks as a ranked list over the rest of the slide. */
+/** Tracks as a ranked list; with [fill] it spreads over the rest of the slide. */
 @Composable
-internal fun ColumnScope.TrackList(tracks: List<SummaryTrack>) {
-    SlideList(tracks.size) { index, picture ->
+internal fun ColumnScope.TrackList(
+    tracks: List<SummaryTrack>,
+    fill: Boolean = true,
+) {
+    SlideList(tracks.size, fill) { index, picture ->
         val track = tracks[index]
         SlideRow(index + 1, track.title, track.artists.joinToString(", "), track.plays, picture) {
             SlideCover(track.trackId?.let { CoverSource.Track(it) }, it)
@@ -45,10 +48,13 @@ internal fun ColumnScope.TrackList(tracks: List<SummaryTrack>) {
     }
 }
 
-/** Artists as a ranked list over the rest of the slide. */
+/** Artists as a ranked list; with [fill] it spreads over the rest of the slide. */
 @Composable
-internal fun ColumnScope.ArtistList(artists: List<SummaryArtist>) {
-    SlideList(artists.size) { index, picture ->
+internal fun ColumnScope.ArtistList(
+    artists: List<SummaryArtist>,
+    fill: Boolean = true,
+) {
+    SlideList(artists.size, fill) { index, picture ->
         val artist = artists[index]
         SlideRow(index + 1, artist.name, subtitle = null, plays = artist.plays, pictureSize = picture) {
             ArtistPicture(artist, it)
@@ -59,14 +65,18 @@ internal fun ColumnScope.ArtistList(artists: List<SummaryArtist>) {
 /**
  * The rows of a list share the rest of the height of the slide (task 2.6.6): a row is as tall as one of
  * [PeriodSummary.TOP] places, so a short list keeps the look of a full one; the picture fills the row up to a share
- * of the width.
+ * of the width. The rows share a left edge and the list as wide as its widest row stands in the middle (task 2.6.11).
+ *
+ * @param fill takes all the room even when the rows do not; without it the list is as tall as its rows and the
+ *   slide can center it.
  */
 @Composable
 internal fun ColumnScope.SlideList(
     count: Int,
+    fill: Boolean = true,
     row: @Composable (index: Int, pictureSize: Dp) -> Unit,
 ) {
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+    BoxWithConstraints(Modifier.weight(1f, fill = fill).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         val gap = MuzzzloDimens.ContentGap
         val places = maxOf(count, PeriodSummary.TOP)
         // Never below zero: a slide squeezed by a large font would otherwise get a negative size and crash.
@@ -127,7 +137,7 @@ internal fun SlideRow(
             color = MuzzzloTheme.accent.accent,
         )
         picture(pictureSize)
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f, fill = false)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,

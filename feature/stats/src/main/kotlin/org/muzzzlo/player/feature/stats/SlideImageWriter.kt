@@ -31,8 +31,8 @@ internal const val SUMMARY_DIM = 0.35f
 private const val PNG_QUALITY = 100
 
 /**
- * What "Share" captured of the screen (task 2.6.6): the live background over the whole screen at that moment and the
- * current slide with its effect, with the place of the slide in the pixels of the background.
+ * What "Share" captured of the screen (task 2.6.6): the live background with the effect over the whole screen at that
+ * moment and the current slide, with the place of the slide in the pixels of the background.
  */
 class ScreenCapture(
     val background: ImageBitmap,

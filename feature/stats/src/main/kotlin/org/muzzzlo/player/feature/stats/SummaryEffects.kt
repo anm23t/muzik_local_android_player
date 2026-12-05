@@ -80,8 +80,8 @@ private class Glint(
  * The effect of a slide (task 2.6.6, assistant's decision): every slide has dim drifting dust over a still fine
  * grain; the final slide has its own, more visible one, large glints that rise and twinkle and a band of light that
  * passes over it every few seconds. Radial and linear gradients and points on a canvas, the same on every Android
- * version without AGSL. Positions are fixed by a seed, the motion is a pure function of [timeSec]; it is inside the
- * slide, so the shared picture has it too.
+ * version without AGSL. Positions are fixed by a seed, the motion is a pure function of [timeSec]; it covers the
+ * whole screen behind the slides, so nothing cuts it, and the shared picture takes it with the background.
  */
 @Composable
 internal fun SlideEffect(

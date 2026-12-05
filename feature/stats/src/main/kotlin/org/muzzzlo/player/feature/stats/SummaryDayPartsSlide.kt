@@ -3,9 +3,7 @@ package org.muzzzlo.player.feature.stats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import org.muzzzlo.player.core.designsystem.component.ProgressBar
-import org.muzzzlo.player.core.designsystem.component.SectionTitle
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
@@ -30,17 +27,14 @@ private const val PERCENT = 100
 /** The width of the names of the parts of the day, in shares of the slide. */
 private const val DAY_PART_LABEL_SHARE = 0.3f
 
-/** The part of the day with the most listens and a bar with the share of every part. */
+/** The part of the day with the most listens as the heading and a bar with the share of every part. */
 @Composable
-internal fun ColumnScope.DayPartsSlide(parts: DayPartsHighlight) {
-    SectionTitle(stringResource(R.string.summary_day_parts_title))
-    Spacer(Modifier.weight(1f))
-    Text(
+internal fun DayPartsSlide(parts: DayPartsHighlight) {
+    FittedLine(
         text = stringResource(topPartText(parts.top)),
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.displaySmall,
         color = MuzzzloTheme.accent.accent,
     )
-    Spacer(Modifier.weight(1f))
     val total = parts.plays.values.sum().coerceAtLeast(1)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val labelWidth = maxWidth * DAY_PART_LABEL_SHARE
@@ -50,7 +44,6 @@ internal fun ColumnScope.DayPartsSlide(parts: DayPartsHighlight) {
             }
         }
     }
-    Spacer(Modifier.weight(1f))
 }
 
 @Composable

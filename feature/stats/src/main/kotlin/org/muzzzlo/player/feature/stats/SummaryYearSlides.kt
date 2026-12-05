@@ -2,22 +2,21 @@ package org.muzzzlo.player.feature.stats
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.min
 import org.muzzzlo.player.core.designsystem.component.ColumnBars
 import org.muzzzlo.player.core.designsystem.component.CoverSource
-import org.muzzzlo.player.core.designsystem.component.SectionTitle
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
+import org.muzzzlo.player.core.designsystem.theme.SummaryType
 import org.muzzzlo.player.core.model.DayRecordHighlight
 import org.muzzzlo.player.core.model.MonthsHighlight
 import org.muzzzlo.player.core.model.NewArtistsHighlight
@@ -30,11 +29,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 /** The cover of the track of a day takes at most this share of the width. */
-private const val DAY_COVER_SHARE = 0.7f
+private const val DAY_COVER_SHARE = 0.62f
 
 /**
- * The extra slides of a year summary (task 2.6.8, no mockup, DESIGN.md, section 7). Every one has a title, a big
- * figure in the accent and spreads over the whole height of the slide; [slidesOf] shows only those with data.
+ * The extra slides of a year summary (tasks 2.6.8, 2.6.11, no mockup, DESIGN.md, section 7). Every one has a title
+ * and a big figure in the accent and sits in the middle of the slide; [slidesOf] shows only those with data.
  */
 @Composable
 internal fun ColumnScope.YearSlide(
@@ -56,23 +55,16 @@ internal fun ColumnScope.YearSlide(
 /** The track of a day: its cover as large as fits, the name and how many times on which day. */
 @Composable
 private fun ColumnScope.DayRecordSlide(record: DayRecordHighlight) {
-    SectionTitle(stringResource(R.string.summary_day_record_title))
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+    SlideTitle(stringResource(R.string.summary_day_record_title))
+    BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
         SlideCover(record.track.trackId?.let { CoverSource.Track(it) }, min(maxHeight, maxWidth * DAY_COVER_SHARE))
     }
-    Text(
-        text = record.track.title,
-        style = MaterialTheme.typography.titleLarge,
-        color = MuzzzloColors.TextPrimary,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
-    Text(
+    SlideText(record.track.title, MaterialTheme.typography.titleLarge)
+    SlideText(
         text = record.track.artists.joinToString(", "),
         style = MaterialTheme.typography.bodyLarge,
         color = MuzzzloColors.TextSecondary,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
     BigFigure(
         value = record.track.plays.toString(),
@@ -85,49 +77,61 @@ private fun ColumnScope.DayRecordSlide(record: DayRecordHighlight) {
 /** The release year big, its listens and up to three of its tracks. */
 @Composable
 private fun ColumnScope.ReleaseYearSlide(release: ReleaseYearHighlight) {
-    SectionTitle(stringResource(R.string.summary_release_year_title))
+    SlideTitle(stringResource(R.string.summary_release_year_title))
     BigFigure(
         value = release.year.toString(),
         caption = pluralStringResource(R.plurals.summary_release_year_plays, release.plays, release.plays),
     )
-    TrackList(release.tracks)
+    TrackList(release.tracks, fill = false)
 }
 
 /** How many artists were new and the first three of them. */
 @Composable
 private fun ColumnScope.NewArtistsSlide(fresh: NewArtistsHighlight) {
-    SectionTitle(stringResource(R.string.summary_new_artists_title))
+    SlideTitle(stringResource(R.string.summary_new_artists_title))
     BigFigure(fresh.count.toString(), pluralStringResource(R.plurals.summary_new_artists_caption, fresh.count))
-    ArtistList(fresh.top)
+    ArtistList(fresh.top, fill = false)
 }
 
-/** The loudest month with its minutes and the time of every month as bars over the rest of the slide. */
+/** The loudest month with its minutes and the time of every month as bars under it. */
 @Composable
 private fun ColumnScope.MonthsSlide(months: MonthsHighlight) {
-    SectionTitle(stringResource(R.string.summary_months_title))
+    SlideTitle(stringResource(R.string.summary_months_title))
     val minutes = minutesOf(months.playedMs.first { it.first == months.top }.second)
-    BigFigure(monthName(months.top), pluralStringResource(R.plurals.summary_minutes, minutes, minutes))
+    BigFigure(
+        value = monthName(months.top),
+        caption = pluralStringResource(R.plurals.summary_minutes, minutes, minutes),
+        valueStyle = SummaryType.Figure,
+        captionStyle = MaterialTheme.typography.titleMedium,
+    )
     val locale = LocalConfiguration.current.locales[0]
     ColumnBars(
         values = months.playedMs.map { it.second.toFloat() },
         labels = months.playedMs.map { it.first.month.getDisplayName(TextStyle.NARROW_STANDALONE, locale) },
         highlighted = months.playedMs.indexOfFirst { it.first == months.top },
-        modifier = Modifier.weight(1f).fillMaxWidth(),
+        modifier = Modifier.weight(1f, fill = false).height(MuzzzloDimens.SummaryChartHeight).fillMaxWidth(),
     )
 }
 
 /** The longest streak: the number of days big and the dates it ran. */
 @Composable
-private fun ColumnScope.StreakSlide(streak: StreakHighlight) {
-    SectionTitle(stringResource(R.string.summary_streak_title))
-    Spacer(Modifier.weight(1f))
-    BigFigure(streak.days.toString(), pluralStringResource(R.plurals.summary_streak_caption, streak.days))
-    Text(
+private fun StreakSlide(streak: StreakHighlight) {
+    FittedLine(
+        text = stringResource(R.string.summary_streak_title),
+        style = MaterialTheme.typography.displaySmall,
+        color = MuzzzloColors.TextPrimary,
+    )
+    BigFigure(
+        value = streak.days.toString(),
+        caption = pluralStringResource(R.plurals.summary_streak_caption, streak.days),
+        valueStyle = SummaryType.Figure,
+        captionStyle = SummaryType.Caption,
+    )
+    SlideText(
         text = stringResource(R.string.summary_date_range, dayText(streak.first), dayText(streak.last)),
-        style = MaterialTheme.typography.bodyLarge,
+        style = SummaryType.Caption,
         color = MuzzzloColors.TextSecondary,
     )
-    Spacer(Modifier.weight(2f))
 }
 
 /** "14 February" / "14 февраля". */

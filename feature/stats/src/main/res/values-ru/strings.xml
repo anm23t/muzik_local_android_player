@@ -25,6 +25,7 @@
     </plurals>
     <string name="summary_week">Неделя %1$d</string>
     <string name="summary_so_far">Пока что</string>
+    <string name="summary_in_short">в двух словах</string>
     <string name="summary_share">Поделиться</string>
     <string name="summary_share_chooser">Поделиться слайдом</string>
     <string name="summary_close">Закрыть</string>
@@ -56,7 +57,7 @@
         <item quantity="many">прослушиваний за день</item>
         <item quantity="other">прослушивания за день</item>
     </plurals>
-    <string name="summary_release_year_title">Год выпуска</string>
+    <string name="summary_release_year_title">Любимый год</string>
     <plurals name="summary_release_year_plays">
         <item quantity="one">%d прослушивание песен этого года</item>
         <item quantity="few">%d прослушивания песен этого года</item>
@@ -71,27 +72,26 @@
         <item quantity="other">исполнителя, которых вы услышали впервые</item>
     </plurals>
     <string name="summary_months_title">Самый «громкий» месяц</string>
-    <string name="summary_day_parts_title">Время суток</string>
     <string name="summary_day_part_morning">Утро</string>
     <string name="summary_day_part_afternoon">День</string>
     <string name="summary_day_part_evening">Вечер</string>
     <string name="summary_day_part_night">Ночь</string>
-    <string name="summary_day_part_top_morning">Чаще всего вы слушаете утром</string>
-    <string name="summary_day_part_top_afternoon">Чаще всего вы слушаете днём</string>
-    <string name="summary_day_part_top_evening">Чаще всего вы слушаете вечером</string>
-    <string name="summary_day_part_top_night">Чаще всего вы слушаете ночью</string>
-    <string name="summary_streak_title">Самая длинная серия</string>
+    <string name="summary_day_part_top_morning">Утро — ваше время</string>
+    <string name="summary_day_part_top_afternoon">День — ваше время</string>
+    <string name="summary_day_part_top_evening">Вечер — ваше время</string>
+    <string name="summary_day_part_top_night">Ночь — ваше время</string>
+    <string name="summary_streak_title">Ваш главный забег</string>
     <plurals name="summary_streak_caption">
         <item quantity="one">день подряд с музыкой</item>
         <item quantity="few">дня подряд с музыкой</item>
         <item quantity="many">дней подряд с музыкой</item>
         <item quantity="other">дня подряд с музыкой</item>
     </plurals>
-    <plurals name="summary_plays_caption">
-        <item quantity="one">прослушивание</item>
-        <item quantity="few">прослушивания</item>
-        <item quantity="many">прослушиваний</item>
-        <item quantity="other">прослушивания</item>
+    <plurals name="summary_tracks_caption">
+        <item quantity="one">трек</item>
+        <item quantity="few">трека</item>
+        <item quantity="many">треков</item>
+        <item quantity="other">трека</item>
     </plurals>
     <plurals name="summary_minutes_caption">
         <item quantity="one">минута музыки</item>

@@ -24,6 +24,7 @@
     <string name="summary_app_name" translatable="false">WUZZZIK</string>
     <string name="summary_week">Week %1$d</string>
     <string name="summary_so_far">So far</string>
+    <string name="summary_in_short">in a nutshell</string>
     <string name="summary_share">Share</string>
     <string name="summary_share_chooser">Share slide</string>
     <string name="summary_close">Close</string>
@@ -51,7 +52,7 @@
         <item quantity="one">play in one day</item>
         <item quantity="other">plays in one day</item>
     </plurals>
-    <string name="summary_release_year_title">Release year</string>
+    <string name="summary_release_year_title">Favorite year</string>
     <plurals name="summary_release_year_plays">
         <item quantity="one">%d play of songs from this year</item>
         <item quantity="other">%d plays of songs from this year</item>
@@ -62,25 +63,24 @@
         <item quantity="other">artists you heard for the first time</item>
     </plurals>
     <string name="summary_months_title">Loudest month</string>
-    <string name="summary_day_parts_title">Time of day</string>
     <string name="summary_day_part_morning">Morning</string>
     <string name="summary_day_part_afternoon">Afternoon</string>
     <string name="summary_day_part_evening">Evening</string>
     <string name="summary_day_part_night">Night</string>
-    <string name="summary_day_part_top_morning">You listen most in the morning</string>
-    <string name="summary_day_part_top_afternoon">You listen most in the afternoon</string>
-    <string name="summary_day_part_top_evening">You listen most in the evening</string>
-    <string name="summary_day_part_top_night">You listen most at night</string>
+    <string name="summary_day_part_top_morning">Mornings are your time</string>
+    <string name="summary_day_part_top_afternoon">Afternoons are your time</string>
+    <string name="summary_day_part_top_evening">Evenings are your time</string>
+    <string name="summary_day_part_top_night">Nights are your time</string>
     <string name="summary_percent" translatable="false">%1$d%%</string>
-    <string name="summary_streak_title">Longest streak</string>
+    <string name="summary_streak_title">Your longest run</string>
     <plurals name="summary_streak_caption">
         <item quantity="one">day in a row with music</item>
         <item quantity="other">days in a row with music</item>
     </plurals>
     <string name="summary_date_range" translatable="false">%1$s – %2$s</string>
-    <plurals name="summary_plays_caption">
-        <item quantity="one">play</item>
-        <item quantity="other">plays</item>
+    <plurals name="summary_tracks_caption">
+        <item quantity="one">track</item>
+        <item quantity="other">tracks</item>
     </plurals>
     <plurals name="summary_minutes_caption">
         <item quantity="one">minute of music</item>

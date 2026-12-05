@@ -47,6 +47,9 @@ object MuzzzloDimens {
     val ProgressThick = 8.dp
     val ProgressThin = 2.dp
 
+    /** The height of the bars of the months on a year summary slide (task 2.6.11). */
+    val SummaryChartHeight = 160.dp
+
     // Waveform of the big player (task 1.2.7, no mockup): as tall as a pill button, bars as thin as the border gaps.
     val WaveformHeight = 32.dp
     val WaveformBarWidth = 3.dp

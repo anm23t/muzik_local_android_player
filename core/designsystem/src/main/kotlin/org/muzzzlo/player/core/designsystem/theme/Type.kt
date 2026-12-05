@@ -66,3 +66,15 @@ val MuzzzloTypography =
         labelMedium = style(Literata, FontWeight.Light, size = 14, lineHeight = 20),
         labelSmall = style(Literata, FontWeight.Light, size = 13, lineHeight = 18),
     )
+
+/** The large sizes of the summary slides only (task 2.6.11, the owner's mockups). */
+object SummaryType {
+    /** The name of the period on the cover; lining figures, so the digits of a year are all one height. */
+    val Hero = style(PlayfairDisplay, FontWeight.Bold, size = 120, lineHeight = 136).copy(fontFeatureSettings = "lnum")
+
+    /** A big number or name of a slide: the figures of the cover, the loudest month, the days of a streak. */
+    val Figure = style(PlayfairDisplay, FontWeight.Bold, size = 64, lineHeight = 76)
+
+    /** The words under such a number. */
+    val Caption = style(Literata, FontWeight.Normal, size = 26, lineHeight = 34)
+}

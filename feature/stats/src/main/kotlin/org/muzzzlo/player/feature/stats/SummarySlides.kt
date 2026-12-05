@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 
 /** One slide of a period summary (tasks 2.5.12, 2.6.8), in the order they are shown. */
 enum class SummarySlide(val key: String) {
-    /** The name of the period, the listens and minutes. */
+    /** The name of the period, the different tracks and the minutes. */
     COVER("cover"),
     TRACKS("tracks"),
 
@@ -57,8 +57,8 @@ fun slidesOf(summary: PeriodSummary): List<SummarySlide> {
 }
 
 /**
- * The picture "Share" makes of one slide (task 2.6.6): the screen as it is, the live background with the slide and
- * its effect in their places, without the progress segments and the buttons; [WIDTH] wide and as tall as the
+ * The picture "Share" makes of one slide (task 2.6.6): the screen as it is, the live background with the effect and
+ * the slide in its place, without the progress segments and the buttons; [WIDTH] wide and as tall as the
  * proportions of the screen ask.
  */
 object ShareImage {
