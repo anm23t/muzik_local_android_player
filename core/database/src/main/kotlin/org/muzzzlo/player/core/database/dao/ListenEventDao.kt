@@ -36,6 +36,8 @@ data class SummaryListenRow(
     @ColumnInfo(name = "album_id") val albumId: Long?,
     @ColumnInfo(name = "album_title") val albumTitle: String?,
     @ColumnInfo(name = "played_ms") val playedMs: Long,
+    @ColumnInfo(name = "started_at") val startedAt: Long = 0,
+    @ColumnInfo(name = "release_year") val releaseYear: Int? = null,
 )
 
 /** A library artist of a track, in tag order, for period summaries. */
@@ -84,10 +86,14 @@ interface ListenEventDao {
     )
     suspend fun countedListens(): List<MixListenRow>
 
-    /** Counted listens of `[fromMs, toMs)` in the order they started, for period summaries (task 2.5.11). */
+    /**
+     * Counted listens of `[fromMs, toMs)` in the order they started, for period summaries (task 2.5.11), with the
+     * release year of a present track (task 2.6.8).
+     */
     @Query(
         "SELECT e.track_id, COALESCE(t.title, e.title_snapshot) AS title, e.artists_snapshot, " +
-            "t.album_id, a.title AS album_title, e.played_ms FROM listen_event e " +
+            "t.album_id, a.title AS album_title, e.played_ms, e.started_at, t.year AS release_year " +
+            "FROM listen_event e " +
             "LEFT JOIN track t ON t.id = e.track_id LEFT JOIN album a ON a.id = t.album_id " +
             "WHERE e.counted = 1 AND e.started_at >= :fromMs AND e.started_at < :toMs ORDER BY e.started_at, e.id",
     )
@@ -106,6 +112,20 @@ interface ListenEventDao {
         fromMs: Long,
         toMs: Long,
     ): List<TrackArtistLinkRow>
+
+    /**
+     * The artist snapshots of the counted listens before [beforeMs], each once (new artists of a year, task 2.6.8);
+     * empty when nothing was listened to before.
+     */
+    @Query("SELECT DISTINCT artists_snapshot FROM listen_event WHERE counted = 1 AND started_at < :beforeMs")
+    suspend fun artistSnapshotsBefore(beforeMs: Long): List<String>
+
+    /** The current library artists of the tracks with a counted listen before [beforeMs], each once. */
+    @Query(
+        "SELECT DISTINCT ar.name FROM listen_event e JOIN track_artist ta ON ta.track_id = e.track_id " +
+            "JOIN artist ar ON ar.id = ta.artist_id WHERE e.counted = 1 AND e.started_at < :beforeMs",
+    )
+    suspend fun artistNamesBefore(beforeMs: Long): List<String>
 
     /** Whether `[fromMs, toMs)` has a counted listen. */
     @Query(

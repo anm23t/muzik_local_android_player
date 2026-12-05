@@ -7,6 +7,9 @@ import org.muzzzlo.player.core.model.PeriodSummary
 import org.muzzzlo.player.core.model.SummaryAlbum
 import org.muzzzlo.player.core.model.SummaryArtist
 import org.muzzzlo.player.core.model.SummaryTrack
+import org.muzzzlo.player.core.model.YearHighlights
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * One counted listen of a period as the summary sees it.
@@ -15,6 +18,7 @@ import org.muzzzlo.player.core.model.SummaryTrack
  * @property title the current title of a present track, else the snapshot.
  * @property snapshotArtists the artist snapshot of the listen (decision 5).
  * @property albumId the album of a present track; null for a deleted track or one without an album.
+ * @property releaseYear the tag `year` of a present track; null when it is gone or has no year.
  */
 internal data class SummaryListen(
     val trackId: Long?,
@@ -23,7 +27,12 @@ internal data class SummaryListen(
     val albumId: Long?,
     val albumTitle: String?,
     val playedMs: Long,
-)
+    val startedAtMs: Long = 0,
+    val releaseYear: Int? = null,
+) {
+    /** Which track this is: a present one by id, a deleted one by its snapshot of title and artists. */
+    val trackKey: String get() = trackId?.let { "id:$it" } ?: "gone:$title\u0000$snapshotArtists"
+}
 
 /** A library artist linked to a present track. */
 internal data class ArtistLink(
@@ -33,7 +42,7 @@ internal data class ArtistLink(
 )
 
 /** Listens and played time of one entry of a top. */
-private class Tally {
+internal class Tally {
     var plays = 0
     var playedMs = 0L
 
@@ -53,14 +62,19 @@ private class Tally {
  *   deleted one for the names of its snapshot, joined to a library artist with the same [NameNormalizer.key].
  * - Ties go by played time, then by name, then by the order of the first listen.
  * - The favorite genre: the genre with the most listens of present tracks, each genre of a track counting.
+ * - A year also gets its [YearHighlights] ([YearHighlightsCalculator]), in [zone], with [earlierArtists] (the
+ *   [NameNormalizer.key]s of the artists listened to before the period, null when nothing was).
  */
 internal object SummaryCalculator {
+    @Suppress("LongParameterList") // The parts of one query result; a holder class would only rename them.
     fun calculate(
         period: CalendarPeriod,
         isFinished: Boolean,
         listens: List<SummaryListen>,
         trackArtists: Map<Long, List<ArtistLink>>,
         trackGenres: Map<Long, List<String>>,
+        zone: ZoneId = ZoneOffset.UTC,
+        earlierArtists: Set<String>? = null,
     ): PeriodSummary? {
         if (listens.isEmpty()) return null
         return PeriodSummary(
@@ -72,20 +86,25 @@ internal object SummaryCalculator {
             albums = topAlbums(listens),
             artists = topArtists(listens, trackArtists),
             favoriteGenre = favoriteGenre(listens, trackGenres),
+            highlights =
+                (period as? CalendarPeriod.Year)?.let {
+                    YearHighlightsCalculator.calculate(it, listens, trackArtists, zone, earlierArtists)
+                },
         )
     }
 
-    private fun topTracks(
+    /** The tracks of [listens] by the order of every top, at most [limit]. */
+    fun topTracks(
         listens: List<SummaryListen>,
         trackArtists: Map<Long, List<ArtistLink>>,
+        limit: Int = PeriodSummary.TOP,
     ): List<SummaryTrack> {
         val groups = LinkedHashMap<String, Pair<SummaryListen, Tally>>()
         for (listen in listens) {
-            val key = listen.trackId?.let { "id:$it" } ?: "gone:${listen.title}\u0000${listen.snapshotArtists}"
-            groups.getOrPut(key) { listen to Tally() }.second.add(listen)
+            groups.getOrPut(listen.trackKey) { listen to Tally() }.second.add(listen)
         }
         return groups.values
-            .ranked { (listen, tally) -> Ranking(tally.plays, tally.playedMs, listen.title) }
+            .ranked(limit) { (listen, tally) -> Ranking(tally.plays, tally.playedMs, listen.title) }
             .map { (listen, tally) ->
                 val artists = listen.trackId?.let(trackArtists::get)?.map { it.name } ?: listen.snapshotArtists
                 SummaryTrack(listen.trackId, listen.title, artists, listen.albumId, tally.plays, tally.playedMs)
@@ -115,7 +134,14 @@ internal object SummaryCalculator {
     private fun topArtists(
         listens: List<SummaryListen>,
         trackArtists: Map<Long, List<ArtistLink>>,
-    ): List<SummaryArtist> {
+    ): List<SummaryArtist> = rankedArtists(listens, trackArtists, PeriodSummary.TOP).map { it.second }
+
+    /** The artists of [listens] with their [NameNormalizer.key], by the order of every top, at most [limit]. */
+    fun rankedArtists(
+        listens: List<SummaryListen>,
+        trackArtists: Map<Long, List<ArtistLink>>,
+        limit: Int,
+    ): List<Pair<String, SummaryArtist>> {
         val known = trackArtists.values.flatten().associateBy { NameNormalizer.key(it.name) }
         val tallies = LinkedHashMap<String, ArtistTally>()
         for (listen in listens) {
@@ -125,10 +151,12 @@ internal object SummaryCalculator {
                 listen.albumId?.let { artist.albums.getOrPut(it, ::Tally).add(listen) }
             }
         }
-        return tallies.values
-            .ranked { Ranking(it.tally.plays, it.tally.playedMs, it.name) }
-            .map { SummaryArtist(it.link?.id, it.name, it.tally.plays, it.tally.playedMs, imageOf(it)) }
+        return tallies.entries
+            .ranked(limit) { (_, artist) -> Ranking(artist.tally.plays, artist.tally.playedMs, artist.name) }
+            .map { (key, artist) -> key to artist.toSummary() }
     }
+
+    private fun ArtistTally.toSummary() = SummaryArtist(link?.id, name, tally.plays, tally.playedMs, imageOf(this))
 
     /** The artists of one listen, each once: (key, library artist or null, name). */
     private fun artistsOf(
@@ -180,6 +208,8 @@ internal object SummaryCalculator {
             .thenByDescending { it.playedMs }
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
 
-    private fun <T> Collection<T>.ranked(ranking: (T) -> Ranking): List<T> =
-        sortedWith { a, b -> rankingOrder.compare(ranking(a), ranking(b)) }.take(PeriodSummary.TOP)
+    private fun <T> Collection<T>.ranked(
+        limit: Int = PeriodSummary.TOP,
+        ranking: (T) -> Ranking,
+    ): List<T> = sortedWith { a, b -> rankingOrder.compare(ranking(a), ranking(b)) }.take(limit)
 }

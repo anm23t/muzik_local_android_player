@@ -125,6 +125,10 @@ class ListenWriterTest {
             toMs: Long,
         ) = flowOf(false)
 
+        override suspend fun artistSnapshotsBefore(beforeMs: Long) = emptyList<String>()
+
+        override suspend fun artistNamesBefore(beforeMs: Long) = emptyList<String>()
+
         override suspend fun summaryTrackGenres(
             fromMs: Long,
             toMs: Long,

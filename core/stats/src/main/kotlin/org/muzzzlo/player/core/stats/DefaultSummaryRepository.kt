@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import org.muzzzlo.player.core.database.dao.ListenEventDao
 import org.muzzzlo.player.core.model.CalendarPeriod
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.NameNormalizer
 import org.muzzzlo.player.core.model.PeriodSummary
 import org.muzzzlo.player.core.model.SummaryRepository
 import org.muzzzlo.player.core.model.rangeIn
@@ -35,14 +36,35 @@ internal class DefaultSummaryRepository
                             it.albumId,
                             it.albumTitle,
                             it.playedMs,
+                            it.startedAt,
+                            it.releaseYear,
                         )
                     }
                 val artists =
                     dao.summaryTrackArtists(range.fromMs, range.toMs)
                         .groupBy({ it.trackId }, { ArtistLink(it.artistId, it.name, it.photoPath) })
                 val genres = dao.summaryTrackGenres(range.fromMs, range.toMs).groupBy({ it.trackId }, { it.name })
-                SummaryCalculator.calculate(period, period.isFinishedOn(LocalDate.now(clock)), listens, artists, genres)
+                val earlier = if (period is CalendarPeriod.Year) earlierArtists(range.fromMs) else null
+                SummaryCalculator.calculate(
+                    period = period,
+                    isFinished = period.isFinishedOn(LocalDate.now(clock)),
+                    listens = listens,
+                    trackArtists = artists,
+                    trackGenres = genres,
+                    zone = clock.zone,
+                    earlierArtists = earlier,
+                )
             }
+
+        /**
+         * The keys of the artists listened to before [beforeMs], by the snapshots of the listens and by the present
+         * artists of their tracks (a tag edited since keeps both names); null when nothing was listened to before.
+         */
+        private suspend fun earlierArtists(beforeMs: Long): Set<String>? {
+            val snapshots = dao.artistSnapshotsBefore(beforeMs).takeIf { it.isNotEmpty() } ?: return null
+            val names = snapshots.flatMap(::snapshotNames) + dao.artistNamesBefore(beforeMs)
+            return names.map(NameNormalizer::key).filter { it.isNotEmpty() }.toSet()
+        }
 
         override fun hasListens(period: CalendarPeriod): Flow<Boolean> {
             val range = period.rangeIn(clock.zone)
