@@ -105,21 +105,33 @@ internal class MediaControllerPlayer
             player.addListener(listener)
             publish(player, queueChanged = true)
             if (player.isPlaying) positionJob = scope.launch { trackPosition() }
-            scope.launch { restoreIfEmpty(player) }
+            scope.launch { restoreThenRunCommands(player) }
         }
 
-        private suspend fun restoreIfEmpty(player: MediaController) {
-            if (player.mediaItemCount == 0) restore(player)
+        private suspend fun restoreThenRunCommands(player: MediaController) {
+            restoreIfStillEmpty(
+                isEmpty = { player.mediaItemCount == 0 },
+                load = { loadSavedQueue() },
+                apply = { (saved, tracks) -> applySavedQueue(player, saved, tracks) },
+            )
             // Lost while restoring: the next connection restores again.
             if (connection.current !== player) return
             restored = true
-            connection.runPending()
+            connection.onReady()
         }
 
-        private suspend fun restore(player: MediaController) {
-            val saved = store.load() ?: return
+        /** The saved playback with the tracks that still exist; null when there is nothing to restore. */
+        private suspend fun loadSavedQueue(): Pair<SavedPlayback, List<Track>>? {
+            val saved = store.load() ?: return null
             val tracks = library.tracksByIds(saved.trackIds)
-            if (tracks.isEmpty()) return
+            return if (tracks.isEmpty()) null else saved to tracks
+        }
+
+        private fun applySavedQueue(
+            player: Player,
+            saved: SavedPlayback,
+            tracks: List<Track>,
+        ) {
             val index = restoredIndex(saved, tracks.map { it.id })
             // The saved queue is already in play order; with the original order known, nothing is reshuffled.
             originalIds = saved.originalIds?.takeIf { saved.shuffleEnabled }
@@ -194,7 +206,7 @@ internal class MediaControllerPlayer
 
         /**
          * Reorders the queue after the shuffle flag changed, whoever changed it (this app or a Bluetooth control).
-         * Does nothing when the queue already matches the flag, for example right after [restore].
+         * Does nothing when the queue already matches the flag, for example right after [applySavedQueue].
          */
         private fun syncShuffleOrder(player: Player) {
             val ids = player.queueIds()

@@ -13,6 +13,20 @@ internal data class SavedPlayback(
     val originalIds: List<Long>? = null,
 )
 
+/**
+ * Gives the saved queue from [load] to [apply] only if the player is still empty after the reading: meanwhile it may
+ * have got a queue that must not be replaced (task 2.6.4). A player that is not empty is not even read for.
+ */
+internal suspend fun <T : Any> restoreIfStillEmpty(
+    isEmpty: () -> Boolean,
+    load: suspend () -> T?,
+    apply: (T) -> Unit,
+) {
+    if (!isEmpty()) return
+    val saved = load() ?: return
+    if (isEmpty()) apply(saved)
+}
+
 internal fun encodeIds(ids: List<Long>): String = ids.joinToString(",")
 
 /** Parses [encodeIds] output, broken entries are skipped. */

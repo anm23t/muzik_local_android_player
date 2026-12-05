@@ -35,7 +35,7 @@ internal class ControllerConnectionTest {
                 },
                 onConnected = {
                     events += "connected ${it.name}"
-                    if (readyOnConnect) connection.runPending()
+                    if (readyOnConnect) connection.onReady()
                 },
                 onLost = { events += "lost ${it.name}" },
             )
@@ -175,7 +175,7 @@ internal class ControllerConnectionTest {
 
         assertTrue(ran.isEmpty())
 
-        connection.runPending()
+        connection.onReady()
 
         assertEquals(listOf("A:play"), ran)
     }
@@ -188,7 +188,7 @@ internal class ControllerConnectionTest {
         succeed(0, first)
         connection.onDisconnected(first)
 
-        connection.runPending()
+        connection.onReady()
 
         assertTrue(ran.isEmpty())
 
@@ -197,6 +197,58 @@ internal class ControllerConnectionTest {
         succeed(1, FakeController("B"))
 
         assertEquals(listOf("B:play", "B:next"), ran)
+    }
+
+    @Test
+    fun `commands sent before the owner is ready run after the earlier ones, in order`() {
+        readyOnConnect = false
+        connection.send(command("play"))
+        succeed(0, FakeController("A"))
+
+        // The controller is there, but the owner is still restoring the saved queue.
+        connection.send(command("next"))
+        connection.send(command("seek"))
+
+        assertTrue(ran.isEmpty())
+
+        connection.onReady()
+
+        assertEquals(listOf("A:play", "A:next", "A:seek"), ran)
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `a command sent by a waiting command runs as a part of it`() {
+        readyOnConnect = false
+        connection.send { controller ->
+            ran += "${controller.name}:playNext"
+            connection.send(command("play"))
+        }
+        connection.send(command("seek"))
+        succeed(0, FakeController("A"))
+
+        connection.onReady()
+
+        assertEquals(listOf("A:playNext", "A:play", "A:seek"), ran)
+    }
+
+    @Test
+    fun `a new connection waits for the owner again`() {
+        val first = FakeController("A")
+        connection.send(command("connect"))
+        succeed(0, first)
+        connection.onDisconnected(first)
+        readyOnConnect = false
+
+        connection.send(command("play"))
+        succeed(1, FakeController("B"))
+        connection.send(command("next"))
+
+        assertEquals(listOf("A:connect"), ran)
+
+        connection.onReady()
+
+        assertEquals(listOf("A:connect", "B:play", "B:next"), ran)
     }
 
     @Test

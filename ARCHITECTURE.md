@@ -160,7 +160,7 @@ core:playback  core:library core:stats core:tags
 
 - `MediaSessionService` на Media3 владеет плеером, очередью и `MediaSession`. Приложение подключается к нему через `MediaController`.
 - Уведомление, управление с экрана блокировки и кнопками наушников приходят из Media3.
-- Очередь и позиция сохраняются в БД или DataStore при изменениях и восстанавливаются при запуске.
+- Очередь и позиция сохраняются в БД или DataStore при изменениях и восстанавливаются при запуске. Пока сохранённая очередь читается, команды приложения ждут в `ControllerConnection` и выполняются после восстановления по порядку; очередь подставляется, только если плеер всё ещё пуст (`restoreIfStillEmpty`, задача 2.6.4).
 - Отключение наушников обрабатывается штатно в Media3. Аудиофокус с 0.5.4 ведёт `CrossfadePlayer` сам (`AudioFocus`, платформенный `AudioFocusRequest`): у двух дек свой фокус отнимал бы его друг у друга.
 - Gapless, ReplayGain и crossfade добавляются в версии 0.5 поверх этого же слоя без смены архитектуры. Их параметры читаются из репозитория настроек (раздел 9) и применяются к плееру в сервисе, а не в UI.
 - Gapless (0.5.2): ExoPlayer сам обрезает encoder delay и padding (LAME/iTunSMPB в MP3, edit list в M4A; в FLAC пауз нет, в Opus pre-skip часть декодера). Выключателя в Media3 нет, поэтому `GaplessRenderersFactory` подменяет `MediaCodecAudioRenderer` на подкласс, который при выключенной настройке обнуляет delay и padding во `Format` (`Format.forGapless`). Значение читается при старте каждого трека, смена применяется со следующего. Сервис получает `SettingsRepository` через Hilt (`@AndroidEntryPoint`).
