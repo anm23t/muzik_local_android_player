@@ -32,7 +32,10 @@ import javax.inject.Inject
  * The one DataStore file of the app settings. It lives here and not in the repository so that `MainActivity`
  * can read the language before Hilt is ready (see [LocaleContext]).
  */
-val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    produceMigrations = { context -> listOf(FirstThemeMigration(context::wasUpdated)) },
+)
 
 /**
  * [SettingsRepository] on Preferences DataStore. A missing key reads as the default of [AppSettings];

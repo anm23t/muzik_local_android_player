@@ -53,7 +53,8 @@ data class StoredSort(
  * @property crossfade overlap of the end of a track with the start of the next one.
  * @property playbackBehavior audio focus, headset and silence handling.
  * @property stats the listen threshold and the private mode of the statistics.
- * @property theme framing of the screens.
+ * @property theme framing of the screens. The default here is what an app that was in use before version 2.6 and
+ *   an old backup without a theme read as; a new install is given [NEW_INSTALL_THEME] on its first start.
  * @property waveform the big player shows the waveform of the track instead of the plain progress bar.
  * @property equalizer the 10-band equalizer of playback.
  * @property folderCovers albums without a cover in their tags take the picture lying next to their tracks
@@ -92,6 +93,9 @@ data class AppSettings(
     companion object {
         const val DEFAULT_MIN_TRACK_SECONDS = 30
         const val MAX_MIN_TRACK_SECONDS = 600
+
+        /** The theme of a new install (task 2.6.10). */
+        val NEW_INSTALL_THEME = InterfaceTheme.HUGE
 
         /** The version options the user can choose from. */
         val ID3V2_VERSIONS = listOf(3, 4)
