@@ -12,6 +12,9 @@ object MuzzzloDimens {
     val InnerCoverRadius = 10.dp
     val RowRadius = 8.dp
 
+    // Covers on the summary slides (task 2.6.6, owner's decision): sharper than the rows.
+    val SummaryCoverRadius = 4.dp
+
     // Paddings and gaps.
     val FrameOuterPadding = 24.dp
     val FrameInnerPadding = 24.dp
@@ -87,4 +90,5 @@ object MuzzzloDimens {
     val DialogShape = RoundedCornerShape(CardRadius)
     val FrameShape = RoundedCornerShape(FrameRadius)
     val MiniPlayerShape = RoundedCornerShape(MiniPlayerRadius)
+    val SummaryCoverShape = RoundedCornerShape(SummaryCoverRadius)
 }

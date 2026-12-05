@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -21,7 +20,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
-import org.muzzzlo.player.core.designsystem.component.drawLiveBackground
 import org.muzzzlo.player.core.model.DispatcherProvider
 import java.io.File
 import javax.inject.Inject
@@ -32,12 +30,21 @@ internal const val SUMMARY_DIM = 0.35f
 
 private const val PNG_QUALITY = 100
 
-/** Turns a captured slide into the shared picture ([ShareImage]) and saves it where the file provider serves it. */
+/**
+ * What "Share" captured of the screen (task 2.6.6): the live background over the whole screen at that moment and the
+ * current slide with its effect, with the place of the slide in the pixels of the background.
+ */
+class ScreenCapture(
+    val background: ImageBitmap,
+    val slide: ImageBitmap,
+    val slidePlace: FitRect,
+)
+
+/** Turns a captured screen into the shared picture ([ShareImage]) and saves it where the file provider serves it. */
 interface SlideImageWriter {
-    /** Writes the picture of [slide] over the live background of [palette] as [fileName]; the content uri to share. */
+    /** Writes the picture of [capture] as [fileName]; the content uri to share. */
     suspend fun write(
-        slide: ImageBitmap,
-        palette: List<Int>,
+        capture: ScreenCapture,
         fileName: String,
     ): String
 }
@@ -50,11 +57,13 @@ internal class DefaultSlideImageWriter
         private val dispatchers: DispatcherProvider,
     ) : SlideImageWriter {
         override suspend fun write(
-            slide: ImageBitmap,
-            palette: List<Int>,
+            capture: ScreenCapture,
             fileName: String,
         ): String {
-            val picture = withContext(dispatchers.default) { compose(softwareCopy(slide), palette.map(::Color)) }
+            val picture =
+                withContext(dispatchers.default) {
+                    compose(softwareCopy(capture.background), softwareCopy(capture.slide), capture.slidePlace)
+                }
             val file =
                 withContext(dispatchers.io) {
                     val folder = File(context.cacheDir, ShareImage.FOLDER).apply { mkdirs() }
@@ -75,18 +84,24 @@ internal class DefaultSlideImageWriter
          * A captured layer is a hardware bitmap, which a canvas in memory cannot draw (it throws); the copy lives in
          * ordinary memory.
          */
-        private fun softwareCopy(slide: ImageBitmap): ImageBitmap =
-            slide.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false).asImageBitmap()
+        private fun softwareCopy(image: ImageBitmap): ImageBitmap =
+            image.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false).asImageBitmap()
 
         private fun compose(
+            background: ImageBitmap,
             slide: ImageBitmap,
-            colors: List<Color>,
+            slidePlace: FitRect,
         ): ImageBitmap {
-            val picture = ImageBitmap(ShareImage.WIDTH, ShareImage.HEIGHT)
-            val size = Size(ShareImage.WIDTH.toFloat(), ShareImage.HEIGHT.toFloat())
+            val height = ShareImage.heightFor(background.width, background.height)
+            val picture = ImageBitmap(ShareImage.WIDTH, height)
+            val size = Size(ShareImage.WIDTH.toFloat(), height.toFloat())
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(picture), size) {
-                drawLiveBackground(colors, timeSec = 0f, colorAmount = 1f, dim = SUMMARY_DIM)
-                val place = ShareImage.fit(slide.width, slide.height)
+                drawImage(
+                    image = background,
+                    dstSize = IntSize(ShareImage.WIDTH, height),
+                    filterQuality = FilterQuality.High,
+                )
+                val place = ShareImage.place(slidePlace, background.width)
                 drawImage(
                     image = slide,
                     dstOffset = IntOffset(place.left.roundToInt(), place.top.roundToInt()),

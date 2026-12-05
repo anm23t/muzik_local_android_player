@@ -1,6 +1,5 @@
 package org.muzzzlo.player.feature.stats
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -66,10 +65,10 @@ class SummaryViewModel
             viewModelScope.launch { mutableState.value = load() }
         }
 
-        /** "Share" on [slide], captured as [image]: makes the picture and hands it to the screen. */
+        /** "Share" on [slide], with the screen captured as [capture]: makes the picture and hands it to the screen. */
         fun onShare(
             slide: SummarySlide,
-            image: ImageBitmap,
+            capture: ScreenCapture,
         ) {
             val current = mutableState.value
             val period = current.period ?: return
@@ -78,7 +77,7 @@ class SummaryViewModel
             viewModelScope.launch {
                 // A picture that cannot be made or written is no reason to close the app: "Share" just works again.
                 val uri =
-                    runCatching { images.write(image, current.palette, ShareImage.fileName(period, slide)) }
+                    runCatching { images.write(capture, ShareImage.fileName(period, slide)) }
                         .onFailure { if (it is CancellationException) throw it }
                         .getOrNull()
                 mutableState.update { it.copy(sharing = false, shareUri = uri) }

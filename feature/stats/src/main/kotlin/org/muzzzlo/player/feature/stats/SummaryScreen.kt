@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -31,12 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -59,8 +62,8 @@ private const val BACK_ZONE = 0.3f
 /**
  * The slides of a period summary (task 2.5.12, no mockup, DESIGN.md, section 7): full screen over a live background
  * of the colors of the top track; the user goes on with a swipe or a tap (no automatic turning, owner's decision).
- * Segments on top show the place, a round close button leaves, "Share" hands a picture of the current slide to the
- * system share sheet.
+ * Segments on top show the place, a round close button leaves, "Share" hands a picture of the screen with the current
+ * slide (without the segments and the buttons, task 2.6.6) to the system share sheet.
  */
 @Composable
 fun SummaryScreen(
@@ -82,13 +85,23 @@ fun SummaryScreen(
         viewModel.onShareOpened()
     }
     val time = rememberSummaryClock()
+    // The background is recorded as a layer too: "Share" puts the slide over it where it is on the screen.
+    val background = rememberGraphicsLayer()
+    var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     Box(modifier.fillMaxSize()) {
         LiveBackground(
             colors = state.palette.map(::Color),
             timeSec = { time() },
             colorAmount = { 1f },
             dim = SUMMARY_DIM,
-            modifier = Modifier.fillMaxSize(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { screenOrigin = it.positionInRoot() }
+                    .drawWithContent {
+                        background.record { this@drawWithContent.drawContent() }
+                        drawLayer(background)
+                    },
         )
         val summary = state.summary
         Column(
@@ -96,7 +109,14 @@ fun SummaryScreen(
             verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap),
         ) {
             if (summary != null) {
-                SummaryPager(state, summary, time, onBack, viewModel::onShare)
+                SummaryPager(state, summary, time, onBack) { slide, layer, slideOrigin ->
+                    val place = slideOrigin - screenOrigin
+                    ScreenCapture(
+                        background = background.toImageBitmap(),
+                        slide = layer.toImageBitmap(),
+                        slidePlace = FitRect(place.x, place.y, layer.size.width.toFloat(), layer.size.height.toFloat()),
+                    ).let { viewModel.onShare(slide, it) }
+                }
             } else if (state.isLoaded) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(
@@ -118,13 +138,14 @@ private fun ColumnScope.SummaryPager(
     summary: PeriodSummary,
     time: () -> Float,
     onBack: () -> Unit,
-    onShare: (SummarySlide, ImageBitmap) -> Unit,
+    onShare: suspend (SummarySlide, GraphicsLayer, Offset) -> Unit,
 ) {
     val slides = state.slides
     val pager = rememberPagerState { slides.size }
     val scope = rememberCoroutineScope()
-    // Not state: the layers only serve "Share" and must not recompose anything.
+    // Not state: the layers and their places only serve "Share" and must not recompose anything.
     val layers = remember { HashMap<Int, GraphicsLayer>() }
+    val origins = remember { HashMap<Int, Offset>() }
     Row(
         horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.ItemGap),
         verticalAlignment = Alignment.CenterVertically,
@@ -142,6 +163,7 @@ private fun ColumnScope.SummaryPager(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .onGloballyPositioned { origins[page] = it.positionInRoot() }
                     .pointerInput(slides.size) {
                         detectTapGestures { offset ->
                             val target = if (offset.x < size.width * BACK_ZONE) page - 1 else page + 1
@@ -158,7 +180,8 @@ private fun ColumnScope.SummaryPager(
         onClick = {
             val page = pager.currentPage
             val layer = layers[page] ?: return@PillButton
-            scope.launch { onShare(slides[page], layer.toImageBitmap()) }
+            val origin = origins[page] ?: return@PillButton
+            scope.launch { onShare(slides[page], layer, origin) }
         },
         modifier = Modifier.align(Alignment.CenterHorizontally),
         icon = DesignR.drawable.ic_share,

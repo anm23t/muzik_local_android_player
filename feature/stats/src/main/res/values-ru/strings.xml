@@ -49,4 +49,54 @@
     <string name="summary_previous">Предыдущий период</string>
     <string name="summary_next">Следующий период</string>
     <string name="summary_open">Открыть</string>
+    <string name="summary_day_record_title">Трек одного дня</string>
+    <plurals name="summary_day_record_caption">
+        <item quantity="one">прослушивание за день</item>
+        <item quantity="few">прослушивания за день</item>
+        <item quantity="many">прослушиваний за день</item>
+        <item quantity="other">прослушивания за день</item>
+    </plurals>
+    <string name="summary_release_year_title">Год выпуска</string>
+    <plurals name="summary_release_year_plays">
+        <item quantity="one">%d прослушивание песен этого года</item>
+        <item quantity="few">%d прослушивания песен этого года</item>
+        <item quantity="many">%d прослушиваний песен этого года</item>
+        <item quantity="other">%d прослушивания песен этого года</item>
+    </plurals>
+    <string name="summary_new_artists_title">Новые исполнители</string>
+    <plurals name="summary_new_artists_caption">
+        <item quantity="one">исполнитель, которого вы услышали впервые</item>
+        <item quantity="few">исполнителя, которых вы услышали впервые</item>
+        <item quantity="many">исполнителей, которых вы услышали впервые</item>
+        <item quantity="other">исполнителя, которых вы услышали впервые</item>
+    </plurals>
+    <string name="summary_months_title">Самый «громкий» месяц</string>
+    <string name="summary_day_parts_title">Время суток</string>
+    <string name="summary_day_part_morning">Утро</string>
+    <string name="summary_day_part_afternoon">День</string>
+    <string name="summary_day_part_evening">Вечер</string>
+    <string name="summary_day_part_night">Ночь</string>
+    <string name="summary_day_part_top_morning">Чаще всего вы слушаете утром</string>
+    <string name="summary_day_part_top_afternoon">Чаще всего вы слушаете днём</string>
+    <string name="summary_day_part_top_evening">Чаще всего вы слушаете вечером</string>
+    <string name="summary_day_part_top_night">Чаще всего вы слушаете ночью</string>
+    <string name="summary_streak_title">Самая длинная серия</string>
+    <plurals name="summary_streak_caption">
+        <item quantity="one">день подряд с музыкой</item>
+        <item quantity="few">дня подряд с музыкой</item>
+        <item quantity="many">дней подряд с музыкой</item>
+        <item quantity="other">дня подряд с музыкой</item>
+    </plurals>
+    <plurals name="summary_plays_caption">
+        <item quantity="one">прослушивание</item>
+        <item quantity="few">прослушивания</item>
+        <item quantity="many">прослушиваний</item>
+        <item quantity="other">прослушивания</item>
+    </plurals>
+    <plurals name="summary_minutes_caption">
+        <item quantity="one">минута музыки</item>
+        <item quantity="few">минуты музыки</item>
+        <item quantity="many">минут музыки</item>
+        <item quantity="other">минуты музыки</item>
+    </plurals>
 </resources>
