@@ -57,6 +57,7 @@ internal class MediaControllerPlayer
                 },
             )
         private var positionJob: Job? = null
+        private val errorSkips = ErrorSkips()
 
         /** Saving starts only after the previous run was restored, otherwise an empty queue would overwrite it. */
         private var restored = false
@@ -79,13 +80,7 @@ internal class MediaControllerPlayer
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    // A broken file must not stop the queue: move on to the next track.
-                    val player = connection.current ?: return
-                    if (player.hasNextMediaItem()) {
-                        player.seekToNextMediaItem()
-                        player.prepare()
-                        player.play()
-                    }
+                    connection.current?.let(::onBrokenTrack)
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -93,6 +88,21 @@ internal class MediaControllerPlayer
                     if (isPlaying) positionJob = scope.launch { trackPosition() }
                 }
             }
+
+        /**
+         * A broken file must not stop the queue: move on to the next track, playing or paused as before. The message
+         * about the file stays when there is nowhere left to go.
+         */
+        private fun onBrokenTrack(player: Player) {
+            when (errorSkips.onError(player.hasNextMediaItem(), player.mediaItemCount)) {
+                AfterError.SKIP -> {
+                    player.seekToNextMediaItem()
+                    player.prepare()
+                }
+                AfterError.STOP -> player.pause()
+                AfterError.STAY -> Unit
+            }
+        }
 
         private val controllerListener: MediaController.Listener =
             object : MediaController.Listener {
@@ -147,6 +157,7 @@ internal class MediaControllerPlayer
             playlistId: Long?,
             generatedKind: String?,
         ) = connection.send { player ->
+            errorSkips.reset()
             val items = tracks.map { it.toMediaItem(playlistId, generatedKind) }
             if (player.shuffleModeEnabled) {
                 // A new queue with shuffle on: the chosen track first, the rest shuffled.
@@ -185,6 +196,7 @@ internal class MediaControllerPlayer
         override fun skipTo(index: Int) =
             connection.send {
                 if (index in 0 until it.mediaItemCount) {
+                    errorSkips.reset()
                     it.seekTo(index, 0)
                     it.play()
                 }
@@ -242,6 +254,8 @@ internal class MediaControllerPlayer
                     if (restored && ++ticks % SAVE_EVERY_TICKS == 0) save(player)
                 }
                 delay(POSITION_INTERVAL_MS)
+                // This job lives only while the player plays: a whole interval of sound means the file is fine.
+                errorSkips.reset()
             }
         }
 
