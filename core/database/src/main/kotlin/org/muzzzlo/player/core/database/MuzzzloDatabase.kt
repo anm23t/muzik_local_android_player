@@ -23,6 +23,7 @@ import org.muzzzlo.player.core.database.entity.SmartPlaylistEntity
 import org.muzzzlo.player.core.database.entity.TrackArtistEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
 import org.muzzzlo.player.core.database.entity.TrackGenreEntity
+import org.muzzzlo.player.core.model.AppSettings
 
 /** Library cache, the listen events of the statistics and the playlists. Schema is described in DATABASE.md. */
 @Database(
@@ -60,6 +61,6 @@ abstract class MuzzzloDatabase : RoomDatabase() {
     abstract fun generatedPlaylistDao(): GeneratedPlaylistDao
 
     companion object {
-        const val NAME = "muzzzlo.db"
+        const val NAME = AppSettings.LIBRARY_DATABASE_NAME
     }
 }

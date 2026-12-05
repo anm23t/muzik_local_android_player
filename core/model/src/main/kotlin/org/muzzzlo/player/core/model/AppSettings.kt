@@ -94,6 +94,12 @@ data class AppSettings(
         const val DEFAULT_MIN_TRACK_SECONDS = 30
         const val MAX_MIN_TRACK_SECONDS = 600
 
+        /**
+         * The file of the library database. It is named here because the settings tell a new install from an app
+         * already in use by it, and `core:database` is not theirs to depend on.
+         */
+        const val LIBRARY_DATABASE_NAME = "muzzzlo.db"
+
         /** The theme of a new install (task 2.6.10). */
         val NEW_INSTALL_THEME = InterfaceTheme.HUGE
 

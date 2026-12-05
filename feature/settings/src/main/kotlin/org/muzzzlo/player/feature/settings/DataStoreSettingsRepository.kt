@@ -34,7 +34,9 @@ import javax.inject.Inject
  */
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
-    produceMigrations = { context -> listOf(FirstThemeMigration(context::wasUpdated)) },
+    produceMigrations = { context ->
+        listOf(FirstThemeMigration { context.getDatabasePath(AppSettings.LIBRARY_DATABASE_NAME) })
+    },
 )
 
 /**
