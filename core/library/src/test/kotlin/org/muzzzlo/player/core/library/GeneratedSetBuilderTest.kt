@@ -70,9 +70,10 @@ class GeneratedSetBuilderTest {
     }
 
     @Test
-    fun `the year is built from december 25 with its own gradient`() {
+    fun `the year is built from the day its summary opens with its own gradient`() {
         val year = CalendarPeriod.Year(2026)
-        val today = LocalDate.of(2026, 12, 25)
+        val today = LocalDate.of(2026, 12, 14)
+        assertEquals(emptyList<Any>(), builder.seasonalToBuild(emptyMap(), today.minusDays(1)))
         assertEquals(listOf(GeneratedKind.MOST_PLAYED_YEAR to year), builder.seasonalToBuild(emptyMap(), today))
         val input = GeneratedInput(emptyList(), emptyMap(), nowMs = 0, epochDay = 1)
         assertEquals(

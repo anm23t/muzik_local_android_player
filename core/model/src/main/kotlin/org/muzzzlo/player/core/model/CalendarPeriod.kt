@@ -87,9 +87,13 @@ sealed interface CalendarPeriod {
             }
     }
 
+    /**
+     * The year of the summaries and the playlist "Most played of …" (task 2.6.7, owner's decision): from January 1
+     * to [YearSummaryRule.lastDay]. The days after it belong to no year, only to their month and season.
+     */
     data class Year(val year: Int) : CalendarPeriod {
         override val start: LocalDate get() = LocalDate.of(year, 1, 1)
-        override val end: LocalDate get() = LocalDate.of(year + 1, 1, 1)
+        override val end: LocalDate get() = YearSummaryRule.lastDay(year).plusDays(1)
         override val key: String get() = "year:$year"
 
         override fun previous() = Year(year - 1)
@@ -144,24 +148,57 @@ fun CalendarPeriod.rangeIn(zone: ZoneId): StatsRange =
     )
 
 /**
+ * The year of the summaries (task 2.6.7, owner's decision 2026-12-05): it runs from January 1 to December 1
+ * inclusive and opens on December 1 by the date of the phone. The first year, 2026, runs to December 14 inclusive
+ * and opens on December 14.
+ */
+object YearSummaryRule {
+    private const val FIRST_YEAR = 2026
+    private const val FIRST_YEAR_LAST_DAY = 14
+
+    /** The last day whose listens count for [year]. */
+    fun lastDay(year: Int): LocalDate =
+        LocalDate.of(year, MonthOfYear.DECEMBER, if (year == FIRST_YEAR) FIRST_YEAR_LAST_DAY else 1)
+
+    /** The day the summary of [year] opens: its last day, which still counts ("so far"). */
+    fun opensOn(year: Int): LocalDate = lastDay(year)
+
+    /** Whether the summary of [year] can be opened on [today]. */
+    fun isOpen(
+        year: Int,
+        today: LocalDate,
+    ): Boolean = !today.isBefore(opensOn(year))
+}
+
+/**
  * When the seasonal playlists and the summaries of a season or a year show on the home screen (tasks 2.5.9, 2.5.13,
- * owner's decision): from the last [DAYS_BEFORE_END] days of the period (for a year from December 25) for
- * [SHOWN_DAYS] days. Until the period ends the playlist is rebuilt every day, then it is frozen.
+ * owner's decision): a season from its last [DAYS_BEFORE_END] days for [SHOWN_DAYS] days; a year from the day its
+ * summary opens ([YearSummaryRule.opensOn], task 2.6.7) to January [YEAR_LAST_SHOWN_DAY] of the next year
+ * (assistant's decision). Until the period ends the playlist is rebuilt every day, then it is frozen.
  */
 object SeasonalWindow {
     const val DAYS_BEFORE_END = 7L
     const val SHOWN_DAYS = 14L
+    const val YEAR_LAST_SHOWN_DAY = 7
 
     /** The first day the period shows on the home screen. */
-    fun firstShownDay(period: CalendarPeriod): LocalDate = period.end.minusDays(DAYS_BEFORE_END)
+    fun firstShownDay(period: CalendarPeriod): LocalDate =
+        when (period) {
+            is CalendarPeriod.Year -> YearSummaryRule.opensOn(period.year)
+            else -> period.end.minusDays(DAYS_BEFORE_END)
+        }
+
+    /** The day after the last one the period shows on. */
+    private fun shownUntil(period: CalendarPeriod): LocalDate =
+        when (period) {
+            is CalendarPeriod.Year -> LocalDate.of(period.year + 1, MonthOfYear.JANUARY, YEAR_LAST_SHOWN_DAY + 1)
+            else -> firstShownDay(period).plusDays(SHOWN_DAYS)
+        }
 
     fun isShown(
         period: CalendarPeriod,
         today: LocalDate,
-    ): Boolean {
-        val first = firstShownDay(period)
-        return !today.isBefore(first) && today.isBefore(first.plusDays(SHOWN_DAYS))
-    }
+    ): Boolean = !today.isBefore(firstShownDay(period)) && today.isBefore(shownUntil(period))
 
     /** The season and the year shown on [today], the season first; often nothing. */
     fun shownOn(today: LocalDate): List<CalendarPeriod> {

@@ -27,7 +27,10 @@ import org.muzzzlo.player.core.model.SummaryArtist
 import org.muzzzlo.player.core.model.SummaryRepository
 import org.muzzzlo.player.core.model.SummaryTrack
 import java.lang.reflect.Proxy
+import java.time.Clock
+import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SummaryViewModelTest {
@@ -100,11 +103,13 @@ class SummaryViewModelTest {
         summary: PeriodSummary?,
         key: String? = month.key,
         dynamicAccent: Boolean = true,
+        today: String = "2026-12-20",
     ) = SummaryViewModel(
         FakeSummaries(listOfNotNull(summary).associateBy { it.period }),
         palettes,
         settings(dynamicAccent),
         writer,
+        Clock.fixed(LocalDate.parse(today).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC),
         SavedStateHandle(mapOf(SUMMARY_PERIOD_ARG to key)),
     )
 
@@ -147,6 +152,15 @@ class SummaryViewModelTest {
             val unknown = viewModel(full, key = "nonsense").state.value
             assertNull(unknown.period)
             assertNull(unknown.summary)
+        }
+
+    @Test
+    fun `a year that is not open yet has no slides even by its key`() =
+        runTest {
+            val year = CalendarPeriod.Year(2026)
+            val yearSummary = full.copy(period = year)
+            assertNull(viewModel(yearSummary, key = year.key, today = "2026-12-13").state.value.summary)
+            assertEquals(yearSummary, viewModel(yearSummary, key = year.key, today = "2026-12-14").state.value.summary)
         }
 
     @Test

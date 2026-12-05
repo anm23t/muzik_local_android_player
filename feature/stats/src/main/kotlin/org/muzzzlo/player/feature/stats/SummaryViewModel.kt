@@ -17,6 +17,8 @@ import org.muzzzlo.player.core.model.CalendarPeriod
 import org.muzzzlo.player.core.model.PeriodSummary
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SummaryRepository
+import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** Navigation argument of the summary slides: [CalendarPeriod.key]. */
@@ -50,9 +52,13 @@ class SummaryViewModel
         private val palettes: BackgroundPaletteRepository,
         private val settings: SettingsRepository,
         private val images: SlideImageWriter,
+        private val clock: Clock,
         savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val period = CalendarPeriod.fromKey(savedState[SUMMARY_PERIOD_ARG])
+        // A year that is not open yet is unknown here too, even by its key (task 2.6.7).
+        private val period =
+            CalendarPeriod.fromKey(savedState[SUMMARY_PERIOD_ARG])
+                ?.takeUnless { it is CalendarPeriod.Year && opensOn(it, LocalDate.now(clock)) != null }
         private val mutableState = MutableStateFlow(SummaryUiState(period))
         val state: StateFlow<SummaryUiState> = mutableState.asStateFlow()
 

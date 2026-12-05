@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,12 +23,16 @@ import org.muzzzlo.player.core.designsystem.component.RoundIconButton
 import org.muzzzlo.player.core.designsystem.component.RoundIconButtonSize
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /**
- * The summary button of the statistics screen (task 2.5.13, no mockup, DESIGN.md, section 7): a framed panel as the
- * totals, "Week / Month" chips, the period between arrows (the current one by default, no arrow into the future) and
- * "Open", which is off while the period has no listens.
+ * The summary button of the statistics screen (tasks 2.5.13, 2.6.7, no mockup, DESIGN.md, section 7): a framed
+ * panel as the totals, "Week / Month / Year" chips on their own row, the period between arrows (the current one by
+ * default, no arrow into the future), a line "Opens on …" for a year that is not open yet and "Open", which is off
+ * while the period has no listens or is not open.
  *
  * @param onOpen opens the slides of the period with this `CalendarPeriod.key`.
  */
@@ -38,23 +43,16 @@ internal fun SummaryPanel(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     OutlinedPanel {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.SmallGap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.summary_button_title),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                color = MuzzzloColors.TextPrimary,
-            )
+        Text(
+            text = stringResource(R.string.summary_button_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MuzzzloColors.TextPrimary,
+        )
+        // On its own row since "Year" joined (task 2.6.7): three chips and the title did not fit a narrow phone.
+        Row(horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.SmallGap)) {
             SummaryKind.entries.forEach { kind ->
                 ChoiceChip(
-                    text =
-                        stringResource(
-                            if (kind == SummaryKind.WEEK) R.string.summary_kind_week else R.string.summary_kind_month,
-                        ),
+                    text = stringResource(kindName(kind)),
                     selected = kind == state.kind,
                     onClick = { viewModel.onKindChosen(kind) },
                 )
@@ -90,12 +88,33 @@ internal fun SummaryPanel(
                 enabled = state.canGoNext,
             )
         }
+        state.opensOn?.let { day ->
+            Text(
+                text = stringResource(R.string.summary_opens_on, openingDay(day)),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MuzzzloTheme.accent.accent,
+                textAlign = TextAlign.Center,
+            )
+        }
         // On its own row: next to the arrows a month name ("September 2026") had to wrap.
         PillButton(
             text = stringResource(R.string.summary_open),
             onClick = { onOpen(state.period.key) },
-            enabled = state.hasListens,
+            enabled = state.canOpen,
             wide = true,
         )
     }
 }
+
+private fun kindName(kind: SummaryKind): Int =
+    when (kind) {
+        SummaryKind.WEEK -> R.string.summary_kind_week
+        SummaryKind.MONTH -> R.string.summary_kind_month
+        SummaryKind.YEAR -> R.string.summary_kind_year
+    }
+
+/** "14 December" / "14 декабря". */
+@Composable
+private fun openingDay(day: LocalDate): String =
+    day.format(DateTimeFormatter.ofPattern("d MMMM", LocalConfiguration.current.locales[0]))

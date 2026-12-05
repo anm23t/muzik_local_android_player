@@ -74,7 +74,7 @@ class CalendarPeriodTest {
             CalendarPeriod.Month(YearMonth.of(2027, 12)),
             CalendarPeriod.monthOf(date("2028-01-05")).previous(),
         )
-        assertEquals(date("2027-01-01"), CalendarPeriod.yearOf(date("2026-06-01")).end)
+        assertEquals(date("2026-12-15"), CalendarPeriod.yearOf(date("2026-06-01")).end)
     }
 
     @Test
@@ -104,6 +104,6 @@ class CalendarPeriodTest {
         val zone = ZoneId.of("Europe/Moscow")
         val range = CalendarPeriod.Year(2026).rangeIn(zone)
         assertEquals(date("2026-01-01").atStartOfDay(zone).toInstant().toEpochMilli(), range.fromMs)
-        assertEquals(date("2027-01-01").atStartOfDay(zone).toInstant().toEpochMilli(), range.toMs)
+        assertEquals(date("2026-12-15").atStartOfDay(zone).toInstant().toEpochMilli(), range.toMs)
     }
 }

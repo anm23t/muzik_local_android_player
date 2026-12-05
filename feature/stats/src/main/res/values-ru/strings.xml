@@ -44,6 +44,8 @@
     <string name="summary_button_title">Итоги</string>
     <string name="summary_kind_week">Неделя</string>
     <string name="summary_kind_month">Месяц</string>
+    <string name="summary_kind_year">Год</string>
+    <string name="summary_opens_on">Откроются %1$s</string>
     <string name="summary_previous">Предыдущий период</string>
     <string name="summary_next">Следующий период</string>
     <string name="summary_open">Открыть</string>

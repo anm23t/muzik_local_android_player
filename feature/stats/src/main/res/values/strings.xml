@@ -41,6 +41,8 @@
     <string name="summary_button_title">Summary</string>
     <string name="summary_kind_week">Week</string>
     <string name="summary_kind_month">Month</string>
+    <string name="summary_kind_year">Year</string>
+    <string name="summary_opens_on">Opens on %1$s</string>
     <string name="summary_previous">Previous period</string>
     <string name="summary_next">Next period</string>
     <string name="summary_open">Open</string>

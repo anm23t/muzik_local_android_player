@@ -300,6 +300,21 @@ class LibraryViewModelsTest {
         }
 
     @Test
+    fun `the summary of the year shows from the day it opens`() =
+        runTest {
+            val year = CalendarPeriod.Year(2026)
+            summaries.withListens.value = setOf(year)
+
+            val before = HomeViewModel(library, stats, player, playlists, generated, summaries, clockOn("2026-12-13"))
+            subscribe(before.state)
+            assertEquals(emptyList<CalendarPeriod>(), before.state.value.summaries)
+
+            val opened = HomeViewModel(library, stats, player, playlists, generated, summaries, clockOn("2026-12-14"))
+            subscribe(opened.state)
+            assertEquals(listOf(year), opened.state.value.summaries)
+        }
+
+    @Test
     fun `continue listening shows the album of the track in the queue while there is no history`() =
         runTest {
             val viewModel = HomeViewModel(library, stats, player, playlists, generated, summaries, clock)

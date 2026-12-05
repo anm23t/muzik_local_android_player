@@ -22,11 +22,17 @@ class SeasonalWindowTest {
     }
 
     @Test
-    fun `a year shows from december 25`() {
-        assertEquals(date("2026-12-25"), SeasonalWindow.firstShownDay(year))
-        assertFalse(SeasonalWindow.isShown(year, date("2026-12-24")))
+    fun `a year shows from the day its summary opens to january 7`() {
+        assertEquals(date("2026-12-14"), SeasonalWindow.firstShownDay(year))
+        assertFalse(SeasonalWindow.isShown(year, date("2026-12-13")))
+        assertTrue(SeasonalWindow.isShown(year, date("2026-12-14")))
         assertTrue(SeasonalWindow.isShown(year, date("2027-01-07")))
         assertFalse(SeasonalWindow.isShown(year, date("2027-01-08")))
+        val next = CalendarPeriod.Year(2027)
+        assertFalse(SeasonalWindow.isShown(next, date("2027-11-30")))
+        assertTrue(SeasonalWindow.isShown(next, date("2027-12-01")))
+        assertTrue(SeasonalWindow.isShown(next, date("2028-01-07")))
+        assertFalse(SeasonalWindow.isShown(next, date("2028-01-08")))
     }
 
     @Test
@@ -41,8 +47,17 @@ class SeasonalWindowTest {
     fun `the home screen shows the season and the year of their windows`() {
         assertEquals(listOf(autumn), SeasonalWindow.shownOn(date("2026-12-03")))
         assertEquals(listOf(year), SeasonalWindow.shownOn(date("2026-12-26")))
+        assertEquals(listOf(year), SeasonalWindow.shownOn(date("2026-12-14")))
         assertEquals(listOf(year), SeasonalWindow.shownOn(date("2027-01-02")))
         assertEquals(emptyList<CalendarPeriod>(), SeasonalWindow.shownOn(date("2026-10-15")))
+    }
+
+    @Test
+    fun `the playlist of the year is frozen after the last day of the year`() {
+        val lastDay = date("2026-12-14").toEpochDay()
+        assertTrue(SeasonalWindow.needsBuild(year, builtDay = lastDay - 1, today = lastDay))
+        assertTrue(SeasonalWindow.needsBuild(year, builtDay = lastDay, today = lastDay + 1))
+        assertFalse(SeasonalWindow.needsBuild(year, builtDay = lastDay + 1, today = lastDay + 10))
     }
 
     @Test
