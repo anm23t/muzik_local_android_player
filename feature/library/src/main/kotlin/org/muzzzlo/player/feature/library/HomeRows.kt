@@ -19,7 +19,9 @@ import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.designsystem.component.CoverTile
 import org.muzzzlo.player.core.designsystem.component.GradientCover
+import org.muzzzlo.player.core.designsystem.component.NamedCover
 import org.muzzzlo.player.core.designsystem.component.SectionTitle
+import org.muzzzlo.player.core.designsystem.component.generatedCoverSource
 import org.muzzzlo.player.core.designsystem.component.playlistCoverSource
 import org.muzzzlo.player.core.designsystem.component.seasonName
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
@@ -53,10 +55,23 @@ internal fun PlaylistsForYou(
             subtitle = subtitle,
             onClick = { onOpen(playlist.kind) },
             modifier = Modifier.width(width),
-            cover = { GradientCover(playlist.gradient, it, MuzzzloDimens.TileShape) },
+            cover = { GeneratedTileCover(playlist, title, it) },
         )
     }
 }
+
+/** The cover of a generated playlist on a tile: its picture with the name over it, or its gradient. */
+@Composable
+private fun GeneratedTileCover(
+    playlist: GeneratedPlaylist,
+    name: String,
+    modifier: Modifier,
+) = NamedCover(
+    source = generatedCoverSource(playlist.coverPhotoPath, playlist.coverAlbumId, playlist.gradient),
+    name = name,
+    modifier = modifier,
+    shape = MuzzzloDimens.TileShape,
+)
 
 /**
  * The summaries of the season and the year (task 2.5.13), in the row under "Playlists for you": a gradient tile of
@@ -194,7 +209,7 @@ internal fun ContinueListening(
                     subtitle = generatedTileName(item.playlist).second,
                     onClick = { onOpenGenerated(item.playlist.kind) },
                     modifier = Modifier.width(tileWidth),
-                    cover = { GradientCover(item.playlist.gradient, it, MuzzzloDimens.TileShape) },
+                    cover = { GeneratedTileCover(item.playlist, generatedTileName(item.playlist).first, it) },
                 )
         }
     }

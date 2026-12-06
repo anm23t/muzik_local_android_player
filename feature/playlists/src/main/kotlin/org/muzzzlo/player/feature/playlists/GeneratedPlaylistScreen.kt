@@ -19,6 +19,7 @@ import org.muzzzlo.player.core.designsystem.component.ScreenFrame
 import org.muzzzlo.player.core.designsystem.component.TrackAction
 import org.muzzzlo.player.core.designsystem.component.TrackActionsMenu
 import org.muzzzlo.player.core.designsystem.component.TrackRow
+import org.muzzzlo.player.core.designsystem.component.generatedCoverSource
 import org.muzzzlo.player.core.designsystem.component.seasonName
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
@@ -90,6 +91,7 @@ fun GeneratedPlaylistScreen(
             onPlay = viewModel::onPlay,
             gradient = playlist.gradient,
             onAdd = { viewModel.onAdd(name) },
+            namedCover = generatedCoverSource(playlist.coverPhotoPath, playlist.coverAlbumId, playlist.gradient),
         )
         ContentWithMiniPlayer(miniPlayer) {
             LazyColumn(

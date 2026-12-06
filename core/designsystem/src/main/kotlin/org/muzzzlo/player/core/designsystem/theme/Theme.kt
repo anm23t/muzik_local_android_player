@@ -34,6 +34,9 @@ object MuzzzloColors {
     /** Not yet played bars of the waveform (task 1.2.7, no mockup): brighter than [Outline] so the shape shows. */
     val WaveformRest = TextPrimary.copy(alpha = 0.25f)
 
+    /** Darkening at the bottom of a picture cover, so the name over it reads (task 2.7.11, no mockup). */
+    val CoverScrim = Color.Black.copy(alpha = 0.75f)
+
     /** Shadow of dialogs (mockup node 15:111). */
     val DialogShadow = Color.Black.copy(alpha = 0.6f)
 }

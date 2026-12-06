@@ -38,7 +38,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.muzzzlo.player.core.designsystem.component.ActionRow
 import org.muzzzlo.player.core.designsystem.component.CoverCard
+import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
+import org.muzzzlo.player.core.designsystem.component.NamedCover
 import org.muzzzlo.player.core.designsystem.component.PickedTracksBar
 import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.PlaylistNameDialog
@@ -235,6 +237,7 @@ internal fun PlaylistHeader(
     onAdd: (() -> Unit)? = null,
     onCoverLongPress: (() -> Unit)? = null,
     onEditDone: (() -> Unit)? = null,
+    namedCover: CoverSource? = null,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap),
@@ -260,7 +263,13 @@ internal fun PlaylistHeader(
             shape = MuzzzloDimens.MiniPlayerShape,
             coverShape = MuzzzloDimens.TileShape,
             inset = MuzzzloDimens.AlbumCardInset,
-            cover = { PlaylistCover(firstTrackId, it, coverPath, gradient) },
+            cover = {
+                if (namedCover == null) {
+                    PlaylistCover(firstTrackId, it, coverPath, gradient)
+                } else {
+                    NamedCover(namedCover, name, it, MuzzzloDimens.TileShape)
+                }
+            },
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SmallGap)) {
             Text(
