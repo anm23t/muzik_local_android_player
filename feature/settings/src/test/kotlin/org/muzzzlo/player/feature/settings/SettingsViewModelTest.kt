@@ -274,6 +274,8 @@ class SettingsViewModelTest {
             state.value = state.value.copy(approximateWordHighlight = enabled)
         }
 
+        override suspend fun setRenameTemplate(template: String) = Unit
+
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
         }

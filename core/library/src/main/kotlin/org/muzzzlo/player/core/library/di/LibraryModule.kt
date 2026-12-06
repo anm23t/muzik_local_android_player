@@ -22,6 +22,7 @@ import org.muzzzlo.player.core.library.DefaultSearchRepository
 import org.muzzzlo.player.core.library.DefaultSmartPlaylistRepository
 import org.muzzzlo.player.core.library.DefaultTrackFactsSource
 import org.muzzzlo.player.core.library.DefaultTrackFileDeletion
+import org.muzzzlo.player.core.library.DefaultTrackFileRenamer
 import org.muzzzlo.player.core.library.DefaultTrackMarksRepository
 import org.muzzzlo.player.core.library.DefaultTrackTagRepository
 import org.muzzzlo.player.core.library.MediaStoreTrackFiles
@@ -44,6 +45,7 @@ import org.muzzzlo.player.core.model.SearchRepository
 import org.muzzzlo.player.core.model.SmartPlaylistRepository
 import org.muzzzlo.player.core.model.TrackFactsSource
 import org.muzzzlo.player.core.model.TrackFileDeletion
+import org.muzzzlo.player.core.model.TrackFileRenamer
 import org.muzzzlo.player.core.model.TrackMarksRepository
 import org.muzzzlo.player.core.model.TrackTagRepository
 import javax.inject.Singleton
@@ -125,4 +127,7 @@ internal abstract class LibraryModule {
 
     @Binds
     abstract fun lyricsFiles(impl: DefaultLyricsFileStore): LyricsFileStore
+
+    @Binds
+    abstract fun fileRenamer(impl: DefaultTrackFileRenamer): TrackFileRenamer
 }

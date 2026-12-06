@@ -116,4 +116,22 @@
     <string name="sync_folder_text">Open the folder with the lyrics files once more, so the app may write into it.</string>
     <string name="sync_folder_choose">Choose folder</string>
     <string name="sync_file_failed">The lyrics file could not be written. It keeps its old text.</string>
+    <string name="rename_title">Rename files</string>
+    <string name="rename_template">Template</string>
+    <string name="rename_fields">Fields: %1$s. An empty field takes the separator next to it along.</string>
+    <string name="rename_arrow">→ %1$s</string>
+    <string name="rename_same">The name stays as it is</string>
+    <string name="rename_conflict">Another file has this name: left alone</string>
+    <string name="rename_progress">Renaming %1$d of %2$d</string>
+    <string name="rename_done_title">Renaming done</string>
+    <string name="rename_failed">These files kept their names: %1$s</string>
+    <string name="rename_refused">Not allowed, these files kept their names: %1$s</string>
+    <plurals name="rename_button">
+        <item quantity="one">Rename %1$d file</item>
+        <item quantity="other">Rename %1$d files</item>
+    </plurals>
+    <plurals name="rename_done">
+        <item quantity="one">%1$d file renamed.</item>
+        <item quantity="other">%1$d files renamed.</item>
+    </plurals>
 </resources>

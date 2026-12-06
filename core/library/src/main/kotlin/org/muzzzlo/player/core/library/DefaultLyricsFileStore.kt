@@ -30,6 +30,7 @@ internal class DefaultLyricsFileStore
     constructor(
         @ApplicationContext private val context: Context,
         private val files: TrackFiles,
+        private val folders: LyricsFolders,
         private val settings: SettingsRepository,
         private val dispatchers: DispatcherProvider,
     ) : LyricsFileStore {
@@ -43,7 +44,7 @@ internal class DefaultLyricsFileStore
                 val name =
                     file.displayName?.let { TrashRules.lyricsFileName(it, type.extension) }
                         ?: return@withContext LyricsFileResult.Failed(restored = true)
-                val folder = folderOf(file) ?: return@withContext LyricsFileResult.NeedsFolderAccess
+                val folder = folders.writableFolderOf(file) ?: return@withContext LyricsFileResult.NeedsFolderAccess
                 runCatching { SafeTextReplace.replace(folder, name, text) }
                     .getOrElse { LyricsFileResult.Failed(restored = false) }
             }
@@ -59,8 +60,20 @@ internal class DefaultLyricsFileStore
             }
             settings.setLyricsFolder(treeUri)
         }
+    }
 
-        private suspend fun folderOf(file: ScannedFile): TextFolder? {
+/**
+ * The folder of lyrics files next to a track that the app may write (tasks 2.7.6 and 2.7.9): on Android 10 and newer
+ * inside the "Lyrics files" tree with a persisted write permission, on 8–9 the folder of the audio file by its path.
+ */
+internal class LyricsFolders
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val settings: SettingsRepository,
+    ) {
+        /** The folder, null when the app may not write lyrics files there. */
+        suspend fun writableFolderOf(file: ScannedFile): TextFolder? {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return pathFolderOf(file.uri)
             val tree = settings.settings.first().lyricsFolder?.let(Uri::parse)
             val relativePath = file.relativePath
@@ -99,6 +112,11 @@ internal class FileTextFolder(
     ): Boolean = runCatching { File(dir, name).writeText(text) }.isSuccess
 
     override fun delete(name: String): Boolean = File(dir, name).let { !it.exists() || it.delete() }
+
+    override fun rename(
+        from: String,
+        to: String,
+    ): Boolean = runCatching { File(dir, from).renameTo(File(dir, to)) }.getOrDefault(false)
 }
 
 /**
@@ -138,6 +156,14 @@ internal class TreeTextFolder(
         val uri = uriOf(name) ?: return true
         if (!exists(uri)) return true
         return runCatching { DocumentsContract.deleteDocument(resolver, uri) }.getOrDefault(false)
+    }
+
+    override fun rename(
+        from: String,
+        to: String,
+    ): Boolean {
+        val uri = uriOf(from)?.takeIf { exists(it) } ?: return false
+        return runCatching { DocumentsContract.renameDocument(resolver, uri, to) != null }.getOrDefault(false)
     }
 
     private fun exists(uri: Uri): Boolean =

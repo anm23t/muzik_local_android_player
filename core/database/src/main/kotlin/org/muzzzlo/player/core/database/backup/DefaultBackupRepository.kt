@@ -321,6 +321,7 @@ class DefaultBackupRepository
             settings.setEqualizer(incoming.equalizer)
             settings.setSound(incoming.sound)
             settings.setApproximateWordHighlight(incoming.approximateWordHighlight)
+            settings.setRenameTemplate(incoming.renameTemplate)
             incoming.listSorts.forEach { (list, sort) -> settings.setListSort(list, sort) }
         }
 

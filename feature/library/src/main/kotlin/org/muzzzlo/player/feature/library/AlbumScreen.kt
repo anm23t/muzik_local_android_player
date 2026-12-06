@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -24,11 +27,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.muzzzlo.player.core.designsystem.component.ActionRow
 import org.muzzzlo.player.core.designsystem.component.ArtistPhoto
 import org.muzzzlo.player.core.designsystem.component.ArtistPhotoPlaceholder
 import org.muzzzlo.player.core.designsystem.component.CoverCard
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
+import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
 import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.RatingBadge
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
@@ -62,9 +67,11 @@ fun AlbumScreen(
     onEditAlbumTags: (Long) -> Unit,
     miniPlayer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onRenameFiles: ((List<Long>) -> Unit)? = null,
     viewModel: AlbumViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var pencilMenuOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val openMenu =
         rememberTrackMenu(
@@ -78,6 +85,28 @@ fun AlbumScreen(
             viewModel::trackMarks,
         )
 
+    // The pencil offers the album tags and, since task 2.7.9, renaming the files of the album.
+    val menuAlbum = state.album
+    if (pencilMenuOpen && menuAlbum != null && onRenameFiles != null) {
+        MuzzzloDialog(title = menuAlbum.title, onDismiss = { pencilMenuOpen = false }) {
+            ActionRow(
+                icon = DesignR.drawable.ic_pencil,
+                text = stringResource(R.string.album_edit_tags),
+                onClick = {
+                    pencilMenuOpen = false
+                    onEditAlbumTags(menuAlbum.id)
+                },
+            )
+            ActionRow(
+                icon = DesignR.drawable.ic_file_pen,
+                text = stringResource(R.string.album_rename_files),
+                onClick = {
+                    pencilMenuOpen = false
+                    onRenameFiles(state.tracks.map { it.id })
+                },
+            )
+        }
+    }
     ScreenFrame(modifier) {
         ScreenHeader(onBack = onBack) { HomeButton(onHome) }
         val album = state.album
@@ -110,7 +139,7 @@ fun AlbumScreen(
             RoundIconButton(
                 icon = DesignR.drawable.ic_pencil,
                 contentDescription = stringResource(R.string.album_edit_tags),
-                onClick = { onEditAlbumTags(album.id) },
+                onClick = { if (onRenameFiles == null) onEditAlbumTags(album.id) else pencilMenuOpen = true },
                 size = RoundIconButtonSize.Small,
             )
             Spacer(Modifier.size(MuzzzloDimens.ItemGap))

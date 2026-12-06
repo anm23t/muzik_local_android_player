@@ -70,6 +70,8 @@ import org.muzzzlo.player.feature.tageditor.BATCH_TRACK_IDS_ARG
 import org.muzzzlo.player.feature.tageditor.BatchTagEditorScreen
 import org.muzzzlo.player.feature.tageditor.LyricsSyncScreen
 import org.muzzzlo.player.feature.tageditor.PROFILE_ARTIST_ID_ARG
+import org.muzzzlo.player.feature.tageditor.RENAME_TRACK_IDS_ARG
+import org.muzzzlo.player.feature.tageditor.RenameScreen
 import org.muzzzlo.player.feature.tageditor.TRACK_ID_ARG
 import org.muzzzlo.player.feature.tageditor.TagEditorScreen
 import org.muzzzlo.player.feature.tageditor.trackIdsArgument
@@ -104,6 +106,7 @@ private const val ROUTE_TAG_EDITOR = "tagEditor/{$TRACK_ID_ARG}"
 private const val ROUTE_LYRICS_SYNC = "lyricsSync/{$TRACK_ID_ARG}"
 private const val ROUTE_BATCH_TAG_EDITOR = "tagEditorAlbum/{$BATCH_ALBUM_ID_ARG}"
 private const val ROUTE_TRACKS_TAG_EDITOR = "tagEditorTracks/{$BATCH_TRACK_IDS_ARG}"
+private const val ROUTE_RENAME = "renameFiles/{$RENAME_TRACK_IDS_ARG}"
 private const val ROUTE_ARTIST_PROFILE = "artistProfile/{$PROFILE_ARTIST_ID_ARG}"
 
 private fun albumRoute(albumId: Long) = "album/$albumId"
@@ -152,6 +155,7 @@ fun MuzzzloNavHost(
     val backgroundClock = rememberLiveBackgroundClock(enabled = background.enabled && background.palette != null)
     val openTagEditor: (Long) -> Unit = { navController.navigate(tagEditorRoute(it)) }
     val openTracksEditor: (List<Long>) -> Unit = { navController.navigate("tagEditorTracks/${trackIdsArgument(it)}") }
+    val openRename: (List<Long>) -> Unit = { navController.navigate("renameFiles/${trackIdsArgument(it)}") }
     val openArtist: (Long) -> Unit = { navController.navigate(artistRoute(it)) }
     // The key of a period has a colon; it goes into the route encoded.
     val openSummary: (String) -> Unit = { navController.navigate("summary/${Uri.encode(it)}") }
@@ -310,6 +314,7 @@ fun MuzzzloNavHost(
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
                         onEditTracks = openTracksEditor,
+                        onRenameFiles = openRename,
                     )
                 }
                 composable(
@@ -324,6 +329,7 @@ fun MuzzzloNavHost(
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
                         onEditTracks = openTracksEditor,
+                        onRenameFiles = openRename,
                     )
                 }
                 composable(ROUTE_SEARCH) {
@@ -335,6 +341,7 @@ fun MuzzzloNavHost(
                         onEditTags = openTagEditor,
                         miniPlayer = miniPlayer,
                         onEditTracks = openTracksEditor,
+                        onRenameFiles = openRename,
                     )
                 }
                 composable(
@@ -408,6 +415,7 @@ fun MuzzzloNavHost(
                         onEditTags = openTagEditor,
                         onEditAlbumTags = { navController.navigate(batchTagEditorRoute(it)) },
                         miniPlayer = miniPlayer,
+                        onRenameFiles = openRename,
                     )
                 }
                 composable(ROUTE_TRACKS, arguments = artistArguments.take(1)) {
@@ -418,6 +426,7 @@ fun MuzzzloNavHost(
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
                         onEditTracks = openTracksEditor,
+                        onRenameFiles = openRename,
                     )
                 }
                 composable(ROUTE_QUEUE) {
@@ -439,6 +448,12 @@ fun MuzzzloNavHost(
                     arguments = listOf(navArgument(TRACK_ID_ARG) { type = NavType.LongType }),
                 ) {
                     LyricsSyncScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
+                    ROUTE_RENAME,
+                    arguments = listOf(navArgument(RENAME_TRACK_IDS_ARG) { type = NavType.StringType }),
+                ) {
+                    RenameScreen(onClose = { navController.popBackStack() })
                 }
                 composable(
                     ROUTE_TRACKS_TAG_EDITOR,

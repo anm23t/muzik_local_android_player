@@ -36,6 +36,7 @@
     <string name="albums_sort_rating">By rating</string>
     <string name="album_play">Play</string>
     <string name="album_share">Share album</string>
+    <string name="album_rename_files">Rename files</string>
     <string name="album_edit_tags">Edit album tags</string>
 
     <string name="list_sort">Sort</string>

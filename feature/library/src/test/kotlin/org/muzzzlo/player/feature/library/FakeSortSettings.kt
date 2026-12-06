@@ -75,4 +75,6 @@ class FakeSortSettings(sorts: Map<SortedList, StoredSort> = emptyMap()) : Settin
     override suspend fun setSound(settings: SoundSettings) = Unit
 
     override suspend fun setApproximateWordHighlight(enabled: Boolean) = Unit
+
+    override suspend fun setRenameTemplate(template: String) = Unit
 }

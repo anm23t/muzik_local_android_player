@@ -38,6 +38,7 @@
     <string name="albums_sort_rating">По оценке</string>
     <string name="album_play">Играть</string>
     <string name="album_share">Поделиться альбомом</string>
+    <string name="album_rename_files">Переименовать файлы</string>
     <string name="album_edit_tags">Теги альбома</string>
 
     <string name="list_sort">Сортировка</string>

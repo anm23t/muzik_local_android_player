@@ -120,4 +120,26 @@
     <string name="sync_folder_text">Откройте папку с файлами текстов ещё раз, чтобы приложение могло в неё писать.</string>
     <string name="sync_folder_choose">Выбрать папку</string>
     <string name="sync_file_failed">Не удалось записать файл текста. В нём остался прежний текст.</string>
+    <string name="rename_title">Переименование файлов</string>
+    <string name="rename_template">Шаблон</string>
+    <string name="rename_fields">Поля: %1$s. Пустое поле убирает соседний разделитель.</string>
+    <string name="rename_arrow">→ %1$s</string>
+    <string name="rename_same">Имя не меняется</string>
+    <string name="rename_conflict">Такое имя уже есть: файл не трогаем</string>
+    <string name="rename_progress">Переименование %1$d из %2$d</string>
+    <string name="rename_done_title">Переименование закончено</string>
+    <string name="rename_failed">Эти файлы сохранили прежние имена: %1$s</string>
+    <string name="rename_refused">Разрешения нет, эти файлы сохранили прежние имена: %1$s</string>
+    <plurals name="rename_button">
+        <item quantity="one">Переименовать %1$d файл</item>
+        <item quantity="few">Переименовать %1$d файла</item>
+        <item quantity="many">Переименовать %1$d файлов</item>
+        <item quantity="other">Переименовать %1$d файла</item>
+    </plurals>
+    <plurals name="rename_done">
+        <item quantity="one">Переименован %1$d файл.</item>
+        <item quantity="few">Переименовано %1$d файла.</item>
+        <item quantity="many">Переименовано %1$d файлов.</item>
+        <item quantity="other">Переименовано %1$d файла.</item>
+    </plurals>
 </resources>

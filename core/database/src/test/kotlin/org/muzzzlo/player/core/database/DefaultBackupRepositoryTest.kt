@@ -424,6 +424,10 @@ class DefaultBackupRepositoryTest {
             state.value = state.value.copy(approximateWordHighlight = enabled)
         }
 
+        override suspend fun setRenameTemplate(template: String) {
+            state.value = state.value.copy(renameTemplate = template)
+        }
+
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
         }

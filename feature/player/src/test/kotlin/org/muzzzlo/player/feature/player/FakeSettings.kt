@@ -81,6 +81,8 @@ class FakeSettings : SettingsRepository {
         settings.value = settings.value.copy(approximateWordHighlight = enabled)
     }
 
+    override suspend fun setRenameTemplate(template: String) = Unit
+
     /** Every tuning and speed setting stored, in order. */
     val soundWrites = mutableListOf<SoundSettings>()
 
