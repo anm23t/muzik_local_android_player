@@ -77,7 +77,11 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setEqualizer(settings: EqualizerSettings) = Unit
 
+    /** Every tuning and speed setting stored, in order. */
+    val soundWrites = mutableListOf<SoundSettings>()
+
     override suspend fun setSound(settings: SoundSettings) {
+        soundWrites += settings
         this.settings.value = this.settings.value.copy(sound = settings)
     }
 

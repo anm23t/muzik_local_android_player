@@ -33,4 +33,14 @@
     <string name="player_lyrics">Lyrics</string>
     <string name="player_show_cover">Show the cover</string>
     <string name="player_open_album">Open the album</string>
+    <string name="sound_title">Sound</string>
+    <string name="sound_button">Tuning and speed</string>
+    <string name="sound_tuning">Tuning</string>
+    <string name="sound_tuning_value">A4 = %1$d Hz</string>
+    <string name="sound_speed">Speed</string>
+    <string name="sound_speed_value">%1$s×</string>
+    <string name="sound_reset_tuning">Back to 440 Hz</string>
+    <string name="sound_reset_speed">Back to 1.0×</string>
+    <string name="sound_preset_nightcore">Nightcore</string>
+    <string name="sound_preset_slowed">Slowed</string>
 </resources>

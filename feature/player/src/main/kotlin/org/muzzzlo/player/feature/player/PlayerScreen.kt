@@ -95,12 +95,15 @@ fun PlayerScreen(
     waveformViewModel: WaveformViewModel = hiltViewModel(),
     sleepTimerViewModel: SleepTimerViewModel = hiltViewModel(),
     lyricsViewModel: LyricsViewModel = hiltViewModel(),
+    soundViewModel: SoundViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lyricsState by lyricsViewModel.state.collectAsStateWithLifecycle()
     val peaks by waveformViewModel.peaks.collectAsStateWithLifecycle()
     val sleepTimer by sleepTimerViewModel.state.collectAsStateWithLifecycle()
     var sleepDialogOpen by remember { mutableStateOf(false) }
+    val sound by soundViewModel.state.collectAsStateWithLifecycle()
+    var soundDialogOpen by remember { mutableStateOf(false) }
     val track = state.currentTrack
     var menuOpen by remember { mutableStateOf(false) }
     val coverSwipe = rememberCoverSwipe(viewModel) { state }
@@ -126,6 +129,14 @@ fun PlayerScreen(
                 onClick = onBack,
             )
             Spacer(Modifier.weight(1f))
+            // Without a mockup (task 2.7.2): tuning and speed left of the lyrics, lit while not as recorded.
+            RoundIconButton(
+                icon = DesignR.drawable.ic_audio_lines,
+                contentDescription = stringResource(R.string.sound_button),
+                onClick = { soundDialogOpen = true },
+                accented = !sound.isDefault,
+            )
+            Spacer(Modifier.width(MuzzzloDimens.ContentGap))
             // Without a mockup (task 2.0.7): the lyrics button left of the menu, lit while the lyrics are shown.
             RoundIconButton(
                 icon = DesignR.drawable.ic_text,
@@ -238,6 +249,19 @@ fun PlayerScreen(
             onCancel = sleepTimerViewModel::onCancel,
             onDismiss = { sleepDialogOpen = false },
         )
+    }
+    if (soundDialogOpen) {
+        val actions =
+            remember(soundViewModel) {
+                SoundActions(
+                    onTuning = soundViewModel::onTuningMoved,
+                    onSpeed = soundViewModel::onSpeedMoved,
+                    onPreset = soundViewModel::onPresetPressed,
+                    onResetTuning = soundViewModel::onResetTuning,
+                    onResetSpeed = soundViewModel::onResetSpeed,
+                )
+            }
+        SoundDialog(sound, actions, onDismiss = { soundDialogOpen = false })
     }
     if (menuOpen && track != null) {
         TrackActionsMenu(
