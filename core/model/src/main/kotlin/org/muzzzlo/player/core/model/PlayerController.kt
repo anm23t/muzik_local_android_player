@@ -37,7 +37,11 @@ data class PlayerState(
     val speed: Float = 1f,
 )
 
-/** Remote control of the playback service. Implemented in `core:playback`. */
+/** A copy of the queue taken by [PlayerController.saveQueue]; what it holds is the player's business. */
+interface QueueSnapshot
+
+/** Remote control of the playback service. Implemented in `core:playback`. One call per command of the player. */
+@Suppress("TooManyFunctions")
 interface PlayerController {
     val state: StateFlow<PlayerState>
 
@@ -84,4 +88,16 @@ interface PlayerController {
 
     /** Cycles off, repeat all, repeat one. */
     fun cycleRepeatMode()
+
+    /**
+     * Keeps the queue as it is now, with the playlist marks of its items, the current item, its position and whether
+     * it plays, for [restoreQueue] (task 2.7.7); null when the queue is empty. Fakes of tests may keep nothing.
+     */
+    fun saveQueue(): QueueSnapshot? = null
+
+    /** Replaces the queue with [track] alone, paused at its start (the lyrics sync screen, task 2.7.7). */
+    fun loadAlone(track: Track) = play(listOf(track), 0)
+
+    /** Brings back a queue kept by [saveQueue], in the same order even with shuffle on. */
+    fun restoreQueue(snapshot: QueueSnapshot) = Unit
 }

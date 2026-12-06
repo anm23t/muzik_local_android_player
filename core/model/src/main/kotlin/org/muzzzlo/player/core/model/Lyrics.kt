@@ -193,7 +193,7 @@ suspend fun chooseLyrics(
 }
 
 /** Reads the lyrics of tracks, from the file on every call (decision 1). Implemented in `core:library`. */
-interface LyricsRepository {
+fun interface LyricsRepository {
     /** The lyrics of [trackId], null when it has none or its file cannot be read. Switches to the I/O dispatcher. */
     suspend fun lyricsOf(trackId: Long): TrackLyrics?
 }

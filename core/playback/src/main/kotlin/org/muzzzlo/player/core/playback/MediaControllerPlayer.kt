@@ -2,6 +2,7 @@ package org.muzzzlo.player.core.playback
 
 import android.content.ComponentName
 import android.content.Context
+import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -21,6 +22,7 @@ import org.muzzzlo.player.core.model.DispatcherProvider
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.PlayerState
+import org.muzzzlo.player.core.model.QueueSnapshot
 import org.muzzzlo.player.core.model.RepeatMode
 import org.muzzzlo.player.core.model.Track
 import javax.inject.Inject
@@ -149,6 +151,38 @@ internal class MediaControllerPlayer
             player.play()
         }
 
+        override fun saveQueue(): QueueSnapshot? {
+            val player = connection.current ?: return null
+            if (player.mediaItemCount == 0) return null
+            return SavedQueue(
+                items = (0 until player.mediaItemCount).map(player::getMediaItemAt),
+                index = player.currentMediaItemIndex,
+                positionMs = player.currentPosition.coerceAtLeast(0),
+                playing = player.playWhenReady,
+                originalIds = originalIds,
+            )
+        }
+
+        override fun loadAlone(track: Track) =
+            connection.send { player ->
+                errorSkips.reset()
+                originalIds = null
+                player.setMediaItems(listOf(track.toMediaItem()), 0, 0)
+                player.prepare()
+                player.pause()
+            }
+
+        override fun restoreQueue(snapshot: QueueSnapshot) =
+            connection.send { player ->
+                val saved = snapshot as? SavedQueue ?: return@send
+                errorSkips.reset()
+                // Set as they were: the order is already the play order, so shuffle on does not mix it again.
+                originalIds = saved.originalIds
+                player.setMediaItems(saved.items, saved.index, saved.positionMs)
+                player.prepare()
+                if (saved.playing) player.play() else player.pause()
+            }
+
         override fun togglePlayPause() = connection.send { if (it.isPlaying) it.pause() else it.play() }
 
         override fun next() = connection.send { it.seekToNextMediaItem() }
@@ -275,11 +309,6 @@ internal class MediaControllerPlayer
                 )
         }
 
-        private fun durationOf(
-            player: Player,
-            track: Track?,
-        ): Long = player.duration.takeIf { it > 0 } ?: track?.durationMs ?: 0
-
         private fun save(player: Player) {
             val ids = (0 until player.mediaItemCount).mapNotNull { player.getMediaItemAt(it).toTrack()?.id }
             val snapshot =
@@ -293,20 +322,6 @@ internal class MediaControllerPlayer
                 )
             scope.launch { withContext(dispatchers.io) { store.save(snapshot) } }
         }
-
-        private fun Int.toRepeatMode() =
-            when (this) {
-                Player.REPEAT_MODE_ALL -> RepeatMode.ALL
-                Player.REPEAT_MODE_ONE -> RepeatMode.ONE
-                else -> RepeatMode.OFF
-            }
-
-        private fun RepeatMode.toPlayerMode() =
-            when (this) {
-                RepeatMode.ALL -> Player.REPEAT_MODE_ALL
-                RepeatMode.ONE -> Player.REPEAT_MODE_ONE
-                RepeatMode.OFF -> Player.REPEAT_MODE_OFF
-            }
 
         private companion object {
             const val POSITION_INTERVAL_MS = 500L
@@ -382,3 +397,32 @@ private fun Player.applyOrder(order: List<Int>) {
     if (after < items.size) replaceMediaItems(after, items.size, items.subList(after, items.size))
     if (target > 0) replaceMediaItems(0, target, items.subList(0, target))
 }
+
+/** What [MediaControllerPlayer.saveQueue] keeps: the items with their marks and the place in them. */
+private class SavedQueue(
+    val items: List<MediaItem>,
+    val index: Int,
+    val positionMs: Long,
+    val playing: Boolean,
+    val originalIds: List<Long>?,
+) : QueueSnapshot
+
+/** The length of the current item: the player's once known, the library's before. */
+private fun durationOf(
+    player: Player,
+    track: Track?,
+): Long = player.duration.takeIf { it > 0 } ?: track?.durationMs ?: 0
+
+private fun Int.toRepeatMode() =
+    when (this) {
+        Player.REPEAT_MODE_ALL -> RepeatMode.ALL
+        Player.REPEAT_MODE_ONE -> RepeatMode.ONE
+        else -> RepeatMode.OFF
+    }
+
+private fun RepeatMode.toPlayerMode() =
+    when (this) {
+        RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+        RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+        RepeatMode.OFF -> Player.REPEAT_MODE_OFF
+    }
