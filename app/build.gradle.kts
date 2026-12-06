@@ -16,8 +16,8 @@ android {
         applicationId = "org.muzzzlo.player"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.6"
+        versionCode = 9
+        versionName = "2.7"
     }
 
     // The release key stays with the owner: keystore.properties (git-ignored) points at it. Without the file
