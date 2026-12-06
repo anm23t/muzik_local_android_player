@@ -108,12 +108,50 @@ class LyricsTest {
     @Test
     fun `an empty tag falls back to the file, nothing gives none`() =
         runBlocking {
-            val fromFile = chooseLyrics("  ") { "[00:01]File" }
+            val fromFile = chooseLyrics("  ") { type -> if (type == LyricsFileType.LRC) "[00:01]File" else null }
             assertEquals(LyricsSource.FILE, fromFile?.source)
+            assertEquals(LyricsFileType.LRC, fromFile?.file)
             assertEquals(lines(1_000L to "File"), (fromFile?.lyrics as Lyrics.Synced).lines)
             assertNull(chooseLyrics(null) { null })
             assertNull(chooseLyrics(null) { "" })
         }
+
+    @Test
+    fun `the ttml file comes before the lrc file, which is then not read`() =
+        runBlocking {
+            val read = mutableListOf<LyricsFileType>()
+            val chosen =
+                chooseLyrics(null) { type ->
+                    read += type
+                    if (type == LyricsFileType.TTML) TTML_ONE_LINE else "[00:01]From LRC"
+                }
+
+            assertEquals(LyricsFileType.TTML, chosen?.file)
+            assertEquals(LyricsFormat.TTML, (chosen?.lyrics as Lyrics.Synced).format)
+            assertEquals(listOf(LyricsFileType.TTML), read)
+        }
+
+    @Test
+    fun `a broken ttml file falls back to the lrc file`() =
+        runBlocking {
+            val chosen = chooseLyrics(null) { type -> if (type == LyricsFileType.TTML) "<tt><p>" else "[00:01]LRC" }
+
+            assertEquals(LyricsFileType.LRC, chosen?.file)
+        }
+
+    @Test
+    fun `ttml in the tag is recognised by its content`() =
+        runBlocking {
+            val chosen = chooseLyrics(TTML_ONE_LINE) { error("not read") }
+
+            assertEquals(LyricsSource.TAG, chosen?.source)
+            assertEquals(listOf(LyricLine(1_000, "Hello", endMs = 2_000)), (chosen?.lyrics as Lyrics.Synced).lines)
+        }
+
+    private companion object {
+        const val TTML_ONE_LINE =
+            """<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="2s">Hello</p></div></body></tt>"""
+    }
 
     @Test
     fun `auto scroll waits after the user scrolled`() {

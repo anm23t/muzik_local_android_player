@@ -5,15 +5,63 @@ sealed interface Lyrics {
     /** Lyrics without times: the player only scrolls them. */
     data class Plain(val text: String) : Lyrics
 
-    /** Synchronised lyrics (LRC): [lines] in time order, at least one. */
-    data class Synced(val lines: List<LyricLine>) : Lyrics
+    /**
+     * Synchronised lyrics: [lines] in time order, at least one.
+     *
+     * @property format the format they were read from (LRC, or TTML since task 2.7.3).
+     */
+    data class Synced(
+        val lines: List<LyricLine>,
+        val format: LyricsFormat = LyricsFormat.LRC,
+    ) : Lyrics
 }
 
-/** One line of synchronised lyrics; an empty [text] is a pause between verses. */
+/** The text formats of synchronised lyrics (decision 7 of CLAUDE.md). */
+enum class LyricsFormat {
+    LRC,
+    TTML,
+}
+
+/**
+ * One line of synchronised lyrics; an empty [text] is a pause between verses.
+ *
+ * @property endMs where the line ends, when the source says (TTML `end`); null otherwise.
+ * @property voice who sings the line (task 2.7.4): 1, 2, … or [LyricVoices.TOGETHER]; null when the source names
+ *   nobody.
+ * @property words the time of each word (task 2.7.5); empty when the source gives none. When present, the words put
+ *   together are [text].
+ * @property background backing vocals sung with the line (TTML `ttm:role="x-bg"`); null when there are none.
+ */
 data class LyricLine(
     val timeMs: Long,
     val text: String,
+    val endMs: Long? = null,
+    val voice: Int? = null,
+    val words: List<LyricWord> = emptyList(),
+    val background: LyricBackground? = null,
 )
+
+/**
+ * One word of a line with its time. [text] keeps the space that follows the word, so the words of a line put together
+ * give the text of the line.
+ */
+data class LyricWord(
+    val text: String,
+    val startMs: Long,
+    val endMs: Long,
+)
+
+/** Backing vocals of a line: their own text and, when the source gives them, word times. */
+data class LyricBackground(
+    val text: String,
+    val words: List<LyricWord> = emptyList(),
+)
+
+/** The voices of lyrics sung by several people (task 2.7.4). */
+object LyricVoices {
+    /** Everyone together, as Apple Music exports it (`v1000`). */
+    const val TOGETHER = 1000
+}
 
 /**
  * Reads LRC text (task 2.0.7). A line may carry several time tags (`[00:12.00][01:05.50]Chorus`) and becomes one
@@ -87,26 +135,50 @@ enum class LyricsSource {
     /** The lyrics tag of the file. */
     TAG,
 
-    /** A `.lrc` file of the same name next to the audio file. */
+    /** A lyrics file of the same name next to the audio file ([TrackLyrics.file] says which). */
     FILE,
 }
 
-/** Lyrics with their source. */
+/** The lyrics files read next to an audio file, in the order they are tried (task 2.7.3). */
+enum class LyricsFileType(val extension: String) {
+    TTML("ttml"),
+    LRC("lrc"),
+}
+
+/**
+ * Lyrics with their source.
+ *
+ * @property file the type of the file they were read from; null for the tag.
+ */
 data class TrackLyrics(
     val lyrics: Lyrics,
     val source: LyricsSource,
+    val file: LyricsFileType? = null,
 )
 
 /**
- * The lyrics of a track: the tag of the file wins; only when it is empty is the `.lrc` file next to it read
- * ([readFile] is not called otherwise). Null when neither has any.
+ * The lyrics in [text] of a tag or a file: TTML when it looks like a TTML document (an element `<tt`), LRC or plain
+ * text otherwise. Null when there are none.
+ */
+fun parseLyrics(text: String): Lyrics? =
+    if (TtmlParser.looksLikeTtml(text)) TtmlParser.parse(text) else LrcParser.parse(text)
+
+/**
+ * The lyrics of a track: the tag of the file wins; only when it gives none are the files of the same name read, the
+ * `.ttml` before the `.lrc` (assistant's decision, task 2.7.3). [readFile] is called only as far as needed and gives
+ * null for a file that is not there. Null when nothing has any.
  */
 suspend fun chooseLyrics(
     tagText: String?,
-    readFile: suspend () -> String?,
+    readFile: suspend (LyricsFileType) -> String?,
 ): TrackLyrics? {
-    tagText?.let(LrcParser::parse)?.let { return TrackLyrics(it, LyricsSource.TAG) }
-    return readFile()?.let(LrcParser::parse)?.let { TrackLyrics(it, LyricsSource.FILE) }
+    tagText?.let(::parseLyrics)?.let { return TrackLyrics(it, LyricsSource.TAG) }
+    for (type in LyricsFileType.entries) {
+        val text = readFile(type) ?: continue
+        val lyrics = if (type == LyricsFileType.TTML) TtmlParser.parse(text) else parseLyrics(text)
+        if (lyrics != null) return TrackLyrics(lyrics, LyricsSource.FILE, type)
+    }
+    return null
 }
 
 /** Reads the lyrics of tracks, from the file on every call (decision 1). Implemented in `core:library`. */

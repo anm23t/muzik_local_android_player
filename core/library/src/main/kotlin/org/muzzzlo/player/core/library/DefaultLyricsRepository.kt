@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.LyricsFileType
 import org.muzzzlo.player.core.model.LyricsRepository
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.TagReadResult
@@ -19,10 +20,11 @@ import java.io.File
 import javax.inject.Inject
 
 /**
- * [LyricsRepository] that reads the lyrics tag of the file and, when it is empty, the `.lrc` file of the same name
- * next to it (task 2.0.7). Nothing is cached: the tag can change in the editor, and one file is read per track.
+ * [LyricsRepository] that reads the lyrics tag of the file and, when it is empty, the `.ttml` or `.lrc` file of the
+ * same name next to it (tasks 2.0.7 and 2.7.3). Nothing is cached: the tag can change in the editor, and a file or
+ * two are read per track.
  *
- * A `.lrc` file is not media, so Android 10 and newer let the app read it only inside a folder the user opened
+ * A lyrics file is not media, so Android 10 and newer let the app read it only inside a folder the user opened
  * through the system folder picker (setting "Lyrics files", [org.muzzzlo.player.core.model.AppSettings.lyricsFolder]);
  * Android 8–9 read it by its path with the storage permission the app already has.
  */
@@ -38,15 +40,18 @@ internal class DefaultLyricsRepository
             withContext(dispatchers.io) {
                 val file = files.find(trackId) ?: return@withContext null
                 val tagText = (files.readTags(file) as? TagReadResult.Success)?.fileTags?.tags?.lyrics
-                chooseLyrics(tagText) { readLrc(file) }
+                chooseLyrics(tagText) { type -> readLyricsFile(file, type) }
             }
 
-        private suspend fun readLrc(file: ScannedFile): String? {
-            val lrcName = file.displayName?.let(TrashRules::lyricsFileName) ?: return null
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return readByPath(file.uri, lrcName)
+        private suspend fun readLyricsFile(
+            file: ScannedFile,
+            type: LyricsFileType,
+        ): String? {
+            val fileName = file.displayName?.let { TrashRules.lyricsFileName(it, type.extension) } ?: return null
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return readByPath(file.uri, fileName)
             val tree = settings.settings.first().lyricsFolder
             val folder = file.relativePath
-            return if (tree != null && folder != null) readInTree(Uri.parse(tree), folder, lrcName) else null
+            return if (tree != null && folder != null) readInTree(Uri.parse(tree), folder, fileName) else null
         }
 
         @Suppress("DEPRECATION")

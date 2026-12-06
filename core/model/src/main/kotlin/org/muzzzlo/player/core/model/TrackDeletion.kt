@@ -87,11 +87,17 @@ object TrashRules {
     /** Tracks deleted before this moment are forgotten. */
     fun cutoff(nowMs: Long): Long = nowMs - KEEP_DAYS * DAY_MS
 
-    /** The name of the lyrics file next to the audio file [displayName]: `Song.flac` → `Song.lrc`. */
-    fun lyricsFileName(displayName: String): String {
+    /**
+     * The name of the lyrics file next to the audio file [displayName]: `Song.flac` → `Song.lrc`, or `Song.ttml` for
+     * [extension] `ttml`.
+     */
+    fun lyricsFileName(
+        displayName: String,
+        extension: String = LyricsFileType.LRC.extension,
+    ): String {
         val dot = displayName.lastIndexOf('.')
         val base = if (dot > 0) displayName.substring(0, dot) else displayName
-        return "$base.lrc"
+        return "$base.$extension"
     }
 }
 
