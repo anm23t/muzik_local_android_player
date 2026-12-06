@@ -12,8 +12,9 @@ import androidx.compose.ui.res.stringResource
 import org.muzzzlo.player.core.designsystem.component.ValueRow
 
 /**
- * The "Lyrics files" row (task 2.0.7). A `.lrc` file is not media, so from Android 10 the app may read it only in a
- * folder the user opens in the system picker; the permission is kept across restarts. Android 8–9 read lyrics files
+ * The "Lyrics files" row (task 2.0.7). A lyrics file is not media, so from Android 10 the app may read it only in a
+ * folder the user opens in the system picker; the permission (reading and, since task 2.7.6, writing) is kept across
+ * restarts. Android 8–9 read lyrics files
  * by their path and have no row.
  */
 @Composable
@@ -26,7 +27,12 @@ internal fun LyricsFolderRow(
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri != null) {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                // Write too, so synchronised lyrics can be saved into their files (task 2.7.6).
+                val resolver = context.contentResolver
+                val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                val readOnly = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                runCatching { resolver.takePersistableUriPermission(uri, readWrite) }
+                    .recoverCatching { resolver.takePersistableUriPermission(uri, readOnly) }
                 onChosen(uri.toString())
             }
         }
