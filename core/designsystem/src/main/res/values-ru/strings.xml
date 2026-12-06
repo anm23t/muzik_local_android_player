@@ -31,6 +31,7 @@
     <string name="track_action_rate">Оценить</string>
     <string name="track_action_sleep_timer">Таймер сна</string>
     <string name="track_action_share">Поделиться</string>
+    <string name="track_action_sync_lyrics">Синхронизировать текст</string>
     <string name="track_action_edit_tags">Редактировать теги</string>
     <string name="track_action_delete_file">Удалить файл</string>
     <string name="delete_file_title">Удалить файл?</string>

@@ -106,6 +106,7 @@ class GeneratedPlaylistViewModel
                 TrackAction.AddToFavorites,
                 TrackAction.Rate,
                 TrackAction.EditTags,
+                TrackAction.SyncLyrics,
                 TrackAction.Share,
                 TrackAction.SleepTimer,
                 TrackAction.DeleteFile,

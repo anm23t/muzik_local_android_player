@@ -88,4 +88,31 @@
         <item quantity="one">Write to %1$d file?</item>
         <item quantity="other">Write to %1$d files?</item>
     </plurals>
+    <string name="sync_title">Sync lyrics</string>
+    <string name="sync_back">Back</string>
+    <string name="sync_save">Save</string>
+    <string name="sync_tap">Tap</string>
+    <string name="sync_rewind">Back 3 seconds</string>
+    <string name="sync_play">Play</string>
+    <string name="sync_pause">Pause</string>
+    <string name="sync_undo">Undo</string>
+    <string name="sync_preview">Preview</string>
+    <string name="sync_line">Line %1$s</string>
+    <string name="sync_all">All lines</string>
+    <string name="sync_earlier">Line 0.1 s earlier</string>
+    <string name="sync_later">Line 0.1 s later</string>
+    <string name="sync_all_earlier">All lines 0.1 s earlier</string>
+    <string name="sync_all_later">All lines 0.1 s later</string>
+    <string name="sync_no_time">--:--.--</string>
+    <string name="sync_out_of_order">Earlier than a line above</string>
+    <string name="sync_no_lyrics">This track has no lyrics. Lyrics can be added in the tag editor.</string>
+    <string name="sync_preview_empty">No line is marked yet.</string>
+    <string name="sync_other_track">The player plays another track: the controls come back with this one.</string>
+    <string name="sync_confirm_title">Save the synced lyrics?</string>
+    <string name="sync_confirm_tag">They go into the lyrics tag of the file; the other tags stay as they are.</string>
+    <string name="sync_confirm_file">They go into the %1$s file of the same name next to the track.</string>
+    <string name="sync_folder_title">Allow writing lyrics files</string>
+    <string name="sync_folder_text">Open the folder with the lyrics files once more, so the app may write into it.</string>
+    <string name="sync_folder_choose">Choose folder</string>
+    <string name="sync_file_failed">The lyrics file could not be written. It keeps its old text.</string>
 </resources>

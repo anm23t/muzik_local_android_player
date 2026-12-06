@@ -92,4 +92,31 @@
         <item quantity="many">Записать в %1$d файлов?</item>
         <item quantity="other">Записать в %1$d файла?</item>
     </plurals>
+    <string name="sync_title">Синхронизация текста</string>
+    <string name="sync_back">Назад</string>
+    <string name="sync_save">Сохранить</string>
+    <string name="sync_tap">Отметить</string>
+    <string name="sync_rewind">Назад на 3 секунды</string>
+    <string name="sync_play">Играть</string>
+    <string name="sync_pause">Пауза</string>
+    <string name="sync_undo">Отменить</string>
+    <string name="sync_preview">Просмотр</string>
+    <string name="sync_line">Строка %1$s</string>
+    <string name="sync_all">Все строки</string>
+    <string name="sync_earlier">Строку на 0,1 с раньше</string>
+    <string name="sync_later">Строку на 0,1 с позже</string>
+    <string name="sync_all_earlier">Все строки на 0,1 с раньше</string>
+    <string name="sync_all_later">Все строки на 0,1 с позже</string>
+    <string name="sync_no_time">--:--.--</string>
+    <string name="sync_out_of_order">Раньше одной из строк выше</string>
+    <string name="sync_no_lyrics">У трека нет текста. Текст можно добавить в редакторе тегов.</string>
+    <string name="sync_preview_empty">Ещё ни одна строка не отмечена.</string>
+    <string name="sync_other_track">Плеер играет другой трек: кнопки вернутся с этим.</string>
+    <string name="sync_confirm_title">Сохранить синхронизированный текст?</string>
+    <string name="sync_confirm_tag">Он запишется в тег текста файла, остальные теги не изменятся.</string>
+    <string name="sync_confirm_file">Он запишется в файл %1$s с тем же именем рядом с треком.</string>
+    <string name="sync_folder_title">Разрешите запись файлов текста</string>
+    <string name="sync_folder_text">Откройте папку с файлами текстов ещё раз, чтобы приложение могло в неё писать.</string>
+    <string name="sync_folder_choose">Выбрать папку</string>
+    <string name="sync_file_failed">Не удалось записать файл текста. В нём остался прежний текст.</string>
 </resources>

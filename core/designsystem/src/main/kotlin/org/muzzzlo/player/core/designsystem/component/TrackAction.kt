@@ -42,7 +42,13 @@ enum class TrackAction(
     /** Only in the menu of the big player: the screen opens the sleep timer dialog. */
     SleepTimer(R.drawable.ic_moon, R.string.track_action_sleep_timer),
 
-    /** Placeholder until the tag editor (0.3.6). */
+    /**
+     * Opens the screen of manual lyrics sync through [LocalLyricsSync] (task 2.7.7); shown only for a track with
+     * lyrics. The ViewModel has nothing to do.
+     */
+    SyncLyrics(R.drawable.ic_text, R.string.track_action_sync_lyrics),
+
+    /** Opens the tag editor. */
     EditTags(R.drawable.ic_pencil, R.string.track_action_edit_tags),
 
     /** Deletes the file through [LocalTrackDeleter] (task 2.0.6); the ViewModel has nothing to do. Always last. */

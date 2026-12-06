@@ -35,7 +35,8 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
  * @param albumId the album of the track; with [onOpenAlbum] makes "Go to album" open its card, without either the
  * item is not shown. [onAction] does not receive it.
  * @param trackId the track; with a [LocalTrackDeleter] makes "Delete file" start the delete, without either the item
- * is not shown. [onAction] does not receive it.
+ * is not shown. With a [LocalLyricsSync] that finds lyrics of the track, "Sync lyrics" opens the sync screen
+ * (task 2.7.7). [onAction] receives neither.
  */
 @Composable
 fun TrackActionsMenu(
@@ -56,12 +57,15 @@ fun TrackActionsMenu(
 ) {
     val context = LocalContext.current
     val deleter = LocalTrackDeleter.current
+    val lyricsSync = LocalLyricsSync.current
+    var canSync by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf(MenuStep.Actions) }
     var artistChoices by remember { mutableStateOf<List<ArtistChoice>>(emptyList()) }
     var markState by remember { mutableStateOf(TrackMarksState()) }
     LaunchedEffect(Unit) {
         artistChoices = loadArtists?.invoke().orEmpty()
         marks?.let { markState = it.load() }
+        canSync = trackId != null && lyricsSync?.canSync(trackId) == true
     }
     val replaced =
         StepDialog(
@@ -79,13 +83,17 @@ fun TrackActionsMenu(
     val canOpenArtist = onOpenArtist != null && artistChoices.isNotEmpty()
     val optional =
         optionalActions(canOpenArtist, canOpenAlbum, addToPlaylist != null, marks != null, shareUri != null) +
-            listOfNotNull(TrackAction.DeleteFile.takeIf { trackId != null && deleter != null })
+            listOfNotNull(
+                TrackAction.SyncLyrics.takeIf { canSync },
+                TrackAction.DeleteFile.takeIf { trackId != null && deleter != null },
+            )
     val direct =
         directActions(
             onFavorite = { marks?.onFavorite?.invoke(!markState.isFavorite) },
             onAlbum = { albumId?.let { onOpenAlbum?.invoke(it) } },
             onShare = { shareUri?.let { context.shareTracks(listOf(it)) } },
             onDelete = { trackId?.let { deleter?.delete(it, title) } },
+            onSyncLyrics = { trackId?.let { lyricsSync?.open(it) } },
         )
     MuzzzloDialog(title = title, onDismiss = onDismiss, modifier = modifier) {
         ArtistsLine(artists)
@@ -140,12 +148,14 @@ private fun directActions(
     onAlbum: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onSyncLyrics: () -> Unit,
 ): Map<TrackAction, () -> Unit> =
     mapOf(
         TrackAction.AddToFavorites to onFavorite,
         TrackAction.GoToAlbum to onAlbum,
         TrackAction.Share to onShare,
         TrackAction.DeleteFile to onDelete,
+        TrackAction.SyncLyrics to onSyncLyrics,
     )
 
 /** Which dialog of the menu is open: the actions, or a picker that replaced them. */
@@ -207,6 +217,7 @@ private val OPTIONAL_ACTIONS =
         TrackAction.AddToFavorites,
         TrackAction.Rate,
         TrackAction.Share,
+        TrackAction.SyncLyrics,
         TrackAction.DeleteFile,
     )
 

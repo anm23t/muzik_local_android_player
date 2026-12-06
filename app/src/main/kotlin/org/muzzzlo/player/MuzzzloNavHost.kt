@@ -29,6 +29,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.CancellationException
 import org.muzzzlo.player.core.designsystem.component.LocalLiveBackground
+import org.muzzzlo.player.core.designsystem.component.LocalLyricsSync
+import org.muzzzlo.player.core.designsystem.component.LyricsSyncEntry
 import org.muzzzlo.player.feature.library.ALBUM_ID_ARG
 import org.muzzzlo.player.feature.library.ARTIST_ID_ARG
 import org.muzzzlo.player.feature.library.ARTIST_NAME_ARG
@@ -65,6 +67,7 @@ import org.muzzzlo.player.feature.stats.SummaryScreen
 import org.muzzzlo.player.feature.tageditor.ArtistProfileScreen
 import org.muzzzlo.player.feature.tageditor.BATCH_ALBUM_ID_ARG
 import org.muzzzlo.player.feature.tageditor.BatchTagEditorScreen
+import org.muzzzlo.player.feature.tageditor.LyricsSyncScreen
 import org.muzzzlo.player.feature.tageditor.PROFILE_ARTIST_ID_ARG
 import org.muzzzlo.player.feature.tageditor.TRACK_ID_ARG
 import org.muzzzlo.player.feature.tageditor.TagEditorScreen
@@ -96,6 +99,7 @@ private const val ROUTE_SMART_PLAYLIST = "smart/{$SMART_PLAYLIST_ID_ARG}"
 /** The rules editor of a smart playlist; the id 0 makes a new one. */
 private const val ROUTE_SMART_EDITOR = "smartEditor/{$SMART_PLAYLIST_ID_ARG}"
 private const val ROUTE_TAG_EDITOR = "tagEditor/{$TRACK_ID_ARG}"
+private const val ROUTE_LYRICS_SYNC = "lyricsSync/{$TRACK_ID_ARG}"
 private const val ROUTE_BATCH_TAG_EDITOR = "tagEditorAlbum/{$BATCH_ALBUM_ID_ARG}"
 private const val ROUTE_ARTIST_PROFILE = "artistProfile/{$PROFILE_ARTIST_ID_ARG}"
 
@@ -134,7 +138,10 @@ private fun NavHostController.goHome() {
 
 /** Wires the feature screens together; features do not know about each other. */
 @Composable
-fun MuzzzloNavHost(backgroundViewModel: LiveBackgroundViewModel) {
+fun MuzzzloNavHost(
+    backgroundViewModel: LiveBackgroundViewModel,
+    lyricsSyncViewModel: LyricsSyncEntryViewModel,
+) {
     val navController = rememberNavController()
     val background by backgroundViewModel.state.collectAsStateWithLifecycle()
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -181,11 +188,24 @@ fun MuzzzloNavHost(backgroundViewModel: LiveBackgroundViewModel) {
             onOpenArtist = openArtist,
         )
     }
+    // "Sync lyrics" of every track menu (task 2.7.7); from the player the sync screen slides in over it.
+    val lyricsSync =
+        remember(lyricsSyncViewModel) {
+            object : LyricsSyncEntry {
+                override suspend fun canSync(trackId: Long) = lyricsSyncViewModel.hasLyrics(trackId)
+
+                override fun open(trackId: Long) {
+                    val target = "lyricsSync/$trackId"
+                    if (sheet.progress > 0f) fromPlayer(target) else navController.navigate(target)
+                }
+            }
+        }
     // One live background for the whole app (task 2.0.8): the screens are transparent over it. Without the Surface
     // that used to fill the window, the content color is set here, so Material parts (the queue) keep light text.
     CompositionLocalProvider(
         LocalLiveBackground provides true,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+        LocalLyricsSync provides lyricsSync,
     ) {
         Box(Modifier.fillMaxSize().onSizeChanged { sheet.heightPx = it.height.toFloat() }) {
             AppBackgroundLayer(
@@ -405,6 +425,12 @@ fun MuzzzloNavHost(backgroundViewModel: LiveBackgroundViewModel) {
                     arguments = listOf(navArgument(TRACK_ID_ARG) { type = NavType.LongType }),
                 ) {
                     TagEditorScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
+                    ROUTE_LYRICS_SYNC,
+                    arguments = listOf(navArgument(TRACK_ID_ARG) { type = NavType.LongType }),
+                ) {
+                    LyricsSyncScreen(onClose = { navController.popBackStack() })
                 }
                 composable(
                     ROUTE_BATCH_TAG_EDITOR,
