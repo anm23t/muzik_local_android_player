@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +38,8 @@ import org.muzzzlo.player.core.model.PlaylistTransfer
 import org.muzzzlo.player.core.model.SmartPlaylistRepository
 import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.model.TrackMarksRepository
+import org.muzzzlo.player.core.model.TrackSelection
+import org.muzzzlo.player.core.model.TrackSelector
 import java.io.IOException
 import javax.inject.Inject
 
@@ -192,9 +195,11 @@ class AutoPlaylistViewModel
         /** The "Play" button: the whole playlist from the first track. */
         fun onPlay() = onTrackClicked(0)
 
+        /** A tap plays from the track, or while picking picks or drops it. */
         fun onTrackClicked(index: Int) {
             val tracks = state.value.tracks
-            if (index in tracks.indices) player.play(tracks, index)
+            if (index !in tracks.indices || selector.onTap(tracks[index].id)) return
+            player.play(tracks, index)
         }
 
         fun onTrackAction(
@@ -225,16 +230,31 @@ class AutoPlaylistViewModel
             library.artistsOfTrack(trackId).map { ArtistChoice(it.id, it.name, it.photoPath) }
 
         /** "Add to playlist" of the track menu. */
-        fun addToPlaylist(trackId: Long): AddToPlaylist =
-            AddToPlaylist(
-                load = { playlists.observePlaylists().first().map { PlaylistChoice(it.id, it.name) } },
-                onAdd = { id -> viewModelScope.launch { playlists.addTracks(id, listOf(trackId)) } },
-                onCreate = { name ->
-                    PlaylistNames.clean(name)?.let { clean ->
-                        viewModelScope.launch { playlists.createWithTracks(clean, listOf(trackId)) }
-                    }
-                },
-            )
+        fun addToPlaylist(trackId: Long): AddToPlaylist = playlists.addTracksTo(viewModelScope, listOf(trackId))
+
+        private val selector = TrackSelector()
+
+        /** The tracks picked for a common action (task 2.7.8). */
+        val selection: StateFlow<TrackSelection> = selector.selection
+
+        init {
+            viewModelScope.launch { state.collect { selector.retain(it.tracks.map(Track::id)) } }
+        }
+
+        fun onTrackLongPressed(trackId: Long) = selector.onLongPress(trackId)
+
+        fun onSelectAll() = selector.selectAll(state.value.tracks.map(Track::id))
+
+        fun onSelectionClosed() = selector.clear()
+
+        /** The picked tracks in list order; picking ends, the action takes them over. */
+        fun takePicked(): List<Long> = pickedIds().also { selector.clear() }
+
+        /** "Add to playlist" for the picked tracks; picking ends once they are added. */
+        fun addPickedToPlaylist(): AddToPlaylist =
+            playlists.addTracksTo(viewModelScope, pickedIds()) { selector.clear() }
+
+        private fun pickedIds(): List<Long> = selection.value.pickedFrom(state.value.tracks).map(Track::id)
 
         /** "Add to favorites" and "Rate" of the track menu. */
         fun trackMarks(trackId: Long): TrackMarksMenu = marks.menuFor(viewModelScope, trackId)
@@ -299,9 +319,10 @@ class PlaylistViewModel
         /** The "Play" button: the whole playlist from the first track. */
         fun onPlay() = onTrackClicked(0)
 
+        /** A tap plays from the track, or while picking picks or drops it. */
         fun onTrackClicked(index: Int) {
             val tracks = state.value.tracks
-            if (index !in tracks.indices) return
+            if (index !in tracks.indices || selector.onTap(tracks[index].id)) return
             player.play(tracks, index, playlistId)
             viewModelScope.launch { playlists.markPlayed(playlistId) }
         }
@@ -398,16 +419,33 @@ class PlaylistViewModel
             library.artistsOfTrack(trackId).map { ArtistChoice(it.id, it.name, it.photoPath) }
 
         /** "Add to playlist" of the track menu; this playlist is offered too, a track may be in it twice. */
-        fun addToPlaylist(trackId: Long): AddToPlaylist =
-            AddToPlaylist(
-                load = { playlists.observePlaylists().first().map { PlaylistChoice(it.id, it.name) } },
-                onAdd = { id -> viewModelScope.launch { playlists.addTracks(id, listOf(trackId)) } },
-                onCreate = { name ->
-                    PlaylistNames.clean(name)?.let { clean ->
-                        viewModelScope.launch { playlists.createWithTracks(clean, listOf(trackId)) }
-                    }
-                },
-            )
+        fun addToPlaylist(trackId: Long): AddToPlaylist = playlists.addTracksTo(viewModelScope, listOf(trackId))
+
+        private val selector = TrackSelector()
+
+        /** The tracks picked for a common action (task 2.7.8); not while the order is edited. */
+        val selection: StateFlow<TrackSelection> = selector.selection
+
+        init {
+            viewModelScope.launch { state.collect { selector.retain(it.tracks.map(Track::id)) } }
+        }
+
+        fun onTrackLongPressed(trackId: Long) {
+            if (!editingOrder.value) selector.onLongPress(trackId)
+        }
+
+        fun onSelectAll() = selector.selectAll(state.value.tracks.map(Track::id))
+
+        fun onSelectionClosed() = selector.clear()
+
+        /** The picked tracks in list order, a track twice in the playlist once; picking ends. */
+        fun takePicked(): List<Long> = pickedIds().also { selector.clear() }
+
+        /** "Add to playlist" for the picked tracks; picking ends once they are added. */
+        fun addPickedToPlaylist(): AddToPlaylist =
+            playlists.addTracksTo(viewModelScope, pickedIds()) { selector.clear() }
+
+        private fun pickedIds(): List<Long> = selection.value.pickedFrom(state.value.tracks).map(Track::id)
 
         /** "Add to favorites" and "Rate" of the track menu. */
         fun trackMarks(trackId: Long): TrackMarksMenu = marks.menuFor(viewModelScope, trackId)
@@ -423,3 +461,30 @@ class PlaylistViewModel
             return if (inOrder.size == entries.size) inOrder else entries
         }
     }
+
+/**
+ * "Add to playlist" for the tracks [trackIds] in this order; writes run in [scope], [onDone] follows a write. A track
+ * of the menu or tracks picked in the list (task 2.7.8).
+ */
+internal fun PlaylistRepository.addTracksTo(
+    scope: CoroutineScope,
+    trackIds: List<Long>,
+    onDone: () -> Unit = {},
+): AddToPlaylist =
+    AddToPlaylist(
+        load = { observePlaylists().first().map { PlaylistChoice(it.id, it.name) } },
+        onAdd = { id ->
+            scope.launch {
+                addTracks(id, trackIds)
+                onDone()
+            }
+        },
+        onCreate = { name ->
+            PlaylistNames.clean(name)?.let { clean ->
+                scope.launch {
+                    createWithTracks(clean, trackIds)
+                    onDone()
+                }
+            }
+        },
+    )

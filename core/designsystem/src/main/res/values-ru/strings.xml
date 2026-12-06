@@ -51,4 +51,14 @@
     <string name="period_season_spring">Весна %1$d</string>
     <string name="period_season_summer">Лето %1$d</string>
     <string name="period_season_autumn">Осень %1$d</string>
+    <string name="selection_edit_tags">Изменить теги</string>
+    <string name="selection_rename_files">Переименовать файлы</string>
+    <string name="selection_close">Закончить выбор</string>
+    <string name="selection_select_all">Выбрать все</string>
+    <plurals name="selection_count">
+        <item quantity="one">Выбран %1$d</item>
+        <item quantity="few">Выбрано %1$d</item>
+        <item quantity="many">Выбрано %1$d</item>
+        <item quantity="other">Выбрано %1$d</item>
+    </plurals>
 </resources>

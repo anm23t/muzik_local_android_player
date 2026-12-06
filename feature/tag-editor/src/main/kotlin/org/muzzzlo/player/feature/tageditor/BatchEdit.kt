@@ -53,6 +53,7 @@ data class BatchDraft(
     val year: BatchField<String>,
     val genres: BatchField<List<String>>,
     val cover: CoverEdit = CoverEdit.Keep,
+    val artists: BatchField<List<String>>? = null,
 ) {
     /** Fields that cannot be written; the year is the only one with a format. */
     fun errors(): Map<TagField, FieldError> =
@@ -63,6 +64,9 @@ data class BatchDraft(
         buildList {
             if (cover != CoverEdit.Keep) add(TagChange(TagField.Cover, "", ""))
             if (album.changed) add(TagChange(TagField.Album, "", album.value.trim()))
+            artists?.takeIf { it.changed }?.let {
+                add(TagChange(TagField.Artists, "", it.value.cleaned().joinToString(" · ")))
+            }
             if (albumArtists.changed) {
                 add(
                     TagChange(TagField.AlbumArtists, "", albumArtists.value.cleaned().joinToString(" · ")),
@@ -77,6 +81,7 @@ data class BatchDraft(
         val edit = TagEdit.from(tags).copy(cover = cover)
         return edit.copy(
             album = if (album.changed) album.value.cleaned() else edit.album,
+            artists = artists?.takeIf { it.changed }?.value?.cleaned() ?: edit.artists,
             albumArtists = if (albumArtists.changed) albumArtists.value.cleaned() else edit.albumArtists,
             year = if (year.changed) parse(year.value).value else edit.year,
             genres = if (genres.changed) genres.value.cleaned() else edit.genres,
@@ -84,13 +89,20 @@ data class BatchDraft(
     }
 
     companion object {
-        /** The draft that shows what the tracks with [tags] have in common. */
-        fun from(tags: List<TrackTags>): BatchDraft =
+        /**
+         * The draft that shows what the tracks with [tags] have in common. [withArtists] adds the artists of the
+         * tracks: tracks picked from a list (task 2.7.8); the album editor leaves them to each track.
+         */
+        fun from(
+            tags: List<TrackTags>,
+            withArtists: Boolean = false,
+        ): BatchDraft =
             BatchDraft(
                 album = BatchField.of(tags.map { it.album.orEmpty() }, ""),
                 albumArtists = BatchField.of(tags.map { it.albumArtists }, emptyList()),
                 year = BatchField.of(tags.map { it.year?.toString().orEmpty() }, ""),
                 genres = BatchField.of(tags.map { it.genres }, emptyList()),
+                artists = if (withArtists) BatchField.of(tags.map { it.artists }, emptyList()) else null,
             )
     }
 }

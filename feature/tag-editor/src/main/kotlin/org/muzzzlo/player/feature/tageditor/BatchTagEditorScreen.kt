@@ -60,7 +60,7 @@ fun BatchTagEditorScreen(
                 contentDescription = stringResource(R.string.tag_editor_back),
                 onClick = viewModel::onBack,
             )
-            SectionTitle(stringResource(R.string.batch_editor_title), Modifier.weight(1f), maxLines = 2)
+            SectionTitle(stringResource(titleOf(state)), Modifier.weight(1f), maxLines = 2)
         }
         val draft = state.draft
         val loadError = state.loadError
@@ -122,6 +122,10 @@ fun BatchTagEditorScreen(
     }
 }
 
+/** The title of an album or of tracks picked in a list. */
+private fun titleOf(state: BatchTagEditorState): Int =
+    if (state.picked) R.string.batch_editor_picked_title else R.string.batch_editor_title
+
 @Composable
 private fun saveText(state: BatchTagEditorState): String {
     val progress = state.progress
@@ -145,6 +149,21 @@ private fun BatchFields(
         onValueChange = { onChange(draft.copy(album = draft.album.edit(it))) },
         hint = mixed.takeIf { draft.album.mixed },
     )
+    draft.artists?.let { artists ->
+        ValueListField(
+            label = stringResource(R.string.tag_editor_field_artists),
+            values = artists.value,
+            onValuesChange = { onChange(draft.copy(artists = artists.edit(it))) },
+            addLabel = stringResource(R.string.tag_editor_add_artist),
+            onMove = {
+                    index,
+                    delta,
+                ->
+                onChange(draft.copy(artists = artists.edit(artists.value.moved(index, delta))))
+            },
+            hint = mixed.takeIf { artists.mixed },
+        )
+    }
     ValueListField(
         label = stringResource(R.string.tag_editor_field_album_artists),
         values = draft.albumArtists.value,

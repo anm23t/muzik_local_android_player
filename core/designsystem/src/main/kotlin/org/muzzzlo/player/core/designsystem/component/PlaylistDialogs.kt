@@ -1,8 +1,10 @@
 package org.muzzzlo.player.core.designsystem.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -85,6 +87,37 @@ fun PlaylistNameDialog(
             },
             wide = true,
             enabled = name.isNotBlank(),
+        )
+    }
+}
+
+/**
+ * "Add to playlist" on its own, for several picked tracks (task 2.7.8): the picker of [target] and, after "New
+ * playlist", the name dialog. Closes itself through [onDismiss].
+ */
+@Composable
+fun AddToPlaylistDialogs(
+    target: AddToPlaylist,
+    onDismiss: () -> Unit,
+) {
+    var playlists by remember { mutableStateOf<List<PlaylistChoice>?>(null) }
+    var naming by remember { mutableStateOf(false) }
+    LaunchedEffect(target) { playlists = target.load() }
+    if (naming) {
+        PlaylistNameDialog(
+            title = stringResource(R.string.playlist_new),
+            confirmLabel = stringResource(R.string.playlist_create),
+            onConfirm = target.onCreate,
+            onDismiss = onDismiss,
+        )
+        return
+    }
+    playlists?.let { choices ->
+        PlaylistPickerMenu(
+            playlists = choices,
+            onPick = { target.onAdd(it.id) },
+            onNew = { naming = true },
+            onDismiss = onDismiss,
         )
     }
 }

@@ -52,4 +52,12 @@
     <string name="period_season_spring">Spring %1$d</string>
     <string name="period_season_summer">Summer %1$d</string>
     <string name="period_season_autumn">Autumn %1$d</string>
+    <string name="selection_edit_tags">Edit tags</string>
+    <string name="selection_rename_files">Rename files</string>
+    <string name="selection_close">Stop picking</string>
+    <string name="selection_select_all">Select all</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d picked</item>
+        <item quantity="other">%1$d picked</item>
+    </plurals>
 </resources>

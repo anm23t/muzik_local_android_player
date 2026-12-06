@@ -28,6 +28,7 @@ import org.muzzzlo.player.core.designsystem.component.TrackMarksMenu
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.model.Track
+import org.muzzzlo.player.core.model.TrackSelection
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /** Space under a list so its last row can scroll out from under the mini player (DESIGN.md, section 6). */
@@ -131,3 +132,9 @@ internal fun rememberTrackMenu(
     }
     return { menuTrack = it }
 }
+
+/** The picked tracks of a list and the long press that picks a row (task 2.7.8), for the rows to show. */
+internal class TrackPicking(
+    val selection: TrackSelection,
+    val onLongPress: (Long) -> Unit,
+)

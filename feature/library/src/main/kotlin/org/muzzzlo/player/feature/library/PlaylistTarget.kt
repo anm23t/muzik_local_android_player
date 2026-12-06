@@ -12,11 +12,31 @@ import org.muzzzlo.player.core.model.PlaylistRepository
 internal fun PlaylistRepository.addToPlaylist(
     scope: CoroutineScope,
     trackId: Long,
+): AddToPlaylist = addToPlaylist(scope, listOf(trackId))
+
+/**
+ * "Add to playlist" for the tracks [trackIds] in this order (picked tracks, task 2.7.8); writes run in [scope],
+ * [onDone] follows a write.
+ */
+internal fun PlaylistRepository.addToPlaylist(
+    scope: CoroutineScope,
+    trackIds: List<Long>,
+    onDone: () -> Unit = {},
 ): AddToPlaylist =
     AddToPlaylist(
         load = { observePlaylists().first().map { PlaylistChoice(it.id, it.name) } },
-        onAdd = { playlistId -> scope.launch { addTracks(playlistId, listOf(trackId)) } },
+        onAdd = { playlistId ->
+            scope.launch {
+                addTracks(playlistId, trackIds)
+                onDone()
+            }
+        },
         onCreate = { name ->
-            PlaylistNames.clean(name)?.let { clean -> scope.launch { createWithTracks(clean, listOf(trackId)) } }
+            PlaylistNames.clean(name)?.let { clean ->
+                scope.launch {
+                    createWithTracks(clean, trackIds)
+                    onDone()
+                }
+            }
         },
     )

@@ -1,5 +1,6 @@
 package org.muzzzlo.player.feature.playlists
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.muzzzlo.player.core.designsystem.component.PickedTracksBar
 import org.muzzzlo.player.core.designsystem.component.ScreenFrame
 import org.muzzzlo.player.core.designsystem.component.TrackAction
 import org.muzzzlo.player.core.designsystem.component.TrackActionsMenu
@@ -23,8 +25,12 @@ import org.muzzzlo.player.core.model.Track
  * Card of "Favorites" or "Top songs". Not in the mockup: the playlist card (4:311, 4:337, 4:361) without the pencil
  * button and the drag handles, because the list fills itself and cannot be edited (DESIGN.md, section 7).
  *
+ * A long press on a row starts picking tracks (task 2.7.8).
+ *
  * @param onOpenArtist opens the card of the artist with this id (track menu).
  * @param miniPlayer the mini player of `feature:player`, passed in by the app.
+ * @param onEditTracks opens the tag editor of the picked tracks.
+ * @param onRenameFiles opens the renaming of the picked tracks; null leaves the button out.
  */
 @Composable
 fun AutoPlaylistScreen(
@@ -34,10 +40,14 @@ fun AutoPlaylistScreen(
     onEditTags: (Long) -> Unit,
     onOpenArtist: (Long) -> Unit,
     miniPlayer: @Composable () -> Unit,
+    onEditTracks: (List<Long>) -> Unit,
     modifier: Modifier = Modifier,
+    onRenameFiles: ((List<Long>) -> Unit)? = null,
     viewModel: AutoPlaylistViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
+    BackHandler(enabled = selection.active, onBack = viewModel::onSelectionClosed)
     var menuTrack by remember { mutableStateOf<Track?>(null) }
     menuTrack?.let { track ->
         TrackActionsMenu(
@@ -63,7 +73,18 @@ fun AutoPlaylistScreen(
     }
 
     ScreenFrame(modifier) {
-        ScreenHeader(onBack) { HomeButton(onHome) }
+        if (selection.active) {
+            PickedTracksBar(
+                count = selection.count,
+                onClose = viewModel::onSelectionClosed,
+                onSelectAll = viewModel::onSelectAll,
+                onEditTags = { onEditTracks(viewModel.takePicked()) },
+                addToPlaylist = viewModel::addPickedToPlaylist,
+                onRenameFiles = onRenameFiles?.let { rename -> { rename(viewModel.takePicked()) } },
+            )
+        } else {
+            ScreenHeader(onBack) { HomeButton(onHome) }
+        }
         val playlist = state.playlist
         if (playlist == null) {
             if (state.isLoaded) {
@@ -94,7 +115,9 @@ fun AutoPlaylistScreen(
                             subtitle = track.artistsText.ifEmpty { null },
                             cover = { PlaylistCover(track.id, it) },
                             isCurrent = track.id == state.currentTrackId,
-                            onMoreClick = { menuTrack = track },
+                            onMoreClick = { menuTrack = track }.takeUnless { selection.active },
+                            onLongClick = { viewModel.onTrackLongPressed(track.id) },
+                            selected = track.id in selection,
                             // Dark rows look heavy on the colored live background, as on the album card.
                             transparent = true,
                         )

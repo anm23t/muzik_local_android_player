@@ -1,5 +1,6 @@
 package org.muzzzlo.player.feature.playlists
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.muzzzlo.player.core.designsystem.component.ActionRow
 import org.muzzzlo.player.core.designsystem.component.CoverCard
 import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
+import org.muzzzlo.player.core.designsystem.component.PickedTracksBar
 import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.PlaylistNameDialog
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
@@ -53,6 +55,7 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.model.Playlist
 import org.muzzzlo.player.core.model.PlaylistEntry
+import org.muzzzlo.player.core.model.TrackSelection
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /**
@@ -71,10 +74,14 @@ fun PlaylistScreen(
     onEditTags: (Long) -> Unit,
     onOpenArtist: (Long) -> Unit,
     miniPlayer: @Composable () -> Unit,
+    onEditTracks: (List<Long>) -> Unit,
     modifier: Modifier = Modifier,
+    onRenameFiles: ((List<Long>) -> Unit)? = null,
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
+    BackHandler(enabled = selection.active, onBack = viewModel::onSelectionClosed)
     var dialog by rememberSaveable { mutableStateOf(PlaylistDialog.None) }
     var menuEntry by remember { mutableStateOf<PlaylistEntry?>(null) }
     var coverMenuOpen by rememberSaveable { mutableStateOf(false) }
@@ -139,7 +146,7 @@ fun PlaylistScreen(
     }
 
     ScreenFrame(modifier) {
-        ScreenHeader(onBack) { HomeButton(onHome) }
+        PlaylistTopRow(selection.active, selection.count, viewModel, onBack, onHome, onEditTracks, onRenameFiles)
         if (playlist == null) {
             if (state.isLoaded) {
                 ContentWithMiniPlayer(miniPlayer) { Notice(stringResource(R.string.playlist_not_found)) }
@@ -163,6 +170,8 @@ fun PlaylistScreen(
             } else {
                 PlaylistTracks(
                     state = state,
+                    selection = selection,
+                    onLongPress = viewModel::onTrackLongPressed,
                     onClick = viewModel::onTrackClicked,
                     isEditingOrder = state.isEditingOrder,
                     onMore = { menuEntry = it },
@@ -305,6 +314,8 @@ internal fun PlaylistHeader(
 @Composable
 private fun PlaylistTracks(
     state: PlaylistUiState,
+    selection: TrackSelection,
+    onLongPress: (Long) -> Unit,
     onClick: (Int) -> Unit,
     isEditingOrder: Boolean,
     onMore: (PlaylistEntry) -> Unit,
@@ -333,7 +344,9 @@ private fun PlaylistTracks(
                 subtitle = entry.track.artistsText.ifEmpty { null },
                 cover = { PlaylistCover(entry.track.id, it) },
                 isCurrent = entry.track.id == state.currentTrackId,
-                onMoreClick = if (isEditingOrder) null else ({ onMore(entry) }),
+                onMoreClick = if (isEditingOrder || selection.active) null else ({ onMore(entry) }),
+                onLongClick = { onLongPress(entry.track.id) },
+                selected = entry.track.id in selection,
                 // Dark rows look heavy on the colored live background, as on the album card.
                 transparent = true,
                 trailing = {
@@ -351,6 +364,31 @@ private fun PlaylistTracks(
                 },
             )
         }
+    }
+}
+
+/** The header of the card, or the bar of the picked tracks while picking (task 2.7.8). */
+@Composable
+private fun PlaylistTopRow(
+    picking: Boolean,
+    count: Int,
+    viewModel: PlaylistViewModel,
+    onBack: () -> Unit,
+    onHome: () -> Unit,
+    onEditTracks: (List<Long>) -> Unit,
+    onRenameFiles: ((List<Long>) -> Unit)?,
+) {
+    if (picking) {
+        PickedTracksBar(
+            count = count,
+            onClose = viewModel::onSelectionClosed,
+            onSelectAll = viewModel::onSelectAll,
+            onEditTags = { onEditTracks(viewModel.takePicked()) },
+            addToPlaylist = viewModel::addPickedToPlaylist,
+            onRenameFiles = onRenameFiles?.let { rename -> { rename(viewModel.takePicked()) } },
+        )
+    } else {
+        ScreenHeader(onBack) { HomeButton(onHome) }
     }
 }
 

@@ -44,6 +44,8 @@ import org.muzzzlo.player.core.model.StatsRepository
 import org.muzzzlo.player.core.model.SummaryRepository
 import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.model.TrackMarksRepository
+import org.muzzzlo.player.core.model.TrackSelection
+import org.muzzzlo.player.core.model.TrackSelector
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -508,10 +510,37 @@ class TracksViewModel
                 TracksUiState(tracks, current, name, isLoaded = true)
             }.stateIn(this, TracksUiState())
 
+        private val selector = TrackSelector()
+
+        /** The tracks picked for a common action (task 2.7.8). */
+        val selection: StateFlow<TrackSelection> = selector.selection
+
+        init {
+            viewModelScope.launch { tracks.collect { list -> selector.retain(list.map(Track::id)) } }
+        }
+
+        /** A tap plays from the track, or while picking picks or drops it. */
         fun onTrackClicked(index: Int) {
             val tracks = state.value.tracks
-            if (index in tracks.indices) player.play(tracks, index)
+            if (index !in tracks.indices || selector.onTap(tracks[index].id)) return
+            player.play(tracks, index)
         }
+
+        fun onTrackLongPressed(trackId: Long) = selector.onLongPress(trackId)
+
+        fun onSelectAll() = selector.selectAll(state.value.tracks.map(Track::id))
+
+        fun onSelectionClosed() = selector.clear()
+
+        /** The picked tracks in list order; picking ends, the action takes them over. */
+        fun takePicked(): List<Long> =
+            selection.value.pickedFrom(state.value.tracks).map(Track::id).also { selector.clear() }
+
+        /** "Add to playlist" for the picked tracks; picking ends once they are added. */
+        fun addPickedToPlaylist(): AddToPlaylist =
+            playlists.addToPlaylist(viewModelScope, selection.value.pickedFrom(state.value.tracks).map(Track::id)) {
+                selector.clear()
+            }
 
         fun onTrackAction(
             track: Track,

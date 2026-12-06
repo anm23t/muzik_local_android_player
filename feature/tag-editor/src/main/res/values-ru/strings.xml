@@ -59,6 +59,7 @@
     <string name="tag_editor_problem_file_changed">Файл изменился во время сохранения. Ничего не записано, попробуйте ещё раз.</string>
     <string name="tag_editor_problem_restored">Не удалось заменить файл. Оригинал восстановлен.</string>
     <string name="tag_editor_problem_not_restored">Не удалось заменить файл. Резервная копия сохранена, файл восстановится при следующем запуске приложения.</string>
+    <string name="batch_editor_picked_title">Теги выбранных треков</string>
     <string name="batch_editor_title">Теги альбома</string>
     <string name="batch_editor_tracks">Треков: %1$d</string>
     <string name="batch_editor_skipped">Треков, которые не удалось прочитать: %1$d. Они остаются как есть.</string>

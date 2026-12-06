@@ -2,6 +2,7 @@ package org.muzzzlo.player.core.designsystem.component
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +44,7 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
  * @param onMoreClick opens the track menu; null hides the "more" button.
  * @param trailing extra controls before the "more" button (for example the queue drag handle).
  * @param transparent no fill under a row that is not current, so the live background shows through (the album card).
+ * @param selected the row is picked in a list (task 2.7.8): the elevated fill with an accent border.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,6 +62,7 @@ fun TrackRow(
     ratingTenths: Int? = null,
     trailing: @Composable RowScope.() -> Unit = {},
     transparent: Boolean = false,
+    selected: Boolean = false,
 ) {
     val accent = MuzzzloTheme.accent
     val textColor = if (isCurrent) accent.accent else MuzzzloColors.TextPrimary
@@ -68,13 +71,7 @@ fun TrackRow(
             .fillMaxWidth()
             .heightIn(min = MuzzzloDimens.TrackRowMinHeight)
             .clip(MuzzzloDimens.RowShape)
-            .background(
-                when {
-                    isCurrent -> accent.container
-                    transparent -> Color.Transparent
-                    else -> MuzzzloColors.Surface
-                },
-            )
+            .then(rowFill(selected, isCurrent, transparent, accent.container, accent.accent))
             .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
             .padding(start = MuzzzloDimens.RowPadding, end = MuzzzloDimens.RowEndPadding),
         horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.ItemGap),
@@ -181,3 +178,21 @@ fun TrackMenuButton(
         containerColor = MuzzzloColors.Surface,
     )
 }
+
+/** The fill of a track row and, for a picked row (task 2.7.8), its accent border. */
+private fun rowFill(
+    selected: Boolean,
+    isCurrent: Boolean,
+    transparent: Boolean,
+    currentFill: Color,
+    border: Color,
+): Modifier =
+    when {
+        selected ->
+            Modifier
+                .background(MuzzzloColors.SurfaceElevated)
+                .border(MuzzzloDimens.BorderWidth, border, MuzzzloDimens.RowShape)
+        isCurrent -> Modifier.background(currentFill)
+        transparent -> Modifier
+        else -> Modifier.background(MuzzzloColors.Surface)
+    }

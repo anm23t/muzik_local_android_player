@@ -59,6 +59,7 @@
     <string name="tag_editor_problem_file_changed">The file changed while the tags were being saved. Nothing was written; try again.</string>
     <string name="tag_editor_problem_restored">Replacing the file failed. The original was restored.</string>
     <string name="tag_editor_problem_not_restored">Replacing the file failed. A backup is kept, and the file will be restored the next time the app starts.</string>
+    <string name="batch_editor_picked_title">Edit tags of the picked tracks</string>
     <string name="batch_editor_title">Edit album tags</string>
     <string name="batch_editor_tracks">%1$d tracks</string>
     <string name="batch_editor_skipped">%1$d tracks cannot be read and are left alone.</string>

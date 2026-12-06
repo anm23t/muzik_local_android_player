@@ -38,9 +38,11 @@ class BatchTagEditorViewModelTest {
     private val one = track(1)
     private val two = track(2)
     private val three = track(3)
-    private val tagsOne = TrackTags(title = "T1", album = "Album", year = 2020, trackNumber = 1)
-    private val tagsTwo = TrackTags(title = "T2", album = "Album", year = 2021, trackNumber = 2, hasCover = true)
-    private val tagsThree = TrackTags(title = "T3", album = "Album", year = 2021, trackNumber = 3)
+    private val tagsOne = TrackTags(title = "T1", artists = listOf("Z"), album = "Album", year = 2020, trackNumber = 1)
+    private val tagsTwo =
+        TrackTags(title = "T2", artists = listOf("Y"), album = "Album", year = 2021, trackNumber = 2, hasCover = true)
+    private val tagsThree =
+        TrackTags(title = "T3", artists = listOf("Z"), album = "Album", year = 2021, trackNumber = 3)
     private val oldCover = EmbeddedPicture(byteArrayOf(1), "image/jpeg", EmbeddedPicture.TYPE_FRONT_COVER)
     private val newCover = EmbeddedPicture(byteArrayOf(2), "image/png", EmbeddedPicture.TYPE_FRONT_COVER)
 
@@ -75,6 +77,72 @@ class BatchTagEditorViewModelTest {
     private fun BatchTagEditorViewModel.save() {
         onSave()
         onConfirmWrite()
+    }
+
+    private fun pickedViewModel(ids: List<Long>) =
+        BatchTagEditorViewModel(
+            tags = repository,
+            library = FakeLibrary(listOf(one, two, three)),
+            permissions = { WritePermissionRequest.NotNeeded },
+            pictures = { newCover },
+            savedState = SavedStateHandle(mapOf(BATCH_TRACK_IDS_ARG to trackIdsArgument(ids))),
+        )
+
+    @Test
+    fun `picked tracks are loaded by their ids and their artists can be edited`() {
+        val state = pickedViewModel(listOf(3, 1)).state.value
+
+        assertTrue(state.picked)
+        assertEquals(2, state.trackCount)
+        assertEquals("Album", state.albumTitle)
+        assertEquals(listOf("Z"), state.draft!!.artists!!.value)
+        assertTrue(state.draft!!.year.mixed)
+    }
+
+    @Test
+    fun `the album editor leaves the artists to each track`() {
+        assertEquals(null, viewModel().state.value.draft!!.artists)
+    }
+
+    @Test
+    fun `picked tracks with different artists show them as different and keep them while untouched`() {
+        val viewModel = pickedViewModel(listOf(1, 2))
+        assertTrue(viewModel.state.value.draft!!.artists!!.mixed)
+
+        viewModel.setAlbum("New")
+        viewModel.save()
+
+        assertEquals(listOf(listOf("Z"), listOf("Y")), repository.writes.map { it.second.artists })
+        assertEquals(listOf("T1", "T2"), repository.writes.map { it.second.title })
+        assertEquals(listOf(1, 2), repository.writes.map { it.second.trackNumber })
+    }
+
+    @Test
+    fun `new artists go into every picked track`() {
+        val viewModel = pickedViewModel(listOf(1, 2))
+        val draft = viewModel.state.value.draft!!
+        viewModel.onDraftChange(draft.copy(artists = draft.artists!!.edit(listOf("Duo", "Guest"))))
+
+        viewModel.save()
+
+        assertEquals(
+            listOf(listOf("Duo", "Guest"), listOf("Duo", "Guest")),
+            repository.writes.map { it.second.artists },
+        )
+        assertEquals(listOf(2020, 2021), repository.writes.map { it.second.year })
+    }
+
+    @Test
+    fun `a failure in the middle of picked tracks restores the ones written`() {
+        repository.results[2L] = TagWriteResult.WriteFailed
+        val viewModel = pickedViewModel(listOf(1, 2, 3))
+        viewModel.setAlbum("New")
+
+        viewModel.save()
+
+        assertEquals(listOf(1L, 2L, 1L), repository.writes.map { it.first })
+        assertEquals("Album", repository.writes.last().second.album)
+        assertTrue((viewModel.state.value.dialog as BatchDialog.Failed).failure.restored)
     }
 
     @Test

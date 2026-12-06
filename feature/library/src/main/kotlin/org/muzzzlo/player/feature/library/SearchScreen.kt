@@ -1,5 +1,6 @@
 package org.muzzzlo.player.feature.library
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,7 @@ import org.muzzzlo.player.core.designsystem.component.ArtistPhoto
 import org.muzzzlo.player.core.designsystem.component.ArtistRow
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
+import org.muzzzlo.player.core.designsystem.component.PickedTracksBar
 import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.ScreenFrame
 import org.muzzzlo.player.core.designsystem.component.SearchField
@@ -52,10 +54,14 @@ fun SearchScreen(
     onOpenPlaylist: (Long) -> Unit,
     onEditTags: (Long) -> Unit,
     miniPlayer: @Composable () -> Unit,
+    onEditTracks: (List<Long>) -> Unit,
     modifier: Modifier = Modifier,
+    onRenameFiles: ((List<Long>) -> Unit)? = null,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
+    BackHandler(enabled = selection.active, onBack = viewModel::onSelectionClosed)
     val openMenu =
         rememberTrackMenu(
             viewModel::onTrackAction,
@@ -68,7 +74,18 @@ fun SearchScreen(
         )
 
     ScreenFrame(modifier) {
-        ScreenHeader(onBack = onBack)
+        if (selection.active) {
+            PickedTracksBar(
+                count = selection.count,
+                onClose = viewModel::onSelectionClosed,
+                onSelectAll = viewModel::onSelectAll,
+                onEditTags = { onEditTracks(viewModel.takePicked()) },
+                addToPlaylist = viewModel::addPickedToPlaylist,
+                onRenameFiles = onRenameFiles?.let { rename -> { rename(viewModel.takePicked()) } },
+            )
+        } else {
+            ScreenHeader(onBack = onBack)
+        }
         SearchField(
             value = state.query,
             onValueChange = viewModel::onQueryChanged,
@@ -82,6 +99,7 @@ fun SearchScreen(
                 else ->
                     SearchResultsList(
                         state = state,
+                        picking = TrackPicking(selection, viewModel::onTrackLongPressed),
                         onTrackClick = viewModel::onTrackClicked,
                         onTrackMenu = openMenu,
                         onOpenAlbum = onOpenAlbum,
@@ -96,6 +114,7 @@ fun SearchScreen(
 @Composable
 private fun SearchResultsList(
     state: SearchUiState,
+    picking: TrackPicking,
     onTrackClick: (Int) -> Unit,
     onTrackMenu: (Track) -> Unit,
     onOpenAlbum: (Long) -> Unit,
@@ -132,7 +151,9 @@ private fun SearchResultsList(
                 subtitle = track.artistsText.ifEmpty { unknownArtist },
                 cover = { CoverImage(CoverSource.Track(track.id), it) },
                 isCurrent = track.id == state.currentTrackId,
-                onMoreClick = { onTrackMenu(track) },
+                onMoreClick = { onTrackMenu(track) }.takeUnless { picking.selection.active },
+                onLongClick = { picking.onLongPress(track.id) },
+                selected = track.id in picking.selection,
             )
         }
         section(SECTION_ALBUMS, labels[SECTION_ALBUMS], results.albums, expanded, showAll, { expanded += it }) {

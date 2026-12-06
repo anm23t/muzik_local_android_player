@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.designsystem.component.AddToPlaylist
 import org.muzzzlo.player.core.designsystem.component.ArtistChoice
 import org.muzzzlo.player.core.designsystem.component.TrackAction
@@ -26,6 +27,8 @@ import org.muzzzlo.player.core.model.SearchRepository
 import org.muzzzlo.player.core.model.SearchResults
 import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.model.TrackMarksRepository
+import org.muzzzlo.player.core.model.TrackSelection
+import org.muzzzlo.player.core.model.TrackSelector
 import javax.inject.Inject
 
 /** Results show up this long after the last typed letter, so a fast typist does not search every letter. */
@@ -91,15 +94,46 @@ class SearchViewModel
                 SearchUiState(query = query.value),
             )
 
+        private val selector = TrackSelector()
+
+        /** The found songs picked for a common action (task 2.7.8). */
+        val selection: StateFlow<TrackSelection> = selector.selection
+
+        init {
+            viewModelScope.launch {
+                results.collect { (_, found) -> selector.retain(found.tracks.map(Track::id)) }
+            }
+        }
+
         fun onQueryChanged(text: String) {
             savedState[QUERY_KEY] = text
         }
 
-        /** Plays the found songs from the tapped one. */
+        /** Plays the found songs from the tapped one, or while picking picks or drops it. */
         fun onTrackClicked(index: Int) {
             val tracks = state.value.results.tracks
-            if (index in tracks.indices) player.play(tracks, index)
+            if (index !in tracks.indices || selector.onTap(tracks[index].id)) return
+            player.play(tracks, index)
         }
+
+        fun onTrackLongPressed(trackId: Long) = selector.onLongPress(trackId)
+
+        /** Picks every found song. */
+        fun onSelectAll() = selector.selectAll(state.value.results.tracks.map(Track::id))
+
+        fun onSelectionClosed() = selector.clear()
+
+        /** The picked songs in the order found; picking ends, the action takes them over. */
+        fun takePicked(): List<Long> = pickedIds().also { selector.clear() }
+
+        /** "Add to playlist" for the picked songs; picking ends once they are added. */
+        fun addPickedToPlaylist(): AddToPlaylist =
+            playlists.addToPlaylist(
+                viewModelScope,
+                pickedIds(),
+            ) { selector.clear() }
+
+        private fun pickedIds(): List<Long> = selection.value.pickedFrom(state.value.results.tracks).map(Track::id)
 
         fun onTrackAction(
             track: Track,

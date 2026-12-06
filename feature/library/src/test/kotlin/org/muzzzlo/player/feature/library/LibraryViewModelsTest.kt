@@ -753,6 +753,11 @@ class LibraryViewModelsTest {
         private val artists = MutableStateFlow(artists)
         val photoCalls = mutableListOf<String>()
 
+        /** The library now holds [list], as after a scan. */
+        fun replaceTracks(list: List<Track>) {
+            tracks.value = list
+        }
+
         override fun observeArtists(): Flow<List<Artist>> = artists
 
         override fun observeArtistTracks(artistId: Long): Flow<List<Track>> =

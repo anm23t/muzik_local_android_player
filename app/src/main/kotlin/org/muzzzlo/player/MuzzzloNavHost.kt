@@ -66,11 +66,13 @@ import org.muzzzlo.player.feature.stats.StatsScreen
 import org.muzzzlo.player.feature.stats.SummaryScreen
 import org.muzzzlo.player.feature.tageditor.ArtistProfileScreen
 import org.muzzzlo.player.feature.tageditor.BATCH_ALBUM_ID_ARG
+import org.muzzzlo.player.feature.tageditor.BATCH_TRACK_IDS_ARG
 import org.muzzzlo.player.feature.tageditor.BatchTagEditorScreen
 import org.muzzzlo.player.feature.tageditor.LyricsSyncScreen
 import org.muzzzlo.player.feature.tageditor.PROFILE_ARTIST_ID_ARG
 import org.muzzzlo.player.feature.tageditor.TRACK_ID_ARG
 import org.muzzzlo.player.feature.tageditor.TagEditorScreen
+import org.muzzzlo.player.feature.tageditor.trackIdsArgument
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_ALBUMS = "albums"
@@ -101,6 +103,7 @@ private const val ROUTE_SMART_EDITOR = "smartEditor/{$SMART_PLAYLIST_ID_ARG}"
 private const val ROUTE_TAG_EDITOR = "tagEditor/{$TRACK_ID_ARG}"
 private const val ROUTE_LYRICS_SYNC = "lyricsSync/{$TRACK_ID_ARG}"
 private const val ROUTE_BATCH_TAG_EDITOR = "tagEditorAlbum/{$BATCH_ALBUM_ID_ARG}"
+private const val ROUTE_TRACKS_TAG_EDITOR = "tagEditorTracks/{$BATCH_TRACK_IDS_ARG}"
 private const val ROUTE_ARTIST_PROFILE = "artistProfile/{$PROFILE_ARTIST_ID_ARG}"
 
 private fun albumRoute(albumId: Long) = "album/$albumId"
@@ -148,6 +151,7 @@ fun MuzzzloNavHost(
     val backgroundColors = animatedPalette(background.palette)
     val backgroundClock = rememberLiveBackgroundClock(enabled = background.enabled && background.palette != null)
     val openTagEditor: (Long) -> Unit = { navController.navigate(tagEditorRoute(it)) }
+    val openTracksEditor: (List<Long>) -> Unit = { navController.navigate("tagEditorTracks/${trackIdsArgument(it)}") }
     val openArtist: (Long) -> Unit = { navController.navigate(artistRoute(it)) }
     // The key of a period has a colon; it goes into the route encoded.
     val openSummary: (String) -> Unit = { navController.navigate("summary/${Uri.encode(it)}") }
@@ -305,6 +309,7 @@ fun MuzzzloNavHost(
                         onEditTags = openTagEditor,
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
+                        onEditTracks = openTracksEditor,
                     )
                 }
                 composable(
@@ -318,6 +323,7 @@ fun MuzzzloNavHost(
                         onEditTags = openTagEditor,
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
+                        onEditTracks = openTracksEditor,
                     )
                 }
                 composable(ROUTE_SEARCH) {
@@ -328,6 +334,7 @@ fun MuzzzloNavHost(
                         onOpenPlaylist = { navController.navigate("playlist/$it") },
                         onEditTags = openTagEditor,
                         miniPlayer = miniPlayer,
+                        onEditTracks = openTracksEditor,
                     )
                 }
                 composable(
@@ -410,6 +417,7 @@ fun MuzzzloNavHost(
                         onEditTags = openTagEditor,
                         onOpenArtist = openArtist,
                         miniPlayer = miniPlayer,
+                        onEditTracks = openTracksEditor,
                     )
                 }
                 composable(ROUTE_QUEUE) {
@@ -431,6 +439,12 @@ fun MuzzzloNavHost(
                     arguments = listOf(navArgument(TRACK_ID_ARG) { type = NavType.LongType }),
                 ) {
                     LyricsSyncScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
+                    ROUTE_TRACKS_TAG_EDITOR,
+                    arguments = listOf(navArgument(BATCH_TRACK_IDS_ARG) { type = NavType.StringType }),
+                ) {
+                    BatchTagEditorScreen(onClose = { navController.popBackStack() })
                 }
                 composable(
                     ROUTE_BATCH_TAG_EDITOR,

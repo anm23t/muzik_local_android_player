@@ -25,6 +25,12 @@ import javax.inject.Inject
 /** Navigation argument: id of the album whose tracks are edited together. */
 const val BATCH_ALBUM_ID_ARG = "albumId"
 
+/** Navigation argument: ids of tracks picked in a list (task 2.7.8), comma separated ([trackIdsArgument]). */
+const val BATCH_TRACK_IDS_ARG = "trackIds"
+
+/** [ids] as the value of [BATCH_TRACK_IDS_ARG]. */
+fun trackIdsArgument(ids: Collection<Long>): String = ids.joinToString(",")
+
 /** A track of the album with the tags read from its file. */
 internal data class AlbumTrack(
     val track: Track,
@@ -63,13 +69,15 @@ sealed interface BatchDialog {
 /**
  * State of the album editor.
  *
- * @property albumTitle title of the album.
+ * @property albumTitle title of the album; for picked tracks the album they share, empty when they differ.
+ * @property picked the tracks were picked in a list rather than being an album (task 2.7.8).
  * @property trackCount tracks that will be written.
  * @property skipped tracks whose files cannot be read; they are left alone.
  * @property progress tracks written so far while a write runs, null otherwise.
  */
 data class BatchTagEditorState(
     val albumTitle: String = "",
+    val picked: Boolean = false,
     val trackCount: Int = 0,
     val skipped: Int = 0,
     val loadError: LoadError? = null,
@@ -89,7 +97,9 @@ data class BatchTagEditorState(
 }
 
 /**
- * Edits the fields shared by the tracks of one album and writes them into every file, one file at a time.
+ * Edits the fields shared by the tracks of one album, or of tracks picked in a list (task 2.7.8, with their artists
+ * too), and writes them into every file, one file at a time. A field is written only when the user changed it; the
+ * title and the number of a track are never changed here (assistant's decision).
  * One permission request covers all files. When a file fails, the files already written get their old tags back
  * (the cover too), so an album is never left half changed; the failure is shown in a dialog.
  */
@@ -103,7 +113,9 @@ class BatchTagEditorViewModel
         private val pictures: PictureReader,
         savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val albumId: Long = checkNotNull(savedState[BATCH_ALBUM_ID_ARG])
+        private val albumId: Long? = savedState[BATCH_ALBUM_ID_ARG]
+        private val pickedIds: List<Long>? =
+            savedState.get<String>(BATCH_TRACK_IDS_ARG)?.split(',')?.mapNotNull { it.trim().toLongOrNull() }
         private val mutableState = MutableStateFlow(BatchTagEditorState())
         val state: StateFlow<BatchTagEditorState> = mutableState.asStateFlow()
 
@@ -121,7 +133,9 @@ class BatchTagEditorViewModel
         }
 
         private suspend fun load() {
-            val albumTracks = library.observeAlbumTracks(albumId).first()
+            val ids = pickedIds
+            val albumTracks =
+                if (ids != null) library.tracksByIds(ids) else library.observeAlbumTracks(checkNotNull(albumId)).first()
             val read = albumTracks.map { it to tags.readTags(it.id) }
             tracks =
                 read.mapNotNull { (track, result) ->
@@ -135,15 +149,22 @@ class BatchTagEditorViewModel
                 return
             }
             originalCover = tracks.firstOrNull { it.tags.hasCover }?.let { tags.readCover(it.track.id) }
+            val sharedAlbum = albumTracks.map { it.albumTitle }.distinct().singleOrNull()
             mutableState.update {
                 it.copy(
-                    albumTitle = albumTracks.firstNotNullOfOrNull { track -> track.albumTitle }.orEmpty(),
+                    albumTitle =
+                        if (ids != null) {
+                            sharedAlbum.orEmpty()
+                        } else {
+                            albumTracks.firstNotNullOfOrNull { track -> track.albumTitle }.orEmpty()
+                        },
+                    picked = ids != null,
                     trackCount = tracks.size,
                     skipped = albumTracks.size - tracks.size,
                     cover = originalCover,
                 )
             }
-            updateDraft(BatchDraft.from(tracks.map { it.tags }))
+            updateDraft(BatchDraft.from(tracks.map { it.tags }, withArtists = ids != null))
         }
 
         fun onDraftChange(draft: BatchDraft) = updateDraft(draft)
