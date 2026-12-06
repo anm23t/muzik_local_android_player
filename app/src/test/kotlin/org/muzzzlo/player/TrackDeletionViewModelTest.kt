@@ -2,7 +2,9 @@ package org.muzzzlo.player
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -12,6 +14,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.muzzzlo.player.core.model.DeleteMethod
 import org.muzzzlo.player.core.model.DeleteRequest
+import org.muzzzlo.player.core.model.DuplicateGroup
+import org.muzzzlo.player.core.model.DuplicateRepository
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.PlayerState
@@ -27,6 +31,20 @@ class TrackDeletionViewModelTest {
     private val deletion = FakeDeletion()
     private val player = QueuePlayer()
     private val waveforms = FakeWaveforms()
+    private val moved = mutableListOf<Pair<Long, Long>>()
+    private val duplicates =
+        object : DuplicateRepository {
+            override fun observeGroups(): Flow<List<DuplicateGroup>> = emptyFlow()
+
+            override suspend fun dismiss(group: DuplicateGroup) = Unit
+
+            override suspend fun moveData(
+                fromTrackId: Long,
+                toTrackId: Long,
+            ) {
+                moved += fromTrackId to toTrackId
+            }
+        }
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -34,7 +52,7 @@ class TrackDeletionViewModelTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = TrackDeletionViewModel(deletion, player, library(), waveforms)
+    private fun viewModel() = TrackDeletionViewModel(deletion, player, library(), waveforms, duplicates)
 
     @Test
     fun `with the trash the system dialog comes at once and Allow deletes`() {
@@ -50,6 +68,30 @@ class TrackDeletionViewModelTest {
         model.onSystemAnswer(true)
         assertEquals(listOf(7L), deletion.marked)
         assertEquals(DeletionState.Idle, model.state.value)
+    }
+
+    @Test
+    fun `a deleted duplicate hands its data to the copy that stays, only after Allow`() {
+        deletion.method = DeleteMethod.TRASH
+        deletion.next = DeleteRequest.SystemDialog(object : SystemDialogHandle {})
+        val model = viewModel()
+
+        model.onDeleteRequested(7, "Song", keepTrackId = 3)
+        assertEquals(emptyList<Pair<Long, Long>>(), moved)
+        model.onSystemAnswer(true)
+
+        assertEquals(listOf(7L to 3L), moved)
+    }
+
+    @Test
+    fun `a duplicate whose delete was cancelled keeps its data`() {
+        deletion.next = DeleteRequest.SystemDialog(object : SystemDialogHandle {})
+        val model = viewModel()
+
+        model.onDeleteRequested(7, "Song", keepTrackId = 3)
+        model.onSystemAnswer(false)
+
+        assertEquals(emptyList<Pair<Long, Long>>(), moved)
     }
 
     @Test

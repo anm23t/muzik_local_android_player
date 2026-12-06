@@ -42,6 +42,8 @@
     <string name="settings_lyrics_folder_hint">Папка с музыкой, чтобы читать файлы .lrc рядом с треками.</string>
     <string name="settings_rescan">Пересканировать сейчас</string>
     <string name="settings_scanning">Сканирование…</string>
+    <string name="settings_duplicates">Дубликаты</string>
+    <string name="settings_duplicates_hint">Копии одной песни: те же название, исполнители и длина</string>
     <string name="settings_quarantine">Файлы в карантине</string>
     <string name="settings_quarantine_hint">Файлы, на которых упал чтец тегов</string>
     <string name="settings_quarantine_empty">В карантине нет файлов</string>

@@ -29,7 +29,21 @@ fun TrackDeletionHost(
     content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val deleter = remember(viewModel) { TrackDeleter(viewModel::onDeleteRequested) }
+    val deleter =
+        remember(viewModel) {
+            object : TrackDeleter {
+                override fun delete(
+                    trackId: Long,
+                    title: String,
+                ) = viewModel.onDeleteRequested(trackId, title)
+
+                override fun deleteDuplicate(
+                    trackId: Long,
+                    title: String,
+                    keepTrackId: Long,
+                ) = viewModel.onDeleteRequested(trackId, title, keepTrackId)
+            }
+        }
     CompositionLocalProvider(LocalTrackDeleter provides deleter, content = content)
 
     val systemDialog =

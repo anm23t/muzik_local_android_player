@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.model.DeleteRequest
+import org.muzzzlo.player.core.model.DuplicateRepository
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.TrackFileDeletion
@@ -33,7 +34,8 @@ sealed interface DeletionState {
  * Deletes the file of a track from the menu of any screen (task 2.0.6). Android 11+ goes straight to the system
  * trash dialog; older versions warn first. After the file is gone the track is marked deleted (its row stays for
  * the trash, decision of the task), taken out of the queue, where the player moves on if it was playing, and its
- * cached waveform is dropped.
+ * cached waveform is dropped. A copy deleted from the duplicates screen hands its listens, marks and playlist places
+ * to the copy that stays (task 2.7.10), only once its file is really gone.
  */
 @HiltViewModel
 class TrackDeletionViewModel
@@ -43,14 +45,21 @@ class TrackDeletionViewModel
         private val player: PlayerController,
         private val library: LibraryRepository,
         private val waveforms: WaveformRepository,
+        private val duplicates: DuplicateRepository,
     ) : ViewModel() {
         private val local = MutableStateFlow<DeletionState>(DeletionState.Idle)
         val state: StateFlow<DeletionState> = local.asStateFlow()
 
+        /** The copy that takes over the data of a duplicate being deleted, by the id of that duplicate. */
+        private val keepers = mutableMapOf<Long, Long>()
+
+        /** [keepTrackId] set: a duplicate whose data goes to that track after the delete. */
         fun onDeleteRequested(
             trackId: Long,
             title: String,
+            keepTrackId: Long? = null,
         ) {
+            if (keepTrackId == null) keepers.remove(trackId) else keepers[trackId] = keepTrackId
             if (deletion.method.isPermanent) {
                 local.value = DeletionState.Confirm(trackId, title)
             } else {
@@ -97,6 +106,7 @@ class TrackDeletionViewModel
                 return
             }
             deletion.markDeleted(trackId)
+            keepers.remove(trackId)?.let { keep -> duplicates.moveData(trackId, keep) }
             queueIndicesToRemove(player.state.value.queue, trackId).forEach(player::removeQueueItem)
         }
     }

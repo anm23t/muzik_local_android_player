@@ -40,6 +40,7 @@ import org.muzzzlo.player.feature.library.ArtistCheckScreen
 import org.muzzzlo.player.feature.library.ArtistListScreen
 import org.muzzzlo.player.feature.library.ArtistScreen
 import org.muzzzlo.player.feature.library.CompoundNamesScreen
+import org.muzzzlo.player.feature.library.DuplicatesScreen
 import org.muzzzlo.player.feature.library.HomeScreen
 import org.muzzzlo.player.feature.library.NO_ARTIST
 import org.muzzzlo.player.feature.library.SearchScreen
@@ -107,6 +108,7 @@ private const val ROUTE_LYRICS_SYNC = "lyricsSync/{$TRACK_ID_ARG}"
 private const val ROUTE_BATCH_TAG_EDITOR = "tagEditorAlbum/{$BATCH_ALBUM_ID_ARG}"
 private const val ROUTE_TRACKS_TAG_EDITOR = "tagEditorTracks/{$BATCH_TRACK_IDS_ARG}"
 private const val ROUTE_RENAME = "renameFiles/{$RENAME_TRACK_IDS_ARG}"
+private const val ROUTE_DUPLICATES = "duplicates"
 private const val ROUTE_ARTIST_PROFILE = "artistProfile/{$PROFILE_ARTIST_ID_ARG}"
 
 private fun albumRoute(albumId: Long) = "album/$albumId"
@@ -391,8 +393,10 @@ fun MuzzzloNavHost(
                         onOpenQuarantine = { navController.navigate(ROUTE_SETTINGS_QUARANTINE) },
                         onOpenCompoundNames = { navController.navigate(ROUTE_COMPOUND_NAMES) },
                         onOpenEqualizer = { navController.navigate(ROUTE_SETTINGS_EQUALIZER) },
+                        onOpenDuplicates = { navController.navigate(ROUTE_DUPLICATES) },
                     )
                 }
+                composable(ROUTE_DUPLICATES) { DuplicatesScreen(onBack = { navController.popBackStack() }) }
                 composable(ROUTE_SETTINGS_EQUALIZER) { EqualizerScreen(onBack = { navController.popBackStack() }) }
                 composable(ROUTE_SETTINGS_FOLDERS) { FoldersScreen(onBack = { navController.popBackStack() }) }
                 composable(ROUTE_SETTINGS_QUARANTINE) { QuarantineScreen(onBack = { navController.popBackStack() }) }

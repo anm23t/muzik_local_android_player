@@ -126,4 +126,15 @@
     <string name="search_songs">Песни</string>
     <string name="search_show_all">Показать все</string>
     <string name="home_your_summaries">Ваши итоги</string>
+    <string name="duplicates_title">Дубликаты</string>
+    <string name="duplicates_searching">Ищем дубликаты…</string>
+    <string name="duplicates_none">Дубликатов не нашлось.</string>
+    <string name="duplicates_not_duplicates">Это не дубликаты</string>
+    <string name="duplicates_bitrate">%1$d кбит/с</string>
+    <plurals name="duplicates_plays">
+        <item quantity="one">%1$d прослушивание</item>
+        <item quantity="few">%1$d прослушивания</item>
+        <item quantity="many">%1$d прослушиваний</item>
+        <item quantity="other">%1$d прослушивания</item>
+    </plurals>
 </resources>

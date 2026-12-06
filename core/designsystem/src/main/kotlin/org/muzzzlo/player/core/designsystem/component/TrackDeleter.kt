@@ -18,6 +18,16 @@ fun interface TrackDeleter {
         trackId: Long,
         title: String,
     )
+
+    /**
+     * Deletes a copy from the duplicates screen (task 2.7.10): once the file is gone, its listens, marks and playlist
+     * places move to [keepTrackId]. Without that support it is a plain [delete].
+     */
+    fun deleteDuplicate(
+        trackId: Long,
+        title: String,
+        keepTrackId: Long,
+    ) = delete(trackId, title)
 }
 
 /** The [TrackDeleter] of the app; without one the track menu has no "Delete file". */

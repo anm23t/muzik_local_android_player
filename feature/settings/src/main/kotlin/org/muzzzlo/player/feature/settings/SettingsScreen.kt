@@ -38,6 +38,7 @@ fun SettingsScreen(
     onOpenQuarantine: () -> Unit,
     onOpenCompoundNames: () -> Unit,
     onOpenEqualizer: () -> Unit,
+    onOpenDuplicates: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -71,6 +72,11 @@ fun SettingsScreen(
                 onClick = onOpenQuarantine,
                 value = state.quarantineCount.takeIf { it > 0 }?.toString(),
                 secondary = stringResource(R.string.settings_quarantine_hint),
+            )
+            ValueRow(
+                text = stringResource(R.string.settings_duplicates),
+                onClick = onOpenDuplicates,
+                secondary = stringResource(R.string.settings_duplicates_hint),
             )
 
             GroupTitle(R.string.settings_group_tags)
