@@ -36,7 +36,8 @@ audio focus, headset and silence settings.
 
 ## Deliberately not included
 
-Light theme (decision 8), playback speed and pitch, A-B repeat, network features before 2.0.
+Light theme (decision 8), A-B repeat, network features before 2.0. Playback speed and pitch were also left out
+here; the owner brought them back on 2026-12-06 (decision 015, version 2.7).
 
 ## Update check is the one network request (task 1.1.9)
 
