@@ -9,11 +9,42 @@ sealed interface Lyrics {
      * Synchronised lyrics: [lines] in time order, at least one.
      *
      * @property format the format they were read from (LRC, or TTML since task 2.7.3).
+     * @property origin what of the source text is kept for writing the lyrics back in its own form (task 2.7.6);
+     *   null for lyrics not read from text.
      */
     data class Synced(
         val lines: List<LyricLine>,
         val format: LyricsFormat = LyricsFormat.LRC,
+        val origin: SyncedOrigin? = null,
     ) : Lyrics
+}
+
+/** The parts of the source of synchronised lyrics that [LyricsWriter] keeps when it writes them back (task 2.7.6). */
+sealed interface SyncedOrigin {
+    /**
+     * An LRC text.
+     *
+     * @property headers the service tags (`[ar:]`, `[ti:]` and the like) as written; `[offset:]` is not kept, the
+     *   offset is already in the times.
+     * @property spaceAfterTime a space stands between the time tag and the text (the owner's `[00:08.00] v1:text`).
+     * @property spaceAfterVoice a space follows the colon of a voice label (`v1: text`).
+     */
+    data class Lrc(
+        val headers: List<String> = emptyList(),
+        val spaceAfterTime: Boolean = false,
+        val spaceAfterVoice: Boolean = false,
+    ) : SyncedOrigin
+
+    /**
+     * A TTML document.
+     *
+     * @property document the text of the document, so its other elements and attributes stay.
+     * @property paragraphs for each line, the index of its `<p>` among all `<p>` of the document in document order.
+     */
+    data class Ttml(
+        val document: String,
+        val paragraphs: List<Int>,
+    ) : SyncedOrigin
 }
 
 /** The text formats of synchronised lyrics (decision 7 of CLAUDE.md). */

@@ -54,8 +54,14 @@ object TtmlParser {
         val root = readDocument(text) ?: return null
         val clock = Clock.of(root)
         val paragraphs = root.descendants("p").toList()
-        val timed = paragraphs.mapNotNull { lineOf(it, clock) }
-        if (timed.isNotEmpty()) return Lyrics.Synced(timed.sortedBy { it.timeMs }, LyricsFormat.TTML)
+        val timed =
+            paragraphs
+                .mapIndexedNotNull { index, p -> lineOf(p, clock)?.let { index to it } }
+                .sortedBy { it.second.timeMs }
+        if (timed.isNotEmpty()) {
+            val origin = SyncedOrigin.Ttml(text, timed.map { it.first })
+            return Lyrics.Synced(timed.map { it.second }, LyricsFormat.TTML, origin)
+        }
         val plain = plainTextOf(root)
         return if (plain.isBlank()) null else Lyrics.Plain(plain)
     }
@@ -65,7 +71,7 @@ object TtmlParser {
      * parsing, on every platform: the parsers of the JDK and of Android differ in the features they support, and
      * lyrics never need a DTD.
      */
-    private fun readDocument(text: String): Element? {
+    internal fun readDocument(text: String): Element? {
         if (DOCTYPE.containsMatchIn(text)) return null
         val factory =
             DocumentBuilderFactory.newInstance().apply {
@@ -156,7 +162,7 @@ object TtmlParser {
     }
 
     /** A span with its own begin and end and only text in it is a timed word. */
-    private fun Element.isWord(): Boolean =
+    internal fun Element.isWord(): Boolean =
         attr("begin") != null && attr("end") != null &&
             (0 until childNodes.length).none { childNodes.item(it).nodeType == Node.ELEMENT_NODE }
 
@@ -252,7 +258,7 @@ object TtmlParser {
     }
 
     /** Turns TTML time expressions into milliseconds, with the frame and tick rates of the document. */
-    private class Clock(
+    internal class Clock(
         private val frameRate: Double,
         private val tickRate: Double,
     ) {
@@ -316,7 +322,7 @@ object TtmlParser {
 }
 
 /** The attribute whose local name is [localName], in any namespace or none. */
-private fun Element.attr(localName: String): String? {
+internal fun Element.attr(localName: String): String? {
     val attributes = attributes
     for (index in 0 until attributes.length) {
         val node = attributes.item(index)
@@ -325,10 +331,10 @@ private fun Element.attr(localName: String): String? {
     return null
 }
 
-private fun Node.localNameOrName(): String = localName ?: nodeName.substringAfter(':')
+internal fun Node.localNameOrName(): String = localName ?: nodeName.substringAfter(':')
 
 /** Every element below this one whose local name is [localName], in document order. */
-private fun Element.descendants(localName: String): Sequence<Element> =
+internal fun Element.descendants(localName: String): Sequence<Element> =
     sequence {
         val children = childNodes
         for (index in 0 until children.length) {

@@ -22,6 +22,7 @@ object LrcParser {
     private val LEADING_TIMES = Regex("""^(\s*\[\d{1,3}:[0-5]\d(?:[.:]\d{1,3})?])+""")
 
     private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
+    private val HEADER = Regex("""^\s*\[[A-Za-z#][\w-]*:[^\]]*]\s*$""")
     private val WORD_TIME = Regex("""<(\d{1,3}):([0-5]\d)(?:[.:](\d{1,3}))?>""")
     private val VOICE_LABEL = Regex("""^[vV](\d{1,4}): ?""")
     private val SPACES = Regex("""\s+""")
@@ -41,7 +42,24 @@ object LrcParser {
             rows.flatMap { row -> timedLines(row) }
                 .map { it.shiftedBy(-offsetMs) }
                 .sortedBy { it.timeMs }
-        return if (lines.isEmpty()) Lyrics.Plain(clean.trim()) else Lyrics.Synced(closeLastWords(lines))
+        if (lines.isEmpty()) return Lyrics.Plain(clean.trim())
+        return Lyrics.Synced(closeLastWords(lines), origin = originOf(rows))
+    }
+
+    /** The service tags and the spacing of [rows], for writing the lyrics back in the same form (task 2.7.6). */
+    private fun originOf(rows: List<String>): SyncedOrigin.Lrc {
+        val headers = rows.filter { HEADER.matches(it) && !OFFSET.matches(it) }.map(String::trim)
+        val bodies =
+            rows.mapNotNull { row ->
+                LEADING_TIMES.find(row)?.let { row.substring(it.range.last + 1) }?.takeIf { it.isNotBlank() }
+            }
+        val voiced = bodies.firstOrNull { VOICE_LABEL.containsMatchIn(it.trimStart()) }
+        val sample = voiced ?: bodies.firstOrNull()
+        return SyncedOrigin.Lrc(
+            headers = headers,
+            spaceAfterTime = sample?.startsWith(' ') == true,
+            spaceAfterVoice = voiced?.trimStart()?.let { VOICE_LABEL.find(it)?.value?.endsWith(' ') } == true,
+        )
     }
 
     private fun timedLines(row: String): List<LyricLine> {
