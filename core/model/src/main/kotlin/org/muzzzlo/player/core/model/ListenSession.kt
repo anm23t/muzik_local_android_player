@@ -1,5 +1,7 @@
 package org.muzzzlo.player.core.model
 
+import kotlin.math.roundToLong
+
 /**
  * Follows the current track of the player and measures one listen at a time (ARCHITECTURE.md, section 7).
  *
@@ -23,6 +25,7 @@ class ListenSession(
     private var playlistId: Long? = null
     private var generatedKind: String? = null
     private var playing = false
+    private var speed = 1f
     private var open: OpenListen? = null
 
     /**
@@ -55,6 +58,13 @@ class ListenSession(
         }
     }
 
+    /** The playback speed changed to [newSpeed]; the time played so far keeps the speed it was played at. */
+    fun onSpeedChanged(newSpeed: Float) {
+        if (newSpeed == speed) return
+        speed = newSpeed
+        open?.changeSpeed(elapsedMs(), newSpeed)
+    }
+
     /** Closes the listen in progress, if any; the next one opens when the track sounds again. */
     fun finish(end: ListenEnd) {
         val current = open ?: return
@@ -76,7 +86,7 @@ class ListenSession(
 
     private fun openListen() {
         val current = track ?: return
-        open = OpenListen(current, playlistId, generatedKind, wallClockMs(), elapsedMs())
+        open = OpenListen(current, playlistId, generatedKind, wallClockMs(), elapsedMs(), speed)
     }
 
     private class OpenListen(
@@ -85,8 +95,12 @@ class ListenSession(
         val generatedKind: String?,
         val startedAtMs: Long,
         nowMs: Long,
+        private var speed: Float,
     ) {
+        /** Track time of the closed segments. */
         private var totalMs = 0L
+
+        /** Start of the segment playing now, on the monotonic clock; null while paused. */
         private var since: Long? = nowMs
 
         fun pause(nowMs: Long) {
@@ -98,6 +112,19 @@ class ListenSession(
             if (since == null) since = nowMs
         }
 
-        fun playedMs(nowMs: Long): Long = totalMs + (since?.let { (nowMs - it).coerceAtLeast(0) } ?: 0)
+        /** Closes the segment at the old speed; a paused listen only remembers the new one. */
+        fun changeSpeed(
+            nowMs: Long,
+            newSpeed: Float,
+        ) {
+            if (since != null) {
+                totalMs = playedMs(nowMs)
+                since = nowMs
+            }
+            speed = newSpeed
+        }
+
+        fun playedMs(nowMs: Long): Long =
+            totalMs + (since?.let { ((nowMs - it).coerceAtLeast(0) * speed).roundToLong() } ?: 0)
     }
 }

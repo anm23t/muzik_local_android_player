@@ -130,6 +130,60 @@ class ListenSessionTest {
         assertEquals(1, finished.size)
     }
 
+    @Test
+    fun `at double speed the played time is track time`() {
+        session.onSpeedChanged(2f)
+        session.onTrackChanged(A, ListenEnd.MANUAL)
+        session.onPlayingChanged(true)
+        now = 90_000
+        session.finish(ListenEnd.COMPLETED)
+
+        assertEquals(180_000, finished.single().playedMs)
+    }
+
+    @Test
+    fun `a speed change in the middle of a listen counts each part at its own speed`() {
+        session.onTrackChanged(A, ListenEnd.MANUAL)
+        session.onPlayingChanged(true)
+        now = 60_000
+        session.onSpeedChanged(1.5f)
+        now = 100_000
+        session.onSpeedChanged(0.5f)
+        now = 120_000
+        session.finish(ListenEnd.COMPLETED)
+
+        assertEquals(60_000 + 60_000 + 10_000L, finished.single().playedMs)
+    }
+
+    @Test
+    fun `a speed change during a pause applies from the resume`() {
+        session.onTrackChanged(A, ListenEnd.MANUAL)
+        session.onPlayingChanged(true)
+        now = 10_000
+        session.onPlayingChanged(false)
+        now = 50_000
+        session.onSpeedChanged(2f)
+        now = 60_000
+        session.onPlayingChanged(true)
+        now = 70_000
+        session.finish(ListenEnd.MANUAL)
+
+        assertEquals(10_000 + 20_000L, finished.single().playedMs)
+    }
+
+    @Test
+    fun `the speed carries over to the next track`() {
+        session.onTrackChanged(A, ListenEnd.MANUAL)
+        session.onPlayingChanged(true)
+        session.onSpeedChanged(1.25f)
+        now = 40_000
+        session.onTrackChanged(B, ListenEnd.COMPLETED)
+        now = 80_000
+        session.finish(ListenEnd.MANUAL)
+
+        assertEquals(listOf(50_000L, 50_000L), finished.map { it.playedMs })
+    }
+
     private companion object {
         const val WALL = 1_700_000_000_000L
         val A = Track(1, "content://1", "A", listOf("X"), null, null, 180_000, null)

@@ -21,6 +21,26 @@ class CrossfadeTest {
         assertEquals(expectedMs, Crossfade.overlapMs(settings, current, next, repeatOne))
     }
 
+    @ParameterizedTest(name = "6 s at {0}x overlap {1} ms of track time")
+    @CsvSource("1.0, 6000", "0.5, 3000", "2.0, 12000", "1.25, 7500")
+    fun `the overlap lasts the same real time at any speed`(
+        speed: Float,
+        expectedMs: Long,
+    ) {
+        val track = CrossfadeTrack(null, null, null, 240_000)
+        val overlap = Crossfade.overlapMs(CrossfadeSettings(seconds = 6), track, track.copy(), false, speed)
+
+        assertEquals(expectedMs, overlap)
+        assertEquals(6_000f, overlap / speed, 1f)
+    }
+
+    @Test
+    fun `at double speed the overlap still stops at half the shorter track`() {
+        val track = CrossfadeTrack(null, null, null, 20_000)
+
+        assertEquals(10_000, Crossfade.overlapMs(CrossfadeSettings(seconds = 8), track, track.copy(), false, 2f))
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("albumCases")
     fun `continues album`(

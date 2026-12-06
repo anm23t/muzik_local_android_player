@@ -2,6 +2,7 @@ package org.muzzzlo.player.core.model
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToLong
 import kotlin.math.sin
 
 /**
@@ -45,20 +46,25 @@ object Crossfade {
      *
      * Only automatic changes are crossfaded; a skip, a jump in the queue or a seek is never passed here.
      *
+     * The overlap is given in track time. It lasts the same real time at any playback speed (task 2.7.1, decision
+     * 015): at [speed] 2× the tracks move through twice the length of the setting while it plays.
+     *
      * @param next the next track in play order; null at the end of the queue.
      * @param repeatOne the current track repeats itself.
+     * @param speed the playback speed of both decks.
      */
     fun overlapMs(
         settings: CrossfadeSettings,
         current: CrossfadeTrack,
         next: CrossfadeTrack?,
         repeatOne: Boolean,
+        speed: Float = 1f,
     ): Long {
         val seconds = CrossfadeSettings.clampSeconds(settings.seconds)
         if (seconds == 0 || next == null || repeatOne) return 0
         if (!settings.withinAlbum && continuesAlbum(current, next)) return 0
         val shorter = minOf(current.durationMs, next.durationMs).coerceAtLeast(0)
-        return minOf(seconds * MS_PER_SECOND, shorter / 2)
+        return minOf((seconds * MS_PER_SECOND * speed).roundToLong(), shorter / 2)
     }
 
     /**
