@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import org.muzzzlo.player.core.designsystem.R
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
@@ -55,9 +57,11 @@ fun SelectionBar(
             contentDescription = stringResource(R.string.selection_close),
             onClick = onClose,
         )
+        // Only the number is shown: the whole phrase ("Выбрано 2") does not fit beside "Select all" and three buttons.
+        val description = pluralStringResource(R.plurals.selection_count, count, count)
         Text(
-            text = pluralStringResource(R.plurals.selection_count, count, count),
-            modifier = Modifier.weight(1f),
+            text = count.toString(),
+            modifier = Modifier.weight(1f).semantics { contentDescription = description },
             style = MaterialTheme.typography.titleMedium,
             color = MuzzzloColors.TextPrimary,
             maxLines = 1,

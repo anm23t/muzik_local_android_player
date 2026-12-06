@@ -113,7 +113,7 @@
     <string name="sync_no_lyrics">У трека нет текста. Текст можно добавить в редакторе тегов.</string>
     <string name="sync_preview_empty">Ещё ни одна строка не отмечена.</string>
     <string name="sync_other_track">Плеер играет другой трек: кнопки вернутся с этим.</string>
-    <string name="sync_confirm_title">Сохранить синхронизированный текст?</string>
+    <string name="sync_confirm_title">Сохранить текст?</string>
     <string name="sync_confirm_tag">Он запишется в тег текста файла, остальные теги не изменятся.</string>
     <string name="sync_confirm_file">Он запишется в файл %1$s с тем же именем рядом с треком.</string>
     <string name="sync_folder_title">Разрешите запись файлов текста</string>

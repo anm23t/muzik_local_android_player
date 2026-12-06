@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,8 +61,10 @@ fun NamedCover(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, MuzzzloColors.CoverScrim)))
                 .padding(start = NAME_PADDING, end = NAME_PADDING, top = NAME_TOP_PADDING, bottom = NAME_PADDING),
         ) {
+            // The name stands under the tile and next to the card cover too, so a screen reader skips this copy.
             Text(
                 text = name,
+                modifier = Modifier.clearAndSetSemantics {},
                 style =
                     MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = PlayfairDisplay,
