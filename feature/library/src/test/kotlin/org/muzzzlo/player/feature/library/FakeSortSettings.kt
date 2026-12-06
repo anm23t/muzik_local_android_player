@@ -73,4 +73,6 @@ class FakeSortSettings(sorts: Map<SortedList, StoredSort> = emptyMap()) : Settin
     override suspend fun setEqualizer(settings: EqualizerSettings) = Unit
 
     override suspend fun setSound(settings: SoundSettings) = Unit
+
+    override suspend fun setApproximateWordHighlight(enabled: Boolean) = Unit
 }

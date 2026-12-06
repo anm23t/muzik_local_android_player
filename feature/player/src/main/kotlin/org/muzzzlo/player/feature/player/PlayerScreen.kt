@@ -195,7 +195,13 @@ fun PlayerScreen(
                             if (lyrics != null) {
                                 LyricsPane(
                                     lyrics = lyrics,
-                                    positionMs = state.positionMs,
+                                    playback =
+                                        LyricsPlayback(
+                                            positionMs = state.positionMs,
+                                            isPlaying = state.isPlaying,
+                                            speed = state.speed,
+                                            durationMs = state.durationMs,
+                                        ),
                                     onLineTap = lyricsViewModel::onLineTapped,
                                     modifier = Modifier.graphicsLayer { translationX = coverSwipe.offsetPx },
                                 )

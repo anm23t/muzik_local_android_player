@@ -23,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,7 @@ import org.muzzzlo.player.core.designsystem.gesture.RUBBER_BAND
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloMotion
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.model.LyricLine
 import org.muzzzlo.player.core.model.LyricSide
 import org.muzzzlo.player.core.model.Lyrics
@@ -137,19 +140,20 @@ internal class CoverLiftState(
 
 /**
  * The lyrics in the big player. Plain lyrics only scroll. Synchronised lyrics keep the sung line in the middle,
- * lit, with the others dimmed; a tap on a line jumps to it ([onLineTap]). When the user scrolls, the player waits
- * [LyricsScroll.USER_PAUSE_MS] before it brings the sung line back.
+ * lit, with the others dimmed; a line with word times lights up word by word (task 2.7.5); a tap on a line jumps to
+ * it ([onLineTap]). When the user scrolls, the player waits [LyricsScroll.USER_PAUSE_MS] before it brings the sung
+ * line back.
  */
 @Composable
 internal fun LyricsPane(
     lyrics: Lyrics,
-    positionMs: Long,
+    playback: LyricsPlayback,
     onLineTap: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (lyrics) {
         is Lyrics.Plain -> PlainLyrics(lyrics, modifier)
-        is Lyrics.Synced -> SyncedLyrics(lyrics, positionMs, onLineTap, modifier)
+        is Lyrics.Synced -> SyncedLyrics(lyrics, playback, onLineTap, modifier)
     }
 }
 
@@ -174,11 +178,12 @@ private fun PlainLyrics(
 @Composable
 private fun SyncedLyrics(
     lyrics: Lyrics.Synced,
-    positionMs: Long,
+    playback: LyricsPlayback,
     onLineTap: (Long) -> Unit,
     modifier: Modifier,
 ) {
-    val current = lyrics.lineAt(positionMs)
+    val framePosition = rememberFramePosition(playback)
+    val current by remember(lyrics) { derivedStateOf { lyrics.lineAt(framePosition.value) } }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = current.coerceAtLeast(0))
     var userScrolling by remember { mutableStateOf(false) }
     var lastUserScrollEnd by remember { mutableStateOf<Long?>(null) }
@@ -212,6 +217,7 @@ private fun SyncedLyrics(
                     line = line,
                     side = sides[index],
                     isCurrent = index == current,
+                    position = framePosition,
                     onClick = { onLineTap(line.timeMs) },
                 )
             }
@@ -228,6 +234,7 @@ private fun SyncedLine(
     line: LyricLine,
     side: LyricSide,
     isCurrent: Boolean,
+    position: State<Long>,
     onClick: () -> Unit,
 ) {
     val color by animateColorAsState(
@@ -241,22 +248,46 @@ private fun SyncedLine(
         label = "backing vocals",
     )
     val align = side.textAlign()
+    val accent = MuzzzloTheme.accent.accent
+    val coming = MuzzzloColors.TextSecondary.copy(DIMMED_ALPHA)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = LineGap)) {
-        Text(
-            text = line.text.ifEmpty { stringResource(R.string.lyrics_pause) },
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleLarge,
-            color = color,
-            textAlign = align,
-        )
-        line.background?.let { background ->
-            Text(
-                text = background.text,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = backgroundColor,
+        if (isCurrent && line.words.isNotEmpty()) {
+            WordFillText(
+                text = line.text,
+                words = line.words,
+                position = position,
+                style = MaterialTheme.typography.titleLarge,
+                colors = WordFillColors(sung = MuzzzloColors.TextPrimary, filling = accent, coming = coming),
                 textAlign = align,
             )
+        } else {
+            Text(
+                text = line.text.ifEmpty { stringResource(R.string.lyrics_pause) },
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.titleLarge,
+                color = color,
+                textAlign = align,
+            )
+        }
+        line.background?.let { background ->
+            if (isCurrent && background.words.isNotEmpty()) {
+                WordFillText(
+                    text = background.text,
+                    words = background.words,
+                    position = position,
+                    style = MaterialTheme.typography.bodySmall,
+                    colors = WordFillColors(sung = MuzzzloColors.TextSecondary, filling = accent, coming = coming),
+                    textAlign = align,
+                )
+            } else {
+                Text(
+                    text = background.text,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = backgroundColor,
+                    textAlign = align,
+                )
+            }
         }
     }
 }

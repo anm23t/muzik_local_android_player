@@ -125,6 +125,8 @@ class EqualizerViewModelTest {
 
         override suspend fun setSound(settings: SoundSettings) = Unit
 
+        override suspend fun setApproximateWordHighlight(enabled: Boolean) = Unit
+
         override suspend fun setFolderIncluded(
             relativePath: String,
             included: Boolean,

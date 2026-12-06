@@ -404,6 +404,8 @@ private class FakeSettings : SettingsRepository {
 
     override suspend fun setSound(settings: SoundSettings) = Unit
 
+    override suspend fun setApproximateWordHighlight(enabled: Boolean) = Unit
+
     override suspend fun setTheme(theme: InterfaceTheme) = Unit
 
     override suspend fun setStats(settings: StatsSettings) = Unit

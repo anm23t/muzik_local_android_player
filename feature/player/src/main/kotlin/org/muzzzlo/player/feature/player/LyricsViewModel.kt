@@ -21,6 +21,7 @@ import org.muzzzlo.player.core.model.LyricsRepository
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.Track
+import org.muzzzlo.player.core.model.WordHighlight
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -41,11 +42,27 @@ data class LyricsUiState(
     val available: Boolean get() = lyrics != null
 }
 
-/** Lyrics of one track as they are being read. */
+/** Lyrics of one track as they are being read; [durationMs] is the length of the track. */
 private data class LoadedLyrics(
     val lyrics: Lyrics?,
     val isLoading: Boolean,
+    val durationMs: Long = 0,
 )
+
+/**
+ * [lyrics] as the player highlights them: with [approximate] on, synchronised lines without word times get
+ * approximate ones (task 2.7.5); real word times are never replaced.
+ */
+internal fun highlighted(
+    lyrics: Lyrics?,
+    approximate: Boolean,
+    durationMs: Long,
+): Lyrics? =
+    if (approximate && lyrics is Lyrics.Synced) {
+        WordHighlight.approximated(lyrics, durationMs.takeIf { it > 0 })
+    } else {
+        lyrics
+    }
 
 /**
  * Whether the player shows the lyrics: the user wants them ([wanted]) and the track has them. While the lyrics of a
@@ -80,11 +97,15 @@ class LyricsViewModel
                 .flatMapLatest(::lyricsOf)
 
         val state: StateFlow<LyricsUiState> =
-            combine(loaded, settings.settings.map { it.lyricsShown }.distinctUntilChanged()) { lyrics, wanted ->
-                lyrics to wanted
-            }.runningFold(LyricsUiState()) { previous, (lyrics, wanted) ->
+            combine(
+                loaded,
+                settings.settings.map { it.lyricsShown to it.approximateWordHighlight }.distinctUntilChanged(),
+            ) { lyrics, wantedAndApproximate ->
+                lyrics to wantedAndApproximate
+            }.runningFold(LyricsUiState()) { previous, (lyrics, wantedAndApproximate) ->
+                val (wanted, approximate) = wantedAndApproximate
                 LyricsUiState(
-                    lyrics = lyrics.lyrics,
+                    lyrics = highlighted(lyrics.lyrics, approximate, lyrics.durationMs),
                     isLoading = lyrics.isLoading,
                     showLyrics = showsLyrics(wanted, !lyrics.isLoading, lyrics.lyrics != null, previous.showLyrics),
                 )
@@ -113,7 +134,7 @@ class LyricsViewModel
             } else {
                 flow {
                     emit(LoadedLyrics(null, isLoading = true))
-                    emit(LoadedLyrics(repository.lyricsOf(track.id)?.lyrics, isLoading = false))
+                    emit(LoadedLyrics(repository.lyricsOf(track.id)?.lyrics, isLoading = false, track.durationMs))
                 }
             }
     }

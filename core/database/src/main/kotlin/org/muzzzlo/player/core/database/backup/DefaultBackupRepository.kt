@@ -320,6 +320,7 @@ class DefaultBackupRepository
             settings.setFolderCovers(incoming.folderCovers)
             settings.setEqualizer(incoming.equalizer)
             settings.setSound(incoming.sound)
+            settings.setApproximateWordHighlight(incoming.approximateWordHighlight)
             incoming.listSorts.forEach { (list, sort) -> settings.setListSort(list, sort) }
         }
 

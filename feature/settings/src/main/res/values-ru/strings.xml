@@ -155,6 +155,8 @@
     <string name="settings_theme_huge">Huge</string>
     <string name="settings_theme_huge_hint">Без рамки и границ, содержимое ближе к краям экрана</string>
     <string name="settings_animated_background">Живой фон</string>
+    <string name="settings_approximate_words">Приблизительная подсветка слов</string>
+    <string name="settings_approximate_words_hint">Синхронизированный текст без времени слов подсвечивается по словам, время угадывается по слогам. Выключено: такие строки подсвечиваются целиком.</string>
     <string name="settings_animated_background_hint">За экранами плавают мягкие пятна цветов обложки играющего трека. Выключено: чёрный фон.</string>
     <string name="settings_waveform">Волна</string>
     <string name="settings_waveform_hint">Плеер показывает форму трека вместо простой полосы. Каждый трек разбирается один раз.</string>

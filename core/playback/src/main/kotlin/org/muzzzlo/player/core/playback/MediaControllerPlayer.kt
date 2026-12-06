@@ -242,6 +242,7 @@ internal class MediaControllerPlayer
                 it.copy(
                     positionMs = player.currentPosition.coerceAtLeast(0),
                     durationMs = durationOf(player, it.currentTrack),
+                    speed = player.playbackParameters.speed,
                 )
             }
 
@@ -270,6 +271,7 @@ internal class MediaControllerPlayer
                     shuffleEnabled = player.shuffleModeEnabled,
                     repeatMode = player.repeatMode.toRepeatMode(),
                     problem = player.playerError?.let { PlaybackProblems.of(it.errorCode) },
+                    speed = player.playbackParameters.speed,
                 )
         }
 

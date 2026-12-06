@@ -138,6 +138,12 @@ fun SettingsScreen(
                 secondary = stringResource(R.string.settings_animated_background_hint),
             )
             SwitchRow(
+                text = stringResource(R.string.settings_approximate_words),
+                checked = settings.approximateWordHighlight,
+                onCheckedChange = viewModel.ui::onApproximateWordHighlightChanged,
+                secondary = stringResource(R.string.settings_approximate_words_hint),
+            )
+            SwitchRow(
                 text = stringResource(R.string.settings_dynamic_accent),
                 checked = settings.dynamicAccent,
                 onCheckedChange = viewModel::onDynamicAccentChanged,

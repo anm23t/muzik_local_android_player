@@ -77,6 +77,10 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setEqualizer(settings: EqualizerSettings) = Unit
 
+    override suspend fun setApproximateWordHighlight(enabled: Boolean) {
+        settings.value = settings.value.copy(approximateWordHighlight = enabled)
+    }
+
     /** Every tuning and speed setting stored, in order. */
     val soundWrites = mutableListOf<SoundSettings>()
 

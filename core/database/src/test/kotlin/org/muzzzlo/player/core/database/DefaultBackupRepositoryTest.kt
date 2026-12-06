@@ -420,6 +420,10 @@ class DefaultBackupRepositoryTest {
             state.value = state.value.copy(sound = settings)
         }
 
+        override suspend fun setApproximateWordHighlight(enabled: Boolean) {
+            state.value = state.value.copy(approximateWordHighlight = enabled)
+        }
+
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
         }

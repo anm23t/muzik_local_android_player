@@ -179,6 +179,10 @@ class DataStoreSettingsRepository
             }
         }
 
+        override suspend fun setApproximateWordHighlight(enabled: Boolean) {
+            store.edit { it[APPROXIMATE_WORD_HIGHLIGHT] = enabled }
+        }
+
         override suspend fun setListSort(
             list: SortedList,
             sort: StoredSort,
@@ -230,6 +234,7 @@ class DataStoreSettingsRepository
             val SOUND_TUNING_HZ = intPreferencesKey("sound_tuning_hz")
             val SOUND_SPEED = intPreferencesKey("sound_speed_hundredths")
             val SOUND_PRESET = stringPreferencesKey("sound_preset")
+            val APPROXIMATE_WORD_HIGHLIGHT = booleanPreferencesKey("approximate_word_highlight")
 
             fun sortFieldKey(list: SortedList) = stringPreferencesKey("sort_${list.name.lowercase()}_field")
 
@@ -282,6 +287,7 @@ class DataStoreSettingsRepository
                     lyricsFolder = preferences[LYRICS_FOLDER],
                     lyricsShown = preferences[LYRICS_SHOWN] ?: lyricsShown,
                     animatedBackground = preferences[ANIMATED_BACKGROUND] ?: animatedBackground,
+                    approximateWordHighlight = preferences[APPROXIMATE_WORD_HIGHLIGHT] ?: approximateWordHighlight,
                     sound =
                         SoundSettings(
                             tuningHz = preferences[SOUND_TUNING_HZ] ?: sound.tuningHz,

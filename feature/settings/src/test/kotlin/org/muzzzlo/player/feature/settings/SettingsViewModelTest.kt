@@ -105,6 +105,8 @@ class SettingsViewModelTest {
     fun `the animated background switch saves the setting`() {
         viewModel.ui.onAnimatedBackgroundChanged(false)
         assertEquals(false, settings.state.value.animatedBackground)
+        viewModel.ui.onApproximateWordHighlightChanged(false)
+        assertEquals(false, settings.state.value.approximateWordHighlight)
     }
 
     @Test
@@ -267,6 +269,10 @@ class SettingsViewModelTest {
         }
 
         override suspend fun setSound(settings: SoundSettings) = Unit
+
+        override suspend fun setApproximateWordHighlight(enabled: Boolean) {
+            state.value = state.value.copy(approximateWordHighlight = enabled)
+        }
 
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
