@@ -144,6 +144,31 @@ class BackupJsonTest {
     }
 
     @Test
+    fun `dismissed duplicate groups round trip and an older file has none`() {
+        val group =
+            BackupDuplicateGroup(
+                listOf(
+                    BackupPlaylistTrack("Twin", listOf("A"), 1_000),
+                    BackupPlaylistTrack("Twin", listOf("A"), 1_500),
+                ),
+            )
+        val data =
+            BackupData(
+                5,
+                AppSettings(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                dismissedDuplicates = listOf(group),
+            )
+
+        assertEquals(data, BackupJson.decode(BackupJson.encode(data)))
+        val older = """{"format":"muzzzlo-backup","schemaVersion":3,"settings":{}}"""
+        assertEquals(emptyList<BackupDuplicateGroup>(), BackupJson.decode(older).dismissedDuplicates)
+    }
+
+    @Test
     fun `an older backup without the sound reads as 440 Hz and normal speed`() {
         val text = """{"format":"muzzzlo-backup","schemaVersion":1,"settings":{"gapless":false}}"""
 

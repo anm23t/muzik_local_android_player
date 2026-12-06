@@ -65,6 +65,14 @@ data class BackupSmartPlaylist(
 )
 
 /**
+ * A group of tracks the user called "Not duplicates" (schema version 4, task 2.7.10); its tracks are found again
+ * like the tracks of a playlist.
+ */
+data class BackupDuplicateGroup(
+    val tracks: List<BackupPlaylistTrack>,
+)
+
+/**
  * Everything the app keeps only in its own storage (ARCHITECTURE.md, section 8). Tags are not here, they live in
  * the files.
  */
@@ -77,6 +85,7 @@ data class BackupData(
     val events: List<BackupEvent>,
     val playlists: List<BackupPlaylist> = emptyList(),
     val smartPlaylists: List<BackupSmartPlaylist> = emptyList(),
+    val dismissedDuplicates: List<BackupDuplicateGroup> = emptyList(),
 )
 
 /** A listen event without database ids; the track is found again like in [BackupTrackMark]. */
@@ -98,10 +107,11 @@ data class BackupEvent(
 /**
  * Reads and writes the JSON backup. `schemaVersion` is [VERSION]; a newer file is refused, an older one is read.
  * Version 2 (task 1.1.5) added `playlists`; a version 1 file reads with none. Version 3 (task 2.5.6) added
- * `smartPlaylists`; an older file reads with none.
+ * `smartPlaylists`; an older file reads with none. Version 4 (task 2.7.10) added `dismissedDuplicates`; an older
+ * file reads with none.
  */
 object BackupJson {
-    const val VERSION = 3
+    const val VERSION = 4
     private const val FORMAT = "muzzzlo-backup"
 
     fun encode(data: BackupData): String =
@@ -157,6 +167,7 @@ object BackupJson {
                             "rules" to SmartRulesJson.toMap(it.rules),
                         )
                     },
+                "dismissedDuplicates" to data.dismissedDuplicates.map { mapOf("tracks" to it.tracks.map(::trackMap)) },
             ),
             pretty = true,
         )
@@ -202,6 +213,8 @@ object BackupJson {
             events = root.items("events").map(::eventOf),
             playlists = root.items("playlists").map(::playlistOf),
             smartPlaylists = root.items("smartPlaylists").map(::smartPlaylistOf),
+            dismissedDuplicates =
+                root.items("dismissedDuplicates").map { BackupDuplicateGroup(it.items("tracks").map(::trackOf)) },
         )
 
     private fun playlistMap(it: BackupPlaylist) =
@@ -210,10 +223,7 @@ object BackupJson {
             "createdAt" to it.createdAtMs,
             "lastPlayedAt" to it.lastPlayedAtMs,
             "coverGradient" to it.coverGradient,
-            "tracks" to
-                it.tracks.map { track ->
-                    mapOf("title" to track.title, "artists" to track.artistTags, "durationMs" to track.durationMs)
-                },
+            "tracks" to it.tracks.map(::trackMap),
         )
 
     private fun playlistOf(it: Map<*, *>) =
@@ -221,9 +231,7 @@ object BackupJson {
             it.str("name"),
             it.long("createdAt") ?: 0L,
             it.long("lastPlayedAt"),
-            it.items("tracks").map { track ->
-                BackupPlaylistTrack(track.str("title"), track.strings("artists"), track.long("durationMs") ?: 0L)
-            },
+            it.items("tracks").map(::trackOf),
             it.long("coverGradient")?.toInt()?.takeIf { gradient -> gradient in 0 until CoverGradients.COUNT },
         )
 
@@ -267,3 +275,10 @@ private fun smartPlaylistOf(it: Map<*, *>) =
         it.long("createdAt") ?: 0L,
         (it["rules"] as? Map<*, *>)?.let(SmartRulesJson::fromMap) ?: SmartRules.NOTHING,
     )
+
+/** A track of a playlist or a duplicate group as the backup writes it. */
+private fun trackMap(track: BackupPlaylistTrack) =
+    mapOf("title" to track.title, "artists" to track.artistTags, "durationMs" to track.durationMs)
+
+private fun trackOf(track: Map<*, *>) =
+    BackupPlaylistTrack(track.str("title"), track.strings("artists"), track.long("durationMs") ?: 0L)

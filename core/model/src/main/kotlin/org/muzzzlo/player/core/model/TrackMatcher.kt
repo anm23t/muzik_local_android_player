@@ -28,6 +28,21 @@ class TrackMatcher<T>(
         }
     }
 
+    /**
+     * Every track with the same title and artist tags within the tolerance of [durationMs], the closest length first
+     * (task 2.7.10: copies of one song in a dismissed duplicate group each find their own track).
+     */
+    fun findAll(
+        title: String,
+        artists: List<String>,
+        durationMs: Long,
+    ): List<T> {
+        val wanted = artists.map(NameNormalizer::key)
+        return candidates(title, durationMs)
+            .filter { this.artists(it).map(NameNormalizer::key) == wanted }
+            .sortedBy { abs(this.durationMs(it) - durationMs) }
+    }
+
     /** The only track with this title and length, or null when there is none or when it is ambiguous. */
     fun findUnique(
         title: String,
