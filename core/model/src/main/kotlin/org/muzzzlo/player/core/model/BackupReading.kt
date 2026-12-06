@@ -53,6 +53,7 @@ internal object BackupSettingsJson {
             "soundSpeedHundredths" to s.sound.speedHundredths,
             "soundPreset" to s.sound.preset.name,
             "approximateWordHighlight" to s.approximateWordHighlight,
+            "renameTemplate" to s.renameTemplate,
         ) + sortsMap(s.listSorts)
 
     private fun sortsMap(sorts: Map<SortedList, StoredSort>): Map<String, Any?> =
@@ -107,6 +108,7 @@ internal object BackupSettingsJson {
             folderCovers = m.bool("folderCovers", d.folderCovers),
             sound = soundOf(m, d.sound),
             approximateWordHighlight = m.bool("approximateWordHighlight", d.approximateWordHighlight),
+            renameTemplate = (m["renameTemplate"] as? String)?.takeIf { it.isNotBlank() } ?: d.renameTemplate,
         )
     }
 

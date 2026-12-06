@@ -27,6 +27,7 @@ class BackupJsonTest {
                     equalizer = EqualizerSettings(true, EqualizerPreset.CUSTOM, List(10) { it * 0.5f - 2f }, -1.5f),
                     sound = SoundSettings(tuningHz = 432, speedHundredths = 125, preset = SoundPreset.NIGHTCORE),
                     approximateWordHighlight = false,
+                    renameTemplate = "{artist} - {title}",
                     listSorts =
                         mapOf(
                             SortedList.ALBUMS to StoredSort("Rating", ascending = false),
@@ -148,6 +149,7 @@ class BackupJsonTest {
 
         assertEquals(SoundSettings(), BackupJson.decode(text).settings.sound)
         assertEquals(true, BackupJson.decode(text).settings.approximateWordHighlight)
+        assertEquals(RenameTemplate.DEFAULT, BackupJson.decode(text).settings.renameTemplate)
     }
 
     @Test

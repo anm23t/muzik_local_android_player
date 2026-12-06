@@ -69,6 +69,7 @@ data class StoredSort(
  * @property sound tuning and playback speed (task 2.7.1), kept between runs and in the backup.
  * @property approximateWordHighlight synchronised lines without word times light up word by word on approximate
  *   times (task 2.7.5); off lights such lines whole.
+ * @property renameTemplate the template of "Rename files" (task 2.7.9, [RenameTemplate]).
  */
 data class AppSettings(
     val excludedFolders: Set<String> = emptySet(),
@@ -94,6 +95,7 @@ data class AppSettings(
     val folderCovers: Boolean = false,
     val sound: SoundSettings = SoundSettings(),
     val approximateWordHighlight: Boolean = true,
+    val renameTemplate: String = RenameTemplate.DEFAULT,
 ) {
     companion object {
         const val DEFAULT_MIN_TRACK_SECONDS = 30
@@ -180,6 +182,8 @@ interface SettingsRepository {
     suspend fun setSound(settings: SoundSettings)
 
     suspend fun setApproximateWordHighlight(enabled: Boolean)
+
+    suspend fun setRenameTemplate(template: String)
 
     /** Remembers the sort chosen in [list]. */
     suspend fun setListSort(

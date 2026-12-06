@@ -47,6 +47,12 @@ interface TextFolder {
 
     /** Deletes [name]; false when it could not (a missing file counts as deleted). */
     fun delete(name: String): Boolean
+
+    /** Renames [from] to [to] (task 2.7.9); false when it could not or [from] is not there. */
+    fun rename(
+        from: String,
+        to: String,
+    ): Boolean = false
 }
 
 /**
