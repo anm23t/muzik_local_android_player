@@ -58,8 +58,8 @@ class LyricsTest {
     }
 
     @Test
-    fun `word times of the extended format are dropped`() {
-        assertEquals(lines(1_000L to "Hello world"), synced("[00:01.00]<00:01.00>Hello <00:01.50>world").lines)
+    fun `word times of the extended format leave the text clean`() {
+        assertEquals(listOf("Hello world"), synced("[00:01.00]<00:01.00>Hello <00:01.50>world").lines.map { it.text })
     }
 
     @Test

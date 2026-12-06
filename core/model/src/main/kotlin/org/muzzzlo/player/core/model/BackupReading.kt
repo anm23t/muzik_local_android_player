@@ -52,6 +52,7 @@ internal object BackupSettingsJson {
             "soundTuningHz" to s.sound.tuningHz,
             "soundSpeedHundredths" to s.sound.speedHundredths,
             "soundPreset" to s.sound.preset.name,
+            "approximateWordHighlight" to s.approximateWordHighlight,
         ) + sortsMap(s.listSorts)
 
     private fun sortsMap(sorts: Map<SortedList, StoredSort>): Map<String, Any?> =
@@ -105,6 +106,7 @@ internal object BackupSettingsJson {
             animatedBackground = m.bool("animatedBackground", d.animatedBackground),
             folderCovers = m.bool("folderCovers", d.folderCovers),
             sound = soundOf(m, d.sound),
+            approximateWordHighlight = m.bool("approximateWordHighlight", d.approximateWordHighlight),
         )
     }
 

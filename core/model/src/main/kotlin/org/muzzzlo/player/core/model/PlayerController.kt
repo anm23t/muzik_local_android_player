@@ -33,6 +33,8 @@ data class PlayerState(
     val repeatMode: RepeatMode = RepeatMode.OFF,
     /** Set while [currentTrack] failed to play; the player has already moved on when there is a next track. */
     val problem: PlaybackProblem? = null,
+    /** The playback speed of the tuning and speed setting (task 2.7.1); the position moves this fast. */
+    val speed: Float = 1f,
 )
 
 /** Remote control of the playback service. Implemented in `core:playback`. */

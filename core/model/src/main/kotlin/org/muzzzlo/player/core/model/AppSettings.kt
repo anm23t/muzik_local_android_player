@@ -67,6 +67,8 @@ data class StoredSort(
  *   a black background.
  * @property listSorts the last sort chosen in each list; a list that is not here uses its default sort.
  * @property sound tuning and playback speed (task 2.7.1), kept between runs and in the backup.
+ * @property approximateWordHighlight synchronised lines without word times light up word by word on approximate
+ *   times (task 2.7.5); off lights such lines whole.
  */
 data class AppSettings(
     val excludedFolders: Set<String> = emptySet(),
@@ -91,6 +93,7 @@ data class AppSettings(
     val lyricsFolder: String? = null,
     val folderCovers: Boolean = false,
     val sound: SoundSettings = SoundSettings(),
+    val approximateWordHighlight: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_MIN_TRACK_SECONDS = 30
@@ -175,6 +178,8 @@ interface SettingsRepository {
 
     /** Stores [settings] with the values brought into range ([SoundSettings.clamped]). */
     suspend fun setSound(settings: SoundSettings)
+
+    suspend fun setApproximateWordHighlight(enabled: Boolean)
 
     /** Remembers the sort chosen in [list]. */
     suspend fun setListSort(
