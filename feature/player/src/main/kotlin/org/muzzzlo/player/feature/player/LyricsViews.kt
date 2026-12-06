@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -43,10 +45,13 @@ import org.muzzzlo.player.core.designsystem.gesture.RUBBER_BAND
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloMotion
+import org.muzzzlo.player.core.model.LyricLine
+import org.muzzzlo.player.core.model.LyricSide
 import org.muzzzlo.player.core.model.Lyrics
 import org.muzzzlo.player.core.model.LyricsScroll
 import org.muzzzlo.player.core.model.PlayerState
 import org.muzzzlo.player.core.model.lineAt
+import org.muzzzlo.player.core.model.lyricSides
 import kotlin.math.abs
 
 /** Lines that are not sung now are dimmed this much (task 2.0.7, no mockup, DESIGN.md, section 7). */
@@ -197,13 +202,15 @@ private fun SyncedLyrics(
         listState.animateScrollToItem(current.coerceAtLeast(0))
     }
     val lineHeight = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() } + LineGap * 2
+    val sides = remember(lyrics) { lyricSides(lyrics.lines) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Padding of half the height puts the line scrolled to the top of the content in the middle of the pane.
         val middle = (maxHeight / 2 - lineHeight / 2).coerceAtLeast(0.dp)
         LazyColumn(state = listState, contentPadding = PaddingValues(top = middle, bottom = middle)) {
             itemsIndexed(lyrics.lines) { index, line ->
                 SyncedLine(
-                    text = line.text.ifEmpty { stringResource(R.string.lyrics_pause) },
+                    line = line,
+                    side = sides[index],
                     isCurrent = index == current,
                     onClick = { onLineTap(line.timeMs) },
                 )
@@ -212,9 +219,14 @@ private fun SyncedLyrics(
     }
 }
 
+/**
+ * One line of synchronised lyrics (task 2.7.4, no mockup): it stands on the side of its voice ([lyricSides]); the
+ * backing vocals follow under it, smaller and in the secondary color, lit together with it.
+ */
 @Composable
 private fun SyncedLine(
-    text: String,
+    line: LyricLine,
+    side: LyricSide,
     isCurrent: Boolean,
     onClick: () -> Unit,
 ) {
@@ -223,13 +235,38 @@ private fun SyncedLine(
         animationSpec = tween(LINE_COLOR_MS),
         label = "lyric line",
     )
-    Text(
-        text = text,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = LineGap),
-        style = MaterialTheme.typography.titleLarge,
-        color = color,
+    val backgroundColor by animateColorAsState(
+        targetValue = MuzzzloColors.TextSecondary.copy(if (isCurrent) 1f else DIMMED_ALPHA),
+        animationSpec = tween(LINE_COLOR_MS),
+        label = "backing vocals",
     )
+    val align = side.textAlign()
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = LineGap)) {
+        Text(
+            text = line.text.ifEmpty { stringResource(R.string.lyrics_pause) },
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleLarge,
+            color = color,
+            textAlign = align,
+        )
+        line.background?.let { background ->
+            Text(
+                text = background.text,
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodySmall,
+                color = backgroundColor,
+                textAlign = align,
+            )
+        }
+    }
 }
+
+private fun LyricSide.textAlign(): TextAlign =
+    when (this) {
+        LyricSide.START -> TextAlign.Start
+        LyricSide.CENTER -> TextAlign.Center
+        LyricSide.END -> TextAlign.End
+    }
 
 private val LineGap = MuzzzloDimens.SmallGap
 

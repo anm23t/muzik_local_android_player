@@ -68,6 +68,9 @@ object LyricVoices {
  * line per tag. `[offset:+500]` moves every line 500 ms earlier, as the format says. Service tags (`[ar:]`, `[ti:]`,
  * `[al:]`, `[by:]` and the like), lines with broken time tags and lines without tags are left out; word times of
  * the extended format (`<00:12.34>`) are dropped from the text. Text without any valid time tag is plain lyrics.
+ *
+ * A voice label at the start of the text (task 2.7.4, the owner's form `[00:08.00] v1:text`, also `v2: text` with a
+ * space) gives the voice of the line and is taken out of the text; a label later in the line is text.
  */
 object LrcParser {
     /** `[mm:ss]`, `[mm:ss.x]`, `[mm:ss.xx]`, `[mm:ss.xxx]`; `:` may stand for the dot, as some editors write it. */
@@ -78,6 +81,7 @@ object LrcParser {
 
     private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
     private val WORD_TIME = Regex("""<\d{1,3}:[0-5]\d(?:[.:]\d{1,3})?>""")
+    private val VOICE_LABEL = Regex("""^[vV](\d{1,4}): ?""")
 
     private const val MS_PER_SECOND = 1000L
     private const val SECONDS_PER_MINUTE = 60L
@@ -98,8 +102,15 @@ object LrcParser {
 
     private fun timedLines(row: String): List<LyricLine> {
         val tags = LEADING_TIMES.find(row) ?: return emptyList()
-        val text = row.substring(tags.range.last + 1).replace(WORD_TIME, "").trim()
-        return TIME_TAG.findAll(tags.value).map { LyricLine(timeOf(it), text) }.toList()
+        val (voice, text) = voiceOf(row.substring(tags.range.last + 1).replace(WORD_TIME, "").trim())
+        return TIME_TAG.findAll(tags.value).map { LyricLine(timeOf(it), text, voice = voice) }.toList()
+    }
+
+    /** The voice label at the start of [text], if any, and the text without it. */
+    internal fun voiceOf(text: String): Pair<Int?, String> {
+        val label = VOICE_LABEL.find(text) ?: return null to text
+        val voice = label.groupValues[1].toIntOrNull()?.takeIf { it > 0 } ?: return null to text
+        return voice to text.substring(label.range.last + 1).trim()
     }
 
     private fun timeOf(tag: MatchResult): Long {
@@ -128,6 +139,33 @@ fun Lyrics.Synced.lineAt(positionMs: Long): Int {
         }
     }
     return found
+}
+
+/** Where a line of lyrics stands across the pane (task 2.7.4). */
+enum class LyricSide {
+    START,
+    CENTER,
+    END,
+}
+
+/**
+ * Where each of [lines] stands (task 2.7.4, assistant's decisions). Lyrics without voices stand at the start, as
+ * always. With voices, the first voice (the lowest number) stands at the start, the second at the end, the third and
+ * further alternate start and end; everyone together ([LyricVoices.TOGETHER]) and lines without a voice stand in the
+ * middle.
+ */
+fun lyricSides(lines: List<LyricLine>): List<LyricSide> {
+    val voices = lines.mapNotNull { it.voice }.filter { it != LyricVoices.TOGETHER }.distinct().sorted()
+    val anyVoice = lines.any { it.voice != null }
+    return lines.map { line ->
+        val rank = voices.indexOf(line.voice)
+        when {
+            !anyVoice -> LyricSide.START
+            rank < 0 -> LyricSide.CENTER
+            rank % 2 == 0 -> LyricSide.START
+            else -> LyricSide.END
+        }
+    }
 }
 
 /** Where the lyrics of a track come from (task 2.0.7). */
