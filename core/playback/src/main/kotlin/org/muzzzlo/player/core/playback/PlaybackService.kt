@@ -79,6 +79,12 @@ class PlaybackService : MediaSessionService() {
         scope.launch(Dispatchers.Main) {
             settings.settings.map { it.crossfade }.distinctUntilChanged().collect { player.crossfade = it }
         }
+        player.sound = initial.sound.toPlaybackParameters()
+        scope.launch(Dispatchers.Main) {
+            settings.settings.map { it.sound.toPlaybackParameters() }.distinctUntilChanged().collect {
+                player.sound = it
+            }
+        }
         val resumer = HeadsetResumer(this, player, Handler(Looper.getMainLooper()))
         resumer.start()
         headsetResumer = resumer

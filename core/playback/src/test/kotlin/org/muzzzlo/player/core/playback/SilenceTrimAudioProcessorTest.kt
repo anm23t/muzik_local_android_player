@@ -1,11 +1,16 @@
 package org.muzzzlo.player.core.playback
 
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
+import androidx.media3.common.audio.SonicAudioProcessor
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.muzzzlo.player.core.model.SoundPreset
+import org.muzzzlo.player.core.model.SoundSettings
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -127,9 +132,57 @@ class SilenceTrimAudioProcessorTest {
 
         assertEquals(2, chain.skippedOutputFrameCount)
         assertEquals(
-            listOf(trim::class, ReplayGainAudioProcessor::class, EqualizerAudioProcessor::class),
+            listOf(
+                trim::class,
+                ReplayGainAudioProcessor::class,
+                EqualizerAudioProcessor::class,
+                SonicAudioProcessor::class,
+            ),
             chain.audioProcessors.map { it::class },
         )
+    }
+
+    @Test
+    fun `at 1x and 440 Hz Sonic is inactive and the time passes unchanged`() {
+        val sonic = SonicAudioProcessor()
+        val chain = TrimChain(track(enabled = false), ReplayGainAudioProcessor(), EqualizerAudioProcessor(), sonic)
+
+        val applied = chain.applyPlaybackParameters(SoundSettings().toPlaybackParameters())
+        sonic.configure(AudioFormat(SAMPLE_RATE, 1, C.ENCODING_PCM_16BIT))
+
+        assertEquals(PlaybackParameters.DEFAULT, applied)
+        assertFalse(sonic.isActive)
+        assertEquals(1_000_000, chain.getMediaDuration(1_000_000))
+    }
+
+    @Test
+    fun `a speed other than 1x turns Sonic on and the chain reports it applied`() {
+        val sonic = SonicAudioProcessor()
+        val chain = TrimChain(track(enabled = false), ReplayGainAudioProcessor(), EqualizerAudioProcessor(), sonic)
+        val parameters = SoundSettings().withPreset(SoundPreset.NIGHTCORE).toPlaybackParameters()
+
+        val applied = chain.applyPlaybackParameters(parameters)
+        sonic.configure(AudioFormat(SAMPLE_RATE, 1, C.ENCODING_PCM_16BIT))
+
+        assertEquals(PlaybackParameters(1.25f, 1.25f), applied)
+        assertTrue(sonic.isActive)
+    }
+
+    @Test
+    fun `the position adds the dropped silence unscaled to the media time played at speed`() {
+        val trim = track(enabled = true)
+        val sonic = SonicAudioProcessor()
+        val chain = TrimChain(trim, ReplayGainAudioProcessor(), EqualizerAudioProcessor(), sonic)
+        chain.applyPlaybackParameters(PlaybackParameters(2f))
+        sonic.configure(AudioFormat(SAMPLE_RATE, 1, C.ENCODING_PCM_16BIT))
+        sonic.flush()
+        trim.process16(*ShortArray(500), 1000.toShort())
+
+        // One second played out at 2x is two seconds of the track, plus the 0.5 s of silence trimmed before Sonic.
+        val positionUs = chain.getMediaDuration(1_000_000) + chain.skippedOutputFrameCount * 1_000_000 / SAMPLE_RATE
+
+        assertEquals(500, chain.skippedOutputFrameCount)
+        assertEquals(2_500_000, positionUs)
     }
 
     private fun track(

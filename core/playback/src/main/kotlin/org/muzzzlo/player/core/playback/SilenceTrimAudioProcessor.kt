@@ -5,6 +5,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
 import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import java.nio.ByteBuffer
@@ -157,23 +158,33 @@ internal class SilenceTrimAudioProcessor : BaseAudioProcessor() {
 }
 
 /**
- * The processors of the audio sink in the order they run: silence trimming, ReplayGain, the equalizer. Speed is not
- * supported. The sink adds the frames dropped by [trim] to the playback position.
+ * The processors of the audio sink in the order they run: silence trimming, ReplayGain, the equalizer and last
+ * [sonic], which changes speed and pitch (task 2.7.1, docs/decisions/015-tuning-and-speed.md), as in Media3's own
+ * default chain. Sonic is inactive at 1× and 440 Hz and then passes the samples through.
+ *
+ * The sink turns the time it has played out into media time with [getMediaDuration] and then adds the frames dropped
+ * by [trim]. Those frames are dropped before Sonic, so they are frames of the media at its own sample rate (Sonic
+ * does not resample) and are added unscaled at any speed.
  */
 @UnstableApi
 internal class TrimChain(
     private val trim: SilenceTrimAudioProcessor,
     private val replayGain: ReplayGainAudioProcessor,
     private val equalizer: EqualizerAudioProcessor,
+    private val sonic: SonicAudioProcessor = SonicAudioProcessor(),
 ) : DefaultAudioSink.AudioProcessorChain {
-    override fun getAudioProcessors(): Array<AudioProcessor> = arrayOf(trim, replayGain, equalizer)
+    override fun getAudioProcessors(): Array<AudioProcessor> = arrayOf(trim, replayGain, equalizer, sonic)
 
-    override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters =
-        PlaybackParameters.DEFAULT
+    override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
+        sonic.setSpeed(playbackParameters.speed)
+        sonic.setPitch(playbackParameters.pitch)
+        return playbackParameters
+    }
 
     override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean = false
 
-    override fun getMediaDuration(playoutDuration: Long): Long = playoutDuration
+    override fun getMediaDuration(playoutDuration: Long): Long =
+        if (sonic.isActive) sonic.getMediaDuration(playoutDuration) else playoutDuration
 
     override fun getSkippedOutputFrameCount(): Long = trim.skippedFrames
 }

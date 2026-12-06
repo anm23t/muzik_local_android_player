@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.Timeline
@@ -82,6 +83,21 @@ internal class CrossfadePlayer(
             reschedule()
         }
 
+    /**
+     * Speed and pitch of both decks, from the tuning and speed setting (task 2.7.1). Reported in the state, so the
+     * progress on the lock screen and in the notification follows the speed. Controllers get no command to change
+     * it: the app's setting is the one source. A new speed plans the next crossfade anew, its overlap is set in
+     * real time.
+     */
+    var sound: PlaybackParameters = PlaybackParameters.DEFAULT
+        set(value) {
+            if (value == field) return
+            field = value
+            decks.forEach { it.playbackParameters = value }
+            reschedule()
+            invalidateState()
+        }
+
     /** Shuffle flag shown to controllers; see [handleSetShuffleModeEnabled]. */
     private var shuffleEnabled = false
 
@@ -106,6 +122,7 @@ internal class CrossfadePlayer(
                 .setIsLoading(isLoadingIn(deck.playbackState, deck.isLoading))
                 .setAudioAttributes(deck.audioAttributes)
                 .setVolume(volume)
+                .setPlaybackParameters(sound)
                 .setPlaylist(deck.currentTimeline, deck.currentTracks, deck.mediaMetadata)
                 .setPlaylistMetadata(deck.playlistMetadata)
                 .setCurrentMediaItemIndex(deck.currentMediaItemIndex)
@@ -298,7 +315,7 @@ internal class CrossfadePlayer(
     private fun reschedule() {
         if (fade != null) return
         val deck = active
-        val key = plannedCrossfadeOf(deck, crossfade)
+        val key = plannedCrossfadeOf(deck, crossfade, sound.speed)
         if (key == plan?.key) return
         cancelPlan()
         val position = deck.currentPosition
@@ -450,12 +467,14 @@ internal data class PlannedCrossfade(
 
 /**
  * Applies the crossfade rules to the track that plays on [deck] and the next one in play order; null when the next
- * track starts without a crossfade.
+ * track starts without a crossfade. At [speed] the overlap covers more or less of the tracks, so that it lasts the
+ * set real time.
  */
 @UnstableApi
 internal fun plannedCrossfadeOf(
     deck: Player,
     settings: CrossfadeSettings,
+    speed: Float,
 ): PlannedCrossfade? {
     val item = deck.currentMediaItem
     val state = deck.playbackState
@@ -465,7 +484,7 @@ internal fun plannedCrossfadeOf(
     val durationMs = deck.duration.takeIf { it != C.TIME_UNSET } ?: item.crossfadeTrack().durationMs
     val current = item.crossfadeTrack().copy(durationMs = durationMs)
     val next = if (nextIndex == C.INDEX_UNSET) null else deck.getMediaItemAt(nextIndex).crossfadeTrack()
-    val overlapMs = Crossfade.overlapMs(settings, current, next, deck.repeatMode == Player.REPEAT_MODE_ONE)
+    val overlapMs = Crossfade.overlapMs(settings, current, next, deck.repeatMode == Player.REPEAT_MODE_ONE, speed)
     val timing = CrossfadeTiming.of(durationMs, overlapMs) ?: return null
     val uid = deck.currentTimeline.getWindow(index, Timeline.Window()).uid
     return PlannedCrossfade(deck, uid, index, nextIndex, timing)

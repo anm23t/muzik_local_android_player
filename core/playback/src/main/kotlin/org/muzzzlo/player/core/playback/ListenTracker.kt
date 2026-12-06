@@ -2,6 +2,7 @@ package org.muzzzlo.player.core.playback
 
 import android.os.SystemClock
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import org.muzzzlo.player.core.model.ListenEnd
 import org.muzzzlo.player.core.model.ListenRecorder
@@ -23,6 +24,7 @@ internal class ListenTracker(
     fun start() {
         player.addListener(this)
         val item = player.currentMediaItem
+        session.onSpeedChanged(player.playbackParameters.speed)
         session.onTrackChanged(item?.toTrack(), ListenEnd.MANUAL, item?.playlistId(), item?.generatedKind())
         session.onPlayingChanged(player.isPlaying)
     }
@@ -43,6 +45,11 @@ internal class ListenTracker(
             mediaItem?.playlistId(),
             mediaItem?.generatedKind(),
         )
+    }
+
+    /** Statistics count track time: the played time follows the speed of the tuning and speed setting. */
+    override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+        session.onSpeedChanged(playbackParameters.speed)
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
