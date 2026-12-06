@@ -78,6 +78,14 @@ data class TrackArtistRow(
     @ColumnInfo(name = "photo_uri") val photoPath: String?,
 )
 
+/** An artist of a track with the photo copy, for the cover of a generated playlist (task 2.7.11). */
+data class TrackArtistPhoto(
+    @ColumnInfo(name = "track_id") val trackId: Long,
+    val id: Long,
+    val name: String,
+    @ColumnInfo(name = "photo_uri") val photoPath: String?,
+)
+
 /** Track to genre name pair, already ordered by `position` in the query (task 2.5.4). */
 data class TrackGenreName(
     @ColumnInfo(name = "track_id") val trackId: Long,
@@ -260,6 +268,21 @@ interface LibraryDao {
             "WHERE ta.track_id = :trackId ORDER BY ta.position",
     )
     suspend fun artistsOfTrack(trackId: Long): List<TrackArtistRow>
+
+    /** The artists of [trackIds] with their photos, in the order of each track's artists. */
+    @Query(
+        "SELECT ta.track_id, ar.id, ar.name, ar.photo_uri FROM track_artist ta " +
+            "JOIN artist ar ON ar.id = ta.artist_id " +
+            "WHERE ta.track_id IN (:trackIds) ORDER BY ta.track_id, ta.position",
+    )
+    suspend fun artistPhotosFor(trackIds: List<Long>): List<TrackArtistPhoto>
+
+    /** Those of [albumIds] that have a cover: a picture in a present track or one lying in the folder. */
+    @Query(
+        "SELECT id FROM album WHERE id IN (:albumIds) AND (folder_cover_uri IS NOT NULL OR id IN " +
+            "(SELECT album_id FROM track WHERE is_missing = 0 AND has_cover = 1 AND album_id IS NOT NULL))",
+    )
+    suspend fun albumIdsWithCover(albumIds: List<Long>): List<Long>
 
     @Query("SELECT uri, title FROM track WHERE uri IN (:uris)")
     suspend fun titlesByUris(uris: List<String>): List<UriTitle>

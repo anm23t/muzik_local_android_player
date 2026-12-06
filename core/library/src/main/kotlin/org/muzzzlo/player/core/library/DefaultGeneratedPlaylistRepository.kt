@@ -18,8 +18,12 @@ import org.muzzzlo.player.core.database.dao.MixListenRow
 import org.muzzzlo.player.core.database.dao.PlaylistDao
 import org.muzzzlo.player.core.database.entity.GeneratedPlaylistEntity
 import org.muzzzlo.player.core.database.entity.PlaylistEntity
+import org.muzzzlo.player.core.model.ArtistRef
 import org.muzzzlo.player.core.model.CalendarPeriod
+import org.muzzzlo.player.core.model.CoverCandidate
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.GeneratedCover
+import org.muzzzlo.player.core.model.GeneratedCovers
 import org.muzzzlo.player.core.model.GeneratedInput
 import org.muzzzlo.player.core.model.GeneratedKind
 import org.muzzzlo.player.core.model.GeneratedPlaylist
@@ -30,6 +34,7 @@ import org.muzzzlo.player.core.model.PlaylistNames
 import org.muzzzlo.player.core.model.SavedSnapshot
 import org.muzzzlo.player.core.model.SeasonalWindow
 import org.muzzzlo.player.core.model.Track
+import org.muzzzlo.player.core.model.TrackFacts
 import org.muzzzlo.player.core.model.TrackFactsSource
 import org.muzzzlo.player.core.model.rangeIn
 import java.time.Clock
@@ -85,9 +90,10 @@ internal class DefaultGeneratedPlaylistRepository
         ) {
             val now = clock.millis()
             val range = period.rangeIn(clock.zone)
+            val allFacts = facts.observeFacts().first()
             val input =
                 GeneratedInput(
-                    facts = facts.observeFacts().first(),
+                    facts = allFacts,
                     recentPlays = emptyMap(),
                     nowMs = now,
                     epochDay = today,
@@ -102,7 +108,7 @@ internal class DefaultGeneratedPlaylistRepository
                     gradient = set.gradient,
                     createdAt = now,
                     period = period.key,
-                )
+                ).withCover(kind, set.trackIds, allFacts)
             dao.replace(entity, set.trackIds)
         }
 
@@ -111,9 +117,10 @@ internal class DefaultGeneratedPlaylistRepository
             today: Long,
         ) {
             val now = clock.millis()
+            val allFacts = facts.observeFacts().first()
             val input =
                 GeneratedInput(
-                    facts = facts.observeFacts().first(),
+                    facts = allFacts,
                     recentPlays = recentPlays(now),
                     nowMs = now,
                     epochDay = today,
@@ -123,11 +130,31 @@ internal class DefaultGeneratedPlaylistRepository
             val sets = kinds.associateWith { builder.build(it, input) }
             database.withTransaction {
                 for ((kind, set) in sets) {
-                    dao.replace(
-                        GeneratedPlaylistEntity(kind = kind.key, day = today, gradient = set.gradient, createdAt = now),
-                        set.trackIds,
-                    )
+                    val entity =
+                        GeneratedPlaylistEntity(kind = kind.key, day = today, gradient = set.gradient, createdAt = now)
+                    dao.replace(entity.withCover(kind, set.trackIds, allFacts), set.trackIds)
                 }
+            }
+        }
+
+        /**
+         * [this] with the picture that covers the set (task 2.7.11, [GeneratedCovers]): the artist photo or the album
+         * cover chosen now, kept until the set is built again.
+         */
+        private suspend fun GeneratedPlaylistEntity.withCover(
+            kind: GeneratedKind,
+            trackIds: List<Long>,
+            allFacts: List<TrackFacts>,
+        ): GeneratedPlaylistEntity {
+            val albumByTrack = allFacts.associate { it.track.id to it.track.albumId }
+            val artistsByTrack =
+                library.artistPhotosFor(trackIds).groupBy({ it.trackId }, { ArtistRef(it.id, it.name, it.photoPath) })
+            val candidates = trackIds.map { CoverCandidate(artistsByTrack[it].orEmpty(), albumByTrack[it]) }
+            val withCover = library.albumIdsWithCover(candidates.mapNotNull { it.albumId }.distinct()).toSet()
+            return when (val cover = GeneratedCovers.choose(kind, candidates, withCover)) {
+                is GeneratedCover.Artist -> copy(coverArtistId = cover.id)
+                is GeneratedCover.Album -> copy(coverAlbumId = cover.id)
+                GeneratedCover.Gradient -> this
             }
         }
 
@@ -207,9 +234,21 @@ internal class DefaultGeneratedPlaylistRepository
                     createdAt,
                     lastStartedAt,
                     CalendarPeriod.fromKey(period),
+                    coverOf(),
                 )
             }
     }
+
+/** The picture of a stored set: the photo of its artist if it is still there, else its album cover, else none. */
+private fun GeneratedPlaylistRow.coverOf(): GeneratedCover {
+    val artistId = coverArtistId
+    val albumId = coverAlbumId
+    return when {
+        artistId != null && !coverArtistPhoto.isNullOrBlank() -> GeneratedCover.Artist(artistId, coverArtistPhoto)
+        albumId != null -> GeneratedCover.Album(albumId)
+        else -> GeneratedCover.Gradient
+    }
+}
 
 /** A counted listen for the daily mix: the local day, the artists of the snapshot, whether it came from a set. */
 internal fun mixListenOf(

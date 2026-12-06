@@ -417,6 +417,35 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `migration 19 to 20 adds the cover of generated sets and marks the daily sets as old`() {
+        helper.createDatabase(DB_NAME, 19).use { db ->
+            db.execSQL(
+                "INSERT INTO generated_playlist (kind, day, gradient, created_at, period) " +
+                    "VALUES ('onRepeat', 20000, 0, 1, NULL), ('mostPlayedYear', 20000, 8, 2, 'year:2026')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 20, true, MIGRATION_19_20).use { db ->
+            db.query("SELECT kind, day, cover_artist_id, cover_album_id FROM generated_playlist ORDER BY id").use {
+                it.moveToFirst()
+                assertEquals("onRepeat", it.getString(0))
+                assertEquals(0, it.getLong(1))
+                assertTrue(it.isNull(2))
+                assertTrue(it.isNull(3))
+                it.moveToNext()
+                assertEquals("mostPlayedYear", it.getString(0))
+                assertEquals(20000, it.getLong(1))
+            }
+            db.execSQL("UPDATE generated_playlist SET cover_artist_id = 5, cover_album_id = 6 WHERE kind = 'onRepeat'")
+            db.query("SELECT cover_artist_id, cover_album_id FROM generated_playlist WHERE kind = 'onRepeat'").use {
+                it.moveToFirst()
+                assertEquals(5, it.getLong(0))
+                assertEquals(6, it.getLong(1))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

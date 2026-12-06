@@ -330,6 +330,10 @@ data class GeneratedPlaylistEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     /** [org.muzzzlo.player.core.model.CalendarPeriod.key] of a seasonal set (task 2.5.9); null for the others. */
     val period: String? = null,
+    /** Artist whose photo is the cover of the set (task 2.7.11, schema 20); null when it has none. */
+    @ColumnInfo(name = "cover_artist_id") val coverArtistId: Long? = null,
+    /** Album whose cover is the cover of the set (task 2.7.11, schema 20); null when it has none. */
+    @ColumnInfo(name = "cover_album_id") val coverAlbumId: Long? = null,
 )
 
 /** A track of a generated set at [position] (0 first). */

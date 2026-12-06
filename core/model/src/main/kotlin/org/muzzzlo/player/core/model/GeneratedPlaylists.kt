@@ -198,6 +198,8 @@ object CoverGradients {
  * @property firstTrackId the first of them, for the queue; the tile shows the gradient, not a cover.
  * @property lastStartedAtMs the latest listen from this set (`listen_event.source_kind`), for "Continue listening";
  *   null when nothing from it was played yet.
+ * @property cover the picture chosen when the set was built (task 2.7.11); [gradient] is drawn when it is
+ *   [GeneratedCover.Gradient].
  */
 data class GeneratedPlaylist(
     val kind: GeneratedKind,
@@ -207,7 +209,14 @@ data class GeneratedPlaylist(
     val createdAtMs: Long,
     val lastStartedAtMs: Long? = null,
     val period: CalendarPeriod? = null,
+    val cover: GeneratedCover = GeneratedCover.Gradient,
 ) {
+    /** The photo path when the set is covered by an artist's photo. */
+    val coverPhotoPath: String? get() = (cover as? GeneratedCover.Artist)?.photoPath
+
+    /** The album id when the set is covered by an album's cover. */
+    val coverAlbumId: Long? get() = (cover as? GeneratedCover.Album)?.id
+
     /** A set with too few tracks stays hidden; a seasonal one shows with any track. */
     val isShown: Boolean
         get() = trackCount >= if (kind.isSeasonal) 1 else GeneratedSets.MIN_SHOWN

@@ -16,6 +16,7 @@ import org.muzzzlo.player.core.database.MIGRATION_15_16
 import org.muzzzlo.player.core.database.MIGRATION_16_17
 import org.muzzzlo.player.core.database.MIGRATION_17_18
 import org.muzzzlo.player.core.database.MIGRATION_18_19
+import org.muzzzlo.player.core.database.MIGRATION_19_20
 import org.muzzzlo.player.core.database.MIGRATION_1_2
 import org.muzzzlo.player.core.database.MIGRATION_2_3
 import org.muzzzlo.player.core.database.MIGRATION_3_4
@@ -63,6 +64,7 @@ object DatabaseModule {
                 MIGRATION_16_17,
                 MIGRATION_17_18,
                 MIGRATION_18_19,
+                MIGRATION_19_20,
             )
             .build()
 

@@ -8,13 +8,16 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.muzzzlo.player.core.database.entity.AlbumEntity
+import org.muzzzlo.player.core.database.entity.ArtistEntity
 import org.muzzzlo.player.core.database.entity.GeneratedPlaylistEntity
 import org.muzzzlo.player.core.database.entity.ListenEventEntity
 import org.muzzzlo.player.core.database.entity.PlaylistEntity
+import org.muzzzlo.player.core.database.entity.TrackArtistEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
 import org.robolectric.RobolectricTestRunner
 
@@ -171,4 +174,74 @@ class GeneratedPlaylistDaoTest {
             val stats = db.listenEventDao().trackPlayStatsBetween(100, 200).associate { it.trackId to it.plays }
             assertEquals(mapOf(1L to 3, 2L to 1), stats)
         }
+
+    @Test
+    fun `the row carries the cover chosen for the set with the photo of its artist`() =
+        runBlocking {
+            val dao = db.generatedPlaylistDao()
+            val artist =
+                db.libraryDao().insertArtist(ArtistEntity(name = "A", nameKey = "a", photoUri = "/photos/a.jpg"))
+            track(1)
+            dao.replace(set("onRepeat").copy(coverArtistId = artist, coverAlbumId = 4), listOf(1))
+            dao.replace(set("bestRated"), listOf(1))
+
+            val row = dao.observe("onRepeat").first()
+            assertEquals(artist, row?.coverArtistId)
+            assertEquals("/photos/a.jpg", row?.coverArtistPhoto)
+            assertEquals(4L, row?.coverAlbumId)
+            assertNull(dao.observe("bestRated").first()?.coverArtistId)
+
+            db.libraryDao().setArtistPhotoPath(artist, null)
+            assertNull(dao.observe("onRepeat").first()?.coverArtistPhoto)
+        }
+
+    @Test
+    fun `cover queries give the artists with photos of the tracks and the albums that have a cover`() =
+        runBlocking {
+            val lib = db.libraryDao()
+            val withPhoto = lib.insertArtist(ArtistEntity(name = "A", nameKey = "a", photoUri = "/a.jpg"))
+            val without = lib.insertArtist(ArtistEntity(name = "B", nameKey = "b"))
+            val inTags = lib.insertAlbum(AlbumEntity(title = "T", titleKey = "t"))
+            val inFolder =
+                lib.insertAlbum(AlbumEntity(title = "F", titleKey = "f", folderCoverUri = "content://folder/1"))
+            val bare = lib.insertAlbum(AlbumEntity(title = "N", titleKey = "n"))
+            val lost = lib.insertAlbum(AlbumEntity(title = "L", titleKey = "l"))
+            track(1, albumId = inTags)
+            lib.insertTrack(coverTrack(2, inTags, hasCover = true, missing = false))
+            lib.insertTrack(coverTrack(3, lost, hasCover = true, missing = true))
+            lib.insertTrackArtists(
+                listOf(
+                    TrackArtistEntity(1, without, 0),
+                    TrackArtistEntity(1, withPhoto, 1),
+                    TrackArtistEntity(2, without, 0),
+                ),
+            )
+
+            val artists = lib.artistPhotosFor(listOf(1, 2))
+            assertEquals(listOf(without, withPhoto, without), artists.map { it.id })
+            assertEquals(listOf(null, "/a.jpg", null), artists.map { it.photoPath })
+            assertEquals(
+                setOf(inTags, inFolder),
+                lib.albumIdsWithCover(listOf(inTags, inFolder, bare, lost)).toSet(),
+            )
+            assertTrue(lib.albumIdsWithCover(emptyList()).isEmpty())
+        }
+
+    private fun coverTrack(
+        id: Long,
+        albumId: Long,
+        hasCover: Boolean,
+        missing: Boolean,
+    ) = TrackEntity(
+        id = id,
+        mediaStoreId = null,
+        uri = "content://$id",
+        title = "Song $id",
+        titleKey = "song $id",
+        artistTagValues = "[]",
+        albumId = albumId,
+        durationMs = 1000,
+        hasCover = hasCover,
+        isMissing = missing,
+    )
 }

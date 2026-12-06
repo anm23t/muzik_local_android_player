@@ -267,3 +267,17 @@ val MIGRATION_18_19 =
             )
         }
     }
+
+/**
+ * 19 to 20 (task 2.7.11): the artist and the album whose picture covers a generated playlist. The sets of today are
+ * marked as old (`day = 0`), so they are built again at the first start and get their covers at once; seasonal sets
+ * keep the gradient and stay.
+ */
+val MIGRATION_19_20 =
+    object : Migration(19, 20) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `generated_playlist` ADD COLUMN `cover_artist_id` INTEGER")
+            db.execSQL("ALTER TABLE `generated_playlist` ADD COLUMN `cover_album_id` INTEGER")
+            db.execSQL("UPDATE `generated_playlist` SET `day` = 0 WHERE `period` IS NULL")
+        }
+    }

@@ -20,15 +20,19 @@ data class GeneratedPlaylistRow(
     @ColumnInfo(name = "track_count") val trackCount: Int,
     @ColumnInfo(name = "last_started_at") val lastStartedAt: Long?,
     val period: String? = null,
+    @ColumnInfo(name = "cover_artist_id") val coverArtistId: Long? = null,
+    @ColumnInfo(name = "cover_artist_photo") val coverArtistPhoto: String? = null,
+    @ColumnInfo(name = "cover_album_id") val coverAlbumId: Long? = null,
 )
 
 private const val GENERATED_ROWS =
-    "SELECT g.id, g.kind, g.day, g.gradient, g.created_at, g.period, " +
+    "SELECT g.id, g.kind, g.day, g.gradient, g.created_at, g.period, g.cover_artist_id, " +
+        "ca.photo_uri AS cover_artist_photo, g.cover_album_id, " +
         "(SELECT COUNT(*) FROM generated_playlist_track gt JOIN track t ON t.id = gt.track_id AND t.is_missing = 0 " +
         "WHERE gt.generated_id = g.id) AS track_count, " +
         "(SELECT MAX(e.started_at) FROM listen_event e " +
         "WHERE e.source_kind = g.kind AND e.started_at >= g.created_at) AS last_started_at " +
-        "FROM generated_playlist g"
+        "FROM generated_playlist g LEFT JOIN artist ca ON ca.id = g.cover_artist_id"
 
 /** Generated playlists of the home screen (DATABASE.md, `generated_playlist`, task 2.5.7). */
 @Dao
