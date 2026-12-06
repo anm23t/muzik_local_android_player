@@ -393,6 +393,30 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `migration 18 to 19 adds the dismissed duplicate groups and keeps the tracks`() {
+        helper.createDatabase(DB_NAME, 18).use { db ->
+            db.execSQL(
+                "INSERT INTO track (id, media_store_id, uri, title, title_key, artist_tag_values, duration_ms, " +
+                    "has_cover, has_lyrics, is_missing, is_damaged, is_favorite) " +
+                    "VALUES (1, 10, 'content://media/10', 'Song', 'song', '[\"A\"]', 1000, 0, 0, 0, 0, 1)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 19, true, MIGRATION_18_19).use { db ->
+            db.query("SELECT title, is_favorite FROM track WHERE id = 1").use {
+                it.moveToFirst()
+                assertEquals("Song", it.getString(0))
+                assertEquals(1, it.getInt(1))
+            }
+            db.execSQL("INSERT INTO dismissed_duplicate (group_key, dismissed_at) VALUES ('1,2', 5)")
+            db.query("SELECT group_key FROM dismissed_duplicate").use {
+                it.moveToFirst()
+                assertEquals("1,2", it.getString(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

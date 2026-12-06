@@ -20,6 +20,7 @@ import org.junit.runner.RunWith
 import org.muzzzlo.player.core.database.backup.DefaultBackupRepository
 import org.muzzzlo.player.core.database.entity.ArtistAliasEntity
 import org.muzzzlo.player.core.database.entity.ArtistEntity
+import org.muzzzlo.player.core.database.entity.DismissedDuplicateEntity
 import org.muzzzlo.player.core.database.entity.ListenEventEntity
 import org.muzzzlo.player.core.database.entity.PlaylistEntity
 import org.muzzzlo.player.core.database.entity.SmartPlaylistEntity
@@ -33,6 +34,7 @@ import org.muzzzlo.player.core.model.CompoundRepository
 import org.muzzzlo.player.core.model.CompoundRule
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.Duplicates
 import org.muzzzlo.player.core.model.EqualizerSettings
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
@@ -254,6 +256,59 @@ class DefaultBackupRepositoryTest {
             val second = repository(other).importJson(json)
             assertEquals(0, second.playlists)
             assertEquals(2, other.playlistDao().observePlaylists().first().size)
+            other.close()
+        }
+
+    private suspend fun copy(
+        target: MuzzzloDatabase,
+        uri: String,
+        durationMs: Long,
+    ): Long =
+        target.libraryDao().insertTrack(
+            TrackEntity(
+                mediaStoreId = null,
+                uri = uri,
+                title = "Twin",
+                titleKey = "twin",
+                artistTagValues = "[\"A\"]",
+                durationMs = durationMs,
+            ),
+        )
+
+    @Test
+    fun `groups called not duplicates come back under the ids of another device`() =
+        runBlocking {
+            val one = copy(db, "content://1", 200_000)
+            val two = copy(db, "content://2", 201_000)
+            db.duplicateDao().dismiss(DismissedDuplicateEntity(Duplicates.keyOf(listOf(one, two)), 3))
+            val json = repository().exportJson()
+
+            val other = fresh()
+            copy(other, "content://x", 300_000)
+            val first = copy(other, "content://y", 200_000)
+            val second = copy(other, "content://z", 201_000)
+            repository(other).importJson(json)
+
+            assertEquals(
+                listOf(Duplicates.keyOf(listOf(first, second))),
+                other.duplicateDao().dismissed().map { it.groupKey },
+            )
+            other.close()
+        }
+
+    @Test
+    fun `a dismissed group whose tracks are not all in the library is not restored`() =
+        runBlocking {
+            val one = copy(db, "content://1", 200_000)
+            val two = copy(db, "content://2", 201_000)
+            db.duplicateDao().dismiss(DismissedDuplicateEntity(Duplicates.keyOf(listOf(one, two)), 3))
+            val json = repository().exportJson()
+
+            val other = fresh()
+            copy(other, "content://y", 200_000)
+            repository(other).importJson(json)
+
+            assertEquals(emptyList<DismissedDuplicateEntity>(), other.duplicateDao().dismissed())
             other.close()
         }
 

@@ -347,3 +347,14 @@ data class GeneratedPlaylistTrackEntity(
     @ColumnInfo(name = "track_id") val trackId: Long,
     val position: Int,
 )
+
+/**
+ * A group of tracks the user called "Not duplicates" (task 2.7.10): [groupKey] is the sorted ids of its tracks
+ * ([org.muzzzlo.player.core.model.Duplicates.keyOf]). Lives only in the database and in the backup (decision 4).
+ */
+@Entity(tableName = "dismissed_duplicate")
+data class DismissedDuplicateEntity(
+    @PrimaryKey @ColumnInfo(name = "group_key") val groupKey: String,
+    /** Milliseconds since the epoch. */
+    @ColumnInfo(name = "dismissed_at") val dismissedAt: Long,
+)

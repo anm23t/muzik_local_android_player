@@ -15,6 +15,7 @@ import org.muzzzlo.player.core.database.MIGRATION_14_15
 import org.muzzzlo.player.core.database.MIGRATION_15_16
 import org.muzzzlo.player.core.database.MIGRATION_16_17
 import org.muzzzlo.player.core.database.MIGRATION_17_18
+import org.muzzzlo.player.core.database.MIGRATION_18_19
 import org.muzzzlo.player.core.database.MIGRATION_1_2
 import org.muzzzlo.player.core.database.MIGRATION_2_3
 import org.muzzzlo.player.core.database.MIGRATION_3_4
@@ -26,6 +27,7 @@ import org.muzzzlo.player.core.database.MIGRATION_8_9
 import org.muzzzlo.player.core.database.MIGRATION_9_10
 import org.muzzzlo.player.core.database.MuzzzloDatabase
 import org.muzzzlo.player.core.database.dao.BackupDao
+import org.muzzzlo.player.core.database.dao.DuplicateDao
 import org.muzzzlo.player.core.database.dao.GeneratedPlaylistDao
 import org.muzzzlo.player.core.database.dao.LibraryDao
 import org.muzzzlo.player.core.database.dao.ListenEventDao
@@ -60,6 +62,7 @@ object DatabaseModule {
                 MIGRATION_15_16,
                 MIGRATION_16_17,
                 MIGRATION_17_18,
+                MIGRATION_18_19,
             )
             .build()
 
@@ -80,4 +83,7 @@ object DatabaseModule {
 
     @Provides
     fun smartPlaylistDao(database: MuzzzloDatabase): SmartPlaylistDao = database.smartPlaylistDao()
+
+    @Provides
+    fun duplicateDao(database: MuzzzloDatabase): DuplicateDao = database.duplicateDao()
 }

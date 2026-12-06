@@ -256,3 +256,14 @@ val MIGRATION_17_18 =
             db.execSQL("ALTER TABLE `generated_playlist` ADD COLUMN `period` TEXT")
         }
     }
+
+/** 18 to 19 (task 2.7.10): the groups the user called "Not duplicates". */
+val MIGRATION_18_19 =
+    object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `dismissed_duplicate` (`group_key` TEXT NOT NULL, " +
+                    "`dismissed_at` INTEGER NOT NULL, PRIMARY KEY(`group_key`))",
+            )
+        }
+    }

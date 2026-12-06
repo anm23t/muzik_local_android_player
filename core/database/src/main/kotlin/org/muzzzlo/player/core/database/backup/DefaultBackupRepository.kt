@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.muzzzlo.player.core.database.MuzzzloDatabase
 import org.muzzzlo.player.core.database.dao.BackupDao
+import org.muzzzlo.player.core.database.dao.DuplicateDao
 import org.muzzzlo.player.core.database.dao.LibraryDao
 import org.muzzzlo.player.core.database.dao.ListenEventDao
 import org.muzzzlo.player.core.database.dao.PlaylistDao
@@ -12,6 +13,7 @@ import org.muzzzlo.player.core.database.dao.SmartPlaylistDao
 import org.muzzzlo.player.core.database.dao.TrackIdentity
 import org.muzzzlo.player.core.database.entity.ArtistAliasEntity
 import org.muzzzlo.player.core.database.entity.ArtistEntity
+import org.muzzzlo.player.core.database.entity.DismissedDuplicateEntity
 import org.muzzzlo.player.core.database.entity.ListenEventEntity
 import org.muzzzlo.player.core.database.entity.PlaylistEntity
 import org.muzzzlo.player.core.database.entity.SmartPlaylistEntity
@@ -19,6 +21,7 @@ import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.BackupAlias
 import org.muzzzlo.player.core.model.BackupCompound
 import org.muzzzlo.player.core.model.BackupData
+import org.muzzzlo.player.core.model.BackupDuplicateGroup
 import org.muzzzlo.player.core.model.BackupEvent
 import org.muzzzlo.player.core.model.BackupImportResult
 import org.muzzzlo.player.core.model.BackupJson
@@ -29,6 +32,7 @@ import org.muzzzlo.player.core.model.BackupSmartPlaylist
 import org.muzzzlo.player.core.model.BackupTrackMark
 import org.muzzzlo.player.core.model.CompoundRepository
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.Duplicates
 import org.muzzzlo.player.core.model.Json
 import org.muzzzlo.player.core.model.ListenCsv
 import org.muzzzlo.player.core.model.NameNormalizer
@@ -60,6 +64,7 @@ class DefaultBackupRepository
         private val clock: Clock,
     ) : BackupRepository {
         private val smartPlaylists: SmartPlaylistDao get() = database.smartPlaylistDao()
+        private val duplicates: DuplicateDao get() = database.duplicateDao()
 
         override suspend fun exportJson(): String = withContext(dispatchers.io) { BackupJson.encode(collect()) }
 
@@ -108,7 +113,39 @@ class DefaultBackupRepository
                 events = eventsOf(),
                 playlists = playlistsOf(),
                 smartPlaylists = smartPlaylists.all().map(::smartPlaylistOf),
+                dismissedDuplicates = dismissedDuplicatesOf(),
             )
+        }
+
+        /** Dismissed duplicate groups by their tracks; a group with fewer than two tracks left is not kept. */
+        private suspend fun dismissedDuplicatesOf(): List<BackupDuplicateGroup> {
+            val byId = backup.trackIdentities().associateBy { it.id }
+            return duplicates.dismissed().mapNotNull { row ->
+                val tracks =
+                    row.groupKey.split(',').mapNotNull { it.toLongOrNull()?.let(byId::get) }.map {
+                        BackupPlaylistTrack(it.title, tagValues(it), it.durationMs)
+                    }
+                tracks.takeIf { it.size > 1 }?.let(::BackupDuplicateGroup)
+            }
+        }
+
+        /** Dismissed groups whose tracks are all in the library come back under the ids of this device. */
+        private suspend fun mergeDismissedDuplicates(
+            groups: List<BackupDuplicateGroup>,
+            matcher: TrackMatcher<TrackIdentity>,
+        ) {
+            for (group in groups) {
+                // Copies share title and artists: each takes the closest length not taken by another copy.
+                val ids = mutableListOf<Long>()
+                group.tracks.forEach { track ->
+                    matcher.findAll(track.title, track.artistTags, track.durationMs)
+                        .firstOrNull { it.id !in ids }
+                        ?.let { ids += it.id }
+                }
+                if (ids.size == group.tracks.size && ids.size > 1) {
+                    duplicates.dismiss(DismissedDuplicateEntity(Duplicates.keyOf(ids), clock.millis()))
+                }
+            }
         }
 
         /** Broken stored rules go out as rules that match nothing, so the backup still holds the playlist. */
@@ -155,6 +192,7 @@ class DefaultBackupRepository
             }
             val newEvents = mergeEvents(data.events, matcher)
             val playlistsResult = mergePlaylists(data.playlists, matcher)
+            mergeDismissedDuplicates(data.dismissedDuplicates, matcher)
             return BackupImportResult(
                 aliases = aliases,
                 compounds = 0,
