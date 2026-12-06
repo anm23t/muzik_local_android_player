@@ -319,6 +319,7 @@ class DefaultBackupRepository
             settings.setAnimatedBackground(incoming.animatedBackground)
             settings.setFolderCovers(incoming.folderCovers)
             settings.setEqualizer(incoming.equalizer)
+            settings.setSound(incoming.sound)
             incoming.listSorts.forEach { (list, sort) -> settings.setListSort(list, sort) }
         }
 

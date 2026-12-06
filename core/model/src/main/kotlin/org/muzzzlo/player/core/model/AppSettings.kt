@@ -66,6 +66,7 @@ data class StoredSort(
  * @property animatedBackground the live background of cover colors behind the screens (task 2.0.8); off is
  *   a black background.
  * @property listSorts the last sort chosen in each list; a list that is not here uses its default sort.
+ * @property sound tuning and playback speed (task 2.7.1), kept between runs and in the backup.
  */
 data class AppSettings(
     val excludedFolders: Set<String> = emptySet(),
@@ -89,6 +90,7 @@ data class AppSettings(
     val lyricsShown: Boolean = false,
     val lyricsFolder: String? = null,
     val folderCovers: Boolean = false,
+    val sound: SoundSettings = SoundSettings(),
 ) {
     companion object {
         const val DEFAULT_MIN_TRACK_SECONDS = 30
@@ -170,6 +172,9 @@ interface SettingsRepository {
 
     /** Stores [settings] with the decibel values clamped ([EqualizerSettings.clamped]). */
     suspend fun setEqualizer(settings: EqualizerSettings)
+
+    /** Stores [settings] with the values brought into range ([SoundSettings.clamped]). */
+    suspend fun setSound(settings: SoundSettings)
 
     /** Remembers the sort chosen in [list]. */
     suspend fun setListSort(

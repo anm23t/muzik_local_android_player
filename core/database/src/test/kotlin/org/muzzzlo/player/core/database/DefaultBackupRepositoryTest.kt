@@ -40,6 +40,7 @@ import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SmartRulesJson
 import org.muzzzlo.player.core.model.SortedList
+import org.muzzzlo.player.core.model.SoundSettings
 import org.muzzzlo.player.core.model.StatsSettings
 import org.muzzzlo.player.core.model.StoredSort
 import org.robolectric.RobolectricTestRunner
@@ -413,6 +414,10 @@ class DefaultBackupRepositoryTest {
 
         override suspend fun setEqualizer(settings: EqualizerSettings) {
             state.value = state.value.copy(equalizer = settings)
+        }
+
+        override suspend fun setSound(settings: SoundSettings) {
+            state.value = state.value.copy(sound = settings)
         }
 
         override suspend fun setTheme(theme: InterfaceTheme) {

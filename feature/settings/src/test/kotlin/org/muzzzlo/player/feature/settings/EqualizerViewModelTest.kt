@@ -22,6 +22,7 @@ import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SortedList
+import org.muzzzlo.player.core.model.SoundSettings
 import org.muzzzlo.player.core.model.StatsSettings
 import org.muzzzlo.player.core.model.StoredSort
 
@@ -121,6 +122,8 @@ class EqualizerViewModelTest {
             saved += settings
             state.value = state.value.copy(equalizer = settings.clamped())
         }
+
+        override suspend fun setSound(settings: SoundSettings) = Unit
 
         override suspend fun setFolderIncluded(
             relativePath: String,

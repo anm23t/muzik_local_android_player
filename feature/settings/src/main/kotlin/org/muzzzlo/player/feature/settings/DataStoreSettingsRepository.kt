@@ -23,6 +23,8 @@ import org.muzzzlo.player.core.model.ReplayGainMode
 import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SortedList
+import org.muzzzlo.player.core.model.SoundPreset
+import org.muzzzlo.player.core.model.SoundSettings
 import org.muzzzlo.player.core.model.StatsSettings
 import org.muzzzlo.player.core.model.StoredSort
 import org.muzzzlo.player.core.model.TransientFocusAction
@@ -168,6 +170,15 @@ class DataStoreSettingsRepository
             }
         }
 
+        override suspend fun setSound(settings: SoundSettings) {
+            val clamped = settings.clamped()
+            store.edit {
+                it[SOUND_TUNING_HZ] = clamped.tuningHz
+                it[SOUND_SPEED] = clamped.speedHundredths
+                it[SOUND_PRESET] = clamped.preset.name
+            }
+        }
+
         override suspend fun setListSort(
             list: SortedList,
             sort: StoredSort,
@@ -216,6 +227,9 @@ class DataStoreSettingsRepository
             /** Gains of the custom curve in dB, comma separated, one per band. */
             val EQUALIZER_CUSTOM_DB = stringPreferencesKey("equalizer_custom_db")
             val EQUALIZER_PREAMP_DB = floatPreferencesKey("equalizer_preamp_db")
+            val SOUND_TUNING_HZ = intPreferencesKey("sound_tuning_hz")
+            val SOUND_SPEED = intPreferencesKey("sound_speed_hundredths")
+            val SOUND_PRESET = stringPreferencesKey("sound_preset")
 
             fun sortFieldKey(list: SortedList) = stringPreferencesKey("sort_${list.name.lowercase()}_field")
 
@@ -261,13 +275,21 @@ class DataStoreSettingsRepository
                 ).withVersion2(preferences)
             }
 
-            /** The settings added in version 2.0, read apart so that [toSettings] stays readable. */
+            /** The settings added in version 2.0 and later, read apart so that [toSettings] stays readable. */
             private fun AppSettings.withVersion2(preferences: Preferences): AppSettings =
                 copy(
                     folderCovers = preferences[FOLDER_COVERS] ?: folderCovers,
                     lyricsFolder = preferences[LYRICS_FOLDER],
                     lyricsShown = preferences[LYRICS_SHOWN] ?: lyricsShown,
                     animatedBackground = preferences[ANIMATED_BACKGROUND] ?: animatedBackground,
+                    sound =
+                        SoundSettings(
+                            tuningHz = preferences[SOUND_TUNING_HZ] ?: sound.tuningHz,
+                            speedHundredths = preferences[SOUND_SPEED] ?: sound.speedHundredths,
+                            preset =
+                                SoundPreset.entries.firstOrNull { it.name == preferences[SOUND_PRESET] }
+                                    ?: sound.preset,
+                        ).clamped(),
                 )
 
             private fun minTrackSecondsOf(

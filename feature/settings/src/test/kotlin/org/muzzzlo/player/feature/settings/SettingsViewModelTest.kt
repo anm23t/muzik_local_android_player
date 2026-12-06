@@ -25,6 +25,7 @@ import org.muzzzlo.player.core.model.ReplayGainMode
 import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SortedList
+import org.muzzzlo.player.core.model.SoundSettings
 import org.muzzzlo.player.core.model.StatsSettings
 import org.muzzzlo.player.core.model.StoredSort
 import org.muzzzlo.player.core.model.TransientFocusAction
@@ -264,6 +265,8 @@ class SettingsViewModelTest {
         override suspend fun setEqualizer(settings: EqualizerSettings) {
             if (saveOnly) state.value = state.value.copy(equalizer = settings.clamped())
         }
+
+        override suspend fun setSound(settings: SoundSettings) = Unit
 
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)

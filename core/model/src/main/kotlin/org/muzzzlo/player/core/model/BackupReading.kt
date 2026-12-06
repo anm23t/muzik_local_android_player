@@ -49,6 +49,9 @@ internal object BackupSettingsJson {
             "equalizerPreset" to s.equalizer.preset.name,
             "equalizerCustomDb" to s.equalizer.customDb,
             "equalizerPreampDb" to s.equalizer.preampDb,
+            "soundTuningHz" to s.sound.tuningHz,
+            "soundSpeedHundredths" to s.sound.speedHundredths,
+            "soundPreset" to s.sound.preset.name,
         ) + sortsMap(s.listSorts)
 
     private fun sortsMap(sorts: Map<SortedList, StoredSort>): Map<String, Any?> =
@@ -101,8 +104,18 @@ internal object BackupSettingsJson {
             listSorts = sortsOf(m),
             animatedBackground = m.bool("animatedBackground", d.animatedBackground),
             folderCovers = m.bool("folderCovers", d.folderCovers),
+            sound = soundOf(m, d.sound),
         )
     }
+
+    private fun soundOf(
+        m: Map<*, *>,
+        d: SoundSettings,
+    ) = SoundSettings(
+        tuningHz = m.long("soundTuningHz")?.toInt() ?: d.tuningHz,
+        speedHundredths = m.long("soundSpeedHundredths")?.toInt() ?: d.speedHundredths,
+        preset = enumOf(m["soundPreset"], d.preset),
+    ).clamped()
 
     private fun replayGainOf(
         m: Map<*, *>,

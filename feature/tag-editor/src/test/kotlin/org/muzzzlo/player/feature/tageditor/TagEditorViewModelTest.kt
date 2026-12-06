@@ -36,6 +36,7 @@ import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SortedList
+import org.muzzzlo.player.core.model.SoundSettings
 import org.muzzzlo.player.core.model.StatsSettings
 import org.muzzzlo.player.core.model.StoredSort
 import org.muzzzlo.player.core.model.TagEdit
@@ -400,6 +401,8 @@ private class FakeSettings : SettingsRepository {
     override suspend fun setFolderCovers(enabled: Boolean) = Unit
 
     override suspend fun setEqualizer(settings: EqualizerSettings) = Unit
+
+    override suspend fun setSound(settings: SoundSettings) = Unit
 
     override suspend fun setTheme(theme: InterfaceTheme) = Unit
 

@@ -25,6 +25,7 @@ class BackupJsonTest {
                     folderCovers = true,
                     animatedBackground = false,
                     equalizer = EqualizerSettings(true, EqualizerPreset.CUSTOM, List(10) { it * 0.5f - 2f }, -1.5f),
+                    sound = SoundSettings(tuningHz = 432, speedHundredths = 125, preset = SoundPreset.NIGHTCORE),
                     listSorts =
                         mapOf(
                             SortedList.ALBUMS to StoredSort("Rating", ascending = false),
@@ -138,6 +139,22 @@ class BackupJsonTest {
         assertEquals(AppSettings().id3v2VersionForNewTags, settings.id3v2VersionForNewTags)
         assertEquals(InterfaceTheme.WINDOW, settings.theme)
         assertEquals(EqualizerSettings(customDb = listOf(12f) + List(9) { 0f }, preampDb = -12f), settings.equalizer)
+    }
+
+    @Test
+    fun `an older backup without the sound reads as 440 Hz and normal speed`() {
+        val text = """{"format":"muzzzlo-backup","schemaVersion":1,"settings":{"gapless":false}}"""
+
+        assertEquals(SoundSettings(), BackupJson.decode(text).settings.sound)
+    }
+
+    @Test
+    fun `sound values out of range are brought back`() {
+        val text =
+            """{"format":"muzzzlo-backup","schemaVersion":1,""" +
+                """"settings":{"soundTuningHz":500,"soundSpeedHundredths":33,"soundPreset":"VAPOR"}}"""
+
+        assertEquals(SoundSettings(tuningHz = 466, speedHundredths = 50), BackupJson.decode(text).settings.sound)
     }
 
     @Test
