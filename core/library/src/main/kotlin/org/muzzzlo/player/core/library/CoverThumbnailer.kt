@@ -6,24 +6,28 @@ import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
 /**
- * Cuts the small cover out of the picture embedded in a file: decoded with a power-of-two sample size to save
- * memory on big pictures, reduced to [MAX_SIDE] and encoded as JPEG. Call off the main thread.
+ * Cuts a cover out of the picture embedded in a file: decoded with a power-of-two sample size to save memory on big
+ * pictures, reduced to a longer side of at most [MAX_SIDE] for lists or [LARGE_SIDE] for the big player, and encoded
+ * as JPEG. Call off the main thread.
  */
 internal class CoverThumbnailer
     @Inject
     constructor() {
-        /** JPEG bytes of the reduced [picture], or null when it is not an image Android can decode. */
-        fun thumbnail(picture: ByteArray): ByteArray? {
+        /** JPEG bytes of [picture] reduced to [maxSide], or null when it is not an image Android can decode. */
+        fun thumbnail(
+            picture: ByteArray,
+            maxSide: Int = MAX_SIDE,
+        ): ByteArray? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(picture, 0, picture.size, bounds)
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
             val options =
                 BitmapFactory.Options().apply {
-                    inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, MAX_SIDE)
+                    inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxSide)
                 }
             val decoded = BitmapFactory.decodeByteArray(picture, 0, picture.size, options) ?: return null
-            val (width, height) = scaledSize(decoded.width, decoded.height, MAX_SIDE)
+            val (width, height) = scaledSize(decoded.width, decoded.height, maxSide)
             val reduced =
                 if (width == decoded.width) decoded else Bitmap.createScaledBitmap(decoded, width, height, true)
             val out = ByteArrayOutputStream()
@@ -32,8 +36,14 @@ internal class CoverThumbnailer
         }
 
         companion object {
-            /** The biggest cover on screen is the player's, 284 dp (about 800 px on dense screens); 512 stays sharp. */
+            /** Covers in lists, cards and the mini player, at most 112 dp on screen. */
             const val MAX_SIDE = 512
+
+            /**
+             * The cover of the big player, 284 dp and more (about 800 px on dense screens): 512 px stretched that far
+             * shows steps on sharp edges (task 2.7.17).
+             */
+            const val LARGE_SIDE = 1024
             const val JPEG_QUALITY = 85
         }
     }

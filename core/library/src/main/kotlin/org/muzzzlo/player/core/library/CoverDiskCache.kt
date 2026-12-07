@@ -103,8 +103,9 @@ internal fun coverKey(
     uri: String,
     dateModified: Long?,
     fileSize: Long?,
+    maxSide: Int = CoverThumbnailer.MAX_SIDE,
 ): String {
-    val source = "$uri|$dateModified|$fileSize|${CoverThumbnailer.MAX_SIDE}"
+    val source = "$uri|$dateModified|$fileSize|$maxSide"
     val digest = MessageDigest.getInstance("SHA-1").digest(source.toByteArray())
     return digest.joinToString("") { "%02x".format(it) }
 }

@@ -226,7 +226,7 @@ fun PlayerScreen(
                                     .aspectRatio(PLAYER_COVER_ASPECT, matchHeightConstraintsFirst = true),
                                 cover = {
                                     CoverImage(
-                                        track?.let { CoverSource.Track(it.id) },
+                                        track?.let { CoverSource.LargeTrack(it.id) },
                                         sharedCover.then(it),
                                         MuzzzloDimens.MiniPlayerShape,
                                         fadeIn = true,

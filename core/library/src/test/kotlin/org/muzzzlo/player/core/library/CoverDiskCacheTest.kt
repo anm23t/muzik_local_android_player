@@ -147,6 +147,15 @@ class CoverDiskCacheTest {
     }
 
     @Test
+    fun `the big player's cover has a key of its own`() {
+        val small = coverKey("content://media/1", 100, 5000)
+        assertEquals(small, coverKey("content://media/1", 100, 5000, CoverSize.SMALL.side))
+        assertNotEquals(small, coverKey("content://media/1", 100, 5000, CoverSize.LARGE.side))
+        assertEquals(1024, CoverSize.LARGE.side)
+        assertEquals(512, CoverSize.SMALL.side)
+    }
+
+    @Test
     fun `the key is a safe file name even without stamps`() {
         val key = coverKey("content://media/external/audio/media/1?x=/../y", null, null)
         assertEquals(40, key.length)

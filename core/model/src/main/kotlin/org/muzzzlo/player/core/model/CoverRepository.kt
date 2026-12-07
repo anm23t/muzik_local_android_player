@@ -15,6 +15,12 @@ interface CoverRepository {
     suspend fun trackCover(trackId: Long): String?
 
     /**
+     * The same cover as [trackCover] cut at twice the size, for the big player (task 2.7.17), kept in a cache of its
+     * own so the big pictures do not push the small ones out.
+     */
+    suspend fun largeTrackCover(trackId: Long): String?
+
+    /**
      * Path of the cover of an album: the cover of its first track that has one, otherwise the cover picture of its
      * folder when the user turned folder covers on (task 2.0.5). Null when there is neither.
      */

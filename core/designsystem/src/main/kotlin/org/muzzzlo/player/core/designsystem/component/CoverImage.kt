@@ -23,6 +23,12 @@ sealed interface CoverSource {
     /** The cover of one track's file. */
     data class Track(val id: Long) : CoverSource
 
+    /**
+     * The cover of one track's file cut at the size of the big player (task 2.7.17); everywhere else [Track]. While
+     * it loads, the loader may give the small cover of [Track] at once.
+     */
+    data class LargeTrack(val id: Long) : CoverSource
+
     /** The cover of an album (that of its first track with a picture). */
     data class Album(val id: Long) : CoverSource
 
