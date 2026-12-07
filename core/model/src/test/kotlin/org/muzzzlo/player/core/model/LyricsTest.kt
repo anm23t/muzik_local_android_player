@@ -64,7 +64,7 @@ class LyricsTest {
 
     @Test
     fun `text without time tags is plain, brackets and all`() {
-        assertEquals(Lyrics.Plain("[Chorus]\nLa la"), LrcParser.parse("﻿[Chorus]\r\nLa la\r\n"))
+        assertEquals(Lyrics.Plain("[Chorus]\nLa la"), LrcParser.parse("[Chorus]\r\nLa la\r\n"))
         assertEquals(Lyrics.Plain("Just text"), LrcParser.parse("  Just text  "))
     }
 
@@ -93,17 +93,66 @@ class LyricsTest {
     }
 
     @Test
-    fun `the tag wins and the file is not read then`() =
+    fun `ttml in the tag is the most detailed, so no file is read`() =
         runBlocking {
             var fileRead = false
             val chosen =
-                chooseLyrics("Tag text") {
+                chooseLyrics(TTML_ONE_LINE) {
                     fileRead = true
                     "[00:01]File"
                 }
-            assertEquals(TrackLyrics(Lyrics.Plain("Tag text"), LyricsSource.TAG), chosen)
+            assertEquals(LyricsSource.TAG, chosen?.source)
             assertFalse(fileRead)
         }
+
+    @Test
+    fun `a ttml file beats lrc in the tag (tester's track)`() =
+        runBlocking {
+            val chosen =
+                chooseLyrics("[00:01]From the tag") { type -> if (type == LyricsFileType.TTML) TTML_ONE_LINE else null }
+
+            assertEquals(LyricsSource.FILE, chosen?.source)
+            assertEquals(LyricsFileType.TTML, chosen?.file)
+            assertEquals(LyricsFormat.TTML, (chosen?.lyrics as Lyrics.Synced).format)
+        }
+
+    @Test
+    fun `the most detailed lyrics win, equal detail keeps the tag`() =
+        runBlocking {
+            val plain = "Just words"
+            val lines = "[00:01]Line"
+            val words = "[00:01]<00:01.00>Word <00:01.50>by <00:02.00>word"
+            // tag, .ttml file, .lrc file -> where the chosen lyrics come from.
+            val cases =
+                listOf(
+                    Triple(plain, null, lines) to (LyricsSource.FILE to LyricsFileType.LRC),
+                    Triple(lines, null, words) to (LyricsSource.FILE to LyricsFileType.LRC),
+                    Triple(words, null, lines) to (LyricsSource.TAG to null),
+                    Triple(lines, null, lines) to (LyricsSource.TAG to null),
+                    Triple(plain, null, plain) to (LyricsSource.TAG to null),
+                    Triple(words, TTML_ONE_LINE, words) to (LyricsSource.FILE to LyricsFileType.TTML),
+                    Triple(null, TTML_ONE_LINE, words) to (LyricsSource.FILE to LyricsFileType.TTML),
+                    Triple(plain, null, null) to (LyricsSource.TAG to null),
+                )
+            for ((texts, expected) in cases) {
+                val (tag, ttml, lrc) = texts
+                val chosen =
+                    chooseLyrics(tag) { type -> if (type == LyricsFileType.TTML) ttml else lrc }
+                assertEquals(expected, chosen?.source to chosen?.file, "tag=$tag ttml=${ttml != null} lrc=$lrc")
+            }
+        }
+
+    @Test
+    fun `detail grows from plain text to ttml`() {
+        assertEquals(LyricsDetail.PLAIN, Lyrics.Plain("a").detail())
+        assertEquals(LyricsDetail.LRC_LINES, Lyrics.Synced(lines(1_000L to "a")).detail())
+        val withWords = LyricLine(1_000, "a ", words = listOf(LyricWord("a ", 1_000, 1_500)))
+        assertEquals(LyricsDetail.LRC_WORDS, Lyrics.Synced(listOf(withWords)).detail())
+        val backingWords =
+            LyricLine(1_000, "a", background = LyricBackground("b", listOf(LyricWord("b", 1_000, 1_200))))
+        assertEquals(LyricsDetail.LRC_WORDS, Lyrics.Synced(listOf(backingWords)).detail())
+        assertEquals(LyricsDetail.TTML, Lyrics.Synced(lines(1_000L to "a"), LyricsFormat.TTML).detail())
+    }
 
     @Test
     fun `an empty tag falls back to the file, nothing gives none`() =

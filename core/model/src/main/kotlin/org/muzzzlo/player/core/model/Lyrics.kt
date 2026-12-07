@@ -175,22 +175,53 @@ fun parseLyrics(text: String): Lyrics? =
     if (TtmlParser.looksLikeTtml(text)) TtmlParser.parse(text) else LrcParser.parse(text)
 
 /**
- * The lyrics of a track: the tag of the file wins; only when it gives none are the files of the same name read, the
- * `.ttml` before the `.lrc` (assistant's decision, task 2.7.3). [readFile] is called only as far as needed and gives
- * null for a file that is not there. Null when nothing has any.
+ * The lyrics of a track (decision 016, task 2.7.15): the most detailed of the tag and the files of the same name
+ * wins, TTML before LRC with word times before LRC by lines before plain text ([detail]). With equal detail the tag
+ * comes first, then the `.ttml` file, then the `.lrc` file. [readFile] is called only as far as needed: nothing can
+ * beat TTML, so the files after the first TTML are not read; it gives null for a file that is not there. Null when
+ * nothing has any.
  */
 suspend fun chooseLyrics(
     tagText: String?,
     readFile: suspend (LyricsFileType) -> String?,
 ): TrackLyrics? {
-    tagText?.let(::parseLyrics)?.let { return TrackLyrics(it, LyricsSource.TAG) }
+    var best = tagText?.let(::parseLyrics)?.let { TrackLyrics(it, LyricsSource.TAG) }
     for (type in LyricsFileType.entries) {
-        val text = readFile(type) ?: continue
-        val lyrics = if (type == LyricsFileType.TTML) TtmlParser.parse(text) else parseLyrics(text)
-        if (lyrics != null) return TrackLyrics(lyrics, LyricsSource.FILE, type)
+        if (best?.lyrics?.detail() == LyricsDetail.TTML) break
+        val lyrics = readFile(type)?.let { text -> parseFile(type, text) }
+        if (lyrics != null && (best == null || lyrics.detail() > best.lyrics.detail())) {
+            best = TrackLyrics(lyrics, LyricsSource.FILE, type)
+        }
     }
-    return null
+    return best
 }
+
+/** The lyrics in a file of [type]: a `.ttml` file is always read as TTML, a `.lrc` file as LRC or plain text. */
+private fun parseFile(
+    type: LyricsFileType,
+    text: String,
+): Lyrics? = if (type == LyricsFileType.TTML) TtmlParser.parse(text) else parseLyrics(text)
+
+/** How much lyrics say, from least to most; [chooseLyrics] takes the most (decision 016). */
+enum class LyricsDetail {
+    PLAIN,
+    LRC_LINES,
+    LRC_WORDS,
+    TTML,
+}
+
+/** The [LyricsDetail] of these lyrics: LRC counts as with words when any line or backing vocal has word times. */
+fun Lyrics.detail(): LyricsDetail =
+    when (this) {
+        is Lyrics.Plain -> LyricsDetail.PLAIN
+        is Lyrics.Synced ->
+            when {
+                format == LyricsFormat.TTML -> LyricsDetail.TTML
+                lines.any { it.words.isNotEmpty() || it.background?.words?.isNotEmpty() == true } ->
+                    LyricsDetail.LRC_WORDS
+                else -> LyricsDetail.LRC_LINES
+            }
+    }
 
 /** Reads the lyrics of tracks, from the file on every call (decision 1). Implemented in `core:library`. */
 fun interface LyricsRepository {

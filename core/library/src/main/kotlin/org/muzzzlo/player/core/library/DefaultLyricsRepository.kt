@@ -20,9 +20,9 @@ import java.io.File
 import javax.inject.Inject
 
 /**
- * [LyricsRepository] that reads the lyrics tag of the file and, when it is empty, the `.ttml` or `.lrc` file of the
- * same name next to it (tasks 2.0.7 and 2.7.3). Nothing is cached: the tag can change in the editor, and a file or
- * two are read per track.
+ * [LyricsRepository] that reads the lyrics tag of the file and the `.ttml` and `.lrc` files of the same name next to
+ * it, and takes the most detailed of them ([chooseLyrics], tasks 2.0.7, 2.7.3 and 2.7.15). Nothing is cached: the
+ * tag can change in the editor, and a file or two are read per track.
  *
  * A lyrics file is not media, so Android 10 and newer let the app read it only inside a folder the user opened
  * through the system folder picker (setting "Lyrics files", [org.muzzzlo.player.core.model.AppSettings.lyricsFolder]);
