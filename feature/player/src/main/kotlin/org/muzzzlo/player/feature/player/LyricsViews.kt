@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +48,6 @@ import org.muzzzlo.player.core.designsystem.gesture.RUBBER_BAND
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloMotion
-import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.model.LyricLine
 import org.muzzzlo.player.core.model.LyricSide
 import org.muzzzlo.player.core.model.Lyrics
@@ -216,7 +216,7 @@ private fun SyncedLyrics(
                 SyncedLine(
                     line = line,
                     side = sides[index],
-                    isCurrent = index == current,
+                    phase = LinePhase.of(index, current),
                     position = framePosition,
                     onClick = { onLineTap(line.timeMs) },
                 )
@@ -227,29 +227,30 @@ private fun SyncedLyrics(
 
 /**
  * One line of synchronised lyrics (task 2.7.4, no mockup): it stands on the side of its voice ([lyricSides]); the
- * backing vocals follow under it, smaller and in the secondary color, lit together with it.
+ * backing vocals follow under it, smaller and a shade darker, lit together with it. The color follows the [phase]
+ * of the line and never the accent (task 2.7.14): sung lines light grey, the current one white (its words fill with
+ * white as they are sung), the lines to come dark grey.
  */
 @Composable
 private fun SyncedLine(
     line: LyricLine,
     side: LyricSide,
-    isCurrent: Boolean,
+    phase: LinePhase,
     position: State<Long>,
     onClick: () -> Unit,
 ) {
+    val isCurrent = phase == LinePhase.CURRENT
     val color by animateColorAsState(
-        targetValue = if (isCurrent) MuzzzloColors.TextPrimary else MuzzzloColors.TextSecondary.copy(DIMMED_ALPHA),
+        targetValue = lineColor(phase),
         animationSpec = tween(LINE_COLOR_MS),
         label = "lyric line",
     )
     val backgroundColor by animateColorAsState(
-        targetValue = MuzzzloColors.TextSecondary.copy(if (isCurrent) 1f else DIMMED_ALPHA),
+        targetValue = if (isCurrent) SungBackground else ComingText,
         animationSpec = tween(LINE_COLOR_MS),
         label = "backing vocals",
     )
     val align = side.textAlign()
-    val accent = MuzzzloTheme.accent.accent
-    val coming = MuzzzloColors.TextSecondary.copy(DIMMED_ALPHA)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = LineGap)) {
         if (isCurrent && line.words.isNotEmpty()) {
             WordFillText(
@@ -257,7 +258,12 @@ private fun SyncedLine(
                 words = line.words,
                 position = position,
                 style = MaterialTheme.typography.titleLarge,
-                colors = WordFillColors(sung = MuzzzloColors.TextPrimary, filling = accent, coming = coming),
+                colors =
+                    WordFillColors(
+                        sung = MuzzzloColors.TextPrimary,
+                        filling = MuzzzloColors.TextPrimary,
+                        coming = ComingText,
+                    ),
                 textAlign = align,
             )
         } else {
@@ -276,7 +282,7 @@ private fun SyncedLine(
                     words = background.words,
                     position = position,
                     style = MaterialTheme.typography.bodySmall,
-                    colors = WordFillColors(sung = MuzzzloColors.TextSecondary, filling = accent, coming = coming),
+                    colors = WordFillColors(sung = SungBackground, filling = SungBackground, coming = ComingText),
                     textAlign = align,
                 )
             } else {
@@ -291,6 +297,20 @@ private fun SyncedLine(
         }
     }
 }
+
+/** Color of a main lyric line in [phase]. */
+private fun lineColor(phase: LinePhase): Color =
+    when (phase) {
+        LinePhase.SUNG -> MuzzzloColors.TextSecondary
+        LinePhase.CURRENT -> MuzzzloColors.TextPrimary
+        LinePhase.COMING -> ComingText
+    }
+
+/** Lines and words still to come, and backing vocals off the current line: dark grey. */
+private val ComingText = MuzzzloColors.TextSecondary.copy(DIMMED_ALPHA)
+
+/** Backing vocals of the current line, a shade below its white words. */
+private val SungBackground = MuzzzloColors.TextSecondary
 
 private fun LyricSide.textAlign(): TextAlign =
     when (this) {

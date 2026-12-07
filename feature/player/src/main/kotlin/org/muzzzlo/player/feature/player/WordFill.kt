@@ -80,10 +80,10 @@ internal data class WordFillColors(
 
 /**
  * A line of lyrics lit word by word (task 2.7.5, no mockup): the words to come in [WordFillColors.coming], the word
- * being sung fills with the accent from left to right over its time, the words sung take the color of the current
- * line. The text is laid out once; every frame only redraws the laid-out text clipped to the parts, reading
- * [position] in the draw phase, so nothing is composed or measured again. [words] must add up to [text]; otherwise
- * the line is drawn whole in the sung color.
+ * being sung fills with [WordFillColors.filling] from left to right over its time (white since task 2.7.14), the
+ * words sung take the color of the current line. The text is laid out once; every frame only redraws the laid-out
+ * text clipped to the parts, reading [position] in the draw phase, so nothing is composed or measured again.
+ * [words] must add up to [text]; otherwise the line is drawn whole in the sung color.
  */
 @Composable
 internal fun WordFillText(
