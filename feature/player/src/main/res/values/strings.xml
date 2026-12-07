@@ -37,6 +37,7 @@
     <string name="sound_button">Tuning and speed</string>
     <string name="sound_tuning">Tuning</string>
     <string name="sound_tuning_value">A4 = %1$d Hz</string>
+    <string name="sound_pitch_value">Pitch: %1$s semitones</string>
     <string name="sound_speed">Speed</string>
     <string name="sound_speed_value">%1$s×</string>
     <string name="sound_reset_tuning">Back to 440 Hz</string>

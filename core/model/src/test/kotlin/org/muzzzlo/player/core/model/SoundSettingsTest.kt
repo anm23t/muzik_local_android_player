@@ -134,4 +134,27 @@ class SoundSettingsTest {
     private companion object {
         const val DELTA = 1e-5f
     }
+
+    @ParameterizedTest(name = "{0} Hz, preset {1} -> {2} tenths of a semitone")
+    @CsvSource(
+        "440, NONE, 0",
+        "440, NIGHTCORE, 39",
+        "440, SLOWED, -39",
+        "432, NONE, -3",
+        "466, NONE, 10",
+        "415, NONE, -10",
+        "432, NIGHTCORE, 35",
+        "466, SLOWED, -29",
+        // A hertz off 440 is under half a tenth.
+        "439, NONE, 0",
+    )
+    fun `the pitch shift counts the preset and the tuning in semitones`(
+        tuningHz: Int,
+        preset: SoundPreset,
+        tenths: Int,
+    ) {
+        val sound = SoundSettings(tuningHz = tuningHz).withPreset(preset)
+
+        assertEquals(tenths, sound.pitchSemitoneTenths)
+    }
 }

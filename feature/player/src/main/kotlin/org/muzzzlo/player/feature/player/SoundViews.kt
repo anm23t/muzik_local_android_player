@@ -20,12 +20,14 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.model.SoundPreset
 import org.muzzzlo.player.core.model.SoundSettings
 import java.util.Locale
+import kotlin.math.abs
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /**
  * The tuning and speed dialog of the big player (task 2.7.2, no mockup, as the choice dialogs 15:111 and 41:894):
- * the section "Tuning" with its value, the slider and a reset row while it differs from 440 Hz, then "Speed" with its
- * value, the slider, the preset chips and a reset row while it differs from 1.0×.
+ * the section "Tuning" with its value, the slider, the pitch shift in semitones while there is one (task 2.7.16: a
+ * preset shifts the pitch too, which the tuning value alone does not show) and a reset row while it differs from
+ * 440 Hz, then "Speed" with its value, the slider, the preset chips and a reset row while it differs from 1.0×.
  */
 @Composable
 internal fun SoundDialog(
@@ -43,6 +45,13 @@ internal fun SoundDialog(
                 label = stringResource(R.string.sound_tuning),
                 valueText = tuningText,
             )
+            if (sound.pitchSemitoneTenths != 0) {
+                Text(
+                    text = stringResource(R.string.sound_pitch_value, semitoneLabel(sound.pitchSemitoneTenths)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MuzzzloColors.TextSecondary,
+                )
+            }
             if (sound.tuningHz != SoundSettings.DEFAULT_TUNING_HZ) {
                 ActionRow(
                     icon = DesignR.drawable.ic_rotate_ccw,
@@ -106,6 +115,15 @@ internal fun speedLabel(speed: Float): String {
     val text = String.format(Locale.ROOT, "%.2f", speed).trimEnd('0')
     return if (text.endsWith('.')) "${text}0" else text
 }
+
+/** "+3.9", "−0.3" (with a minus sign): a pitch shift in tenths of a semitone, always signed, one decimal. */
+internal fun semitoneLabel(tenths: Int): String {
+    val sign = if (tenths < 0) "\u2212" else "+"
+    val value = abs(tenths)
+    return String.format(Locale.ROOT, "%s%d.%d", sign, value / TENTHS, value % TENTHS)
+}
+
+private const val TENTHS = 10
 
 @Composable
 private fun speedText(speed: Float): String = stringResource(R.string.sound_speed_value, speedLabel(speed))

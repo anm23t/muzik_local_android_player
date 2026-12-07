@@ -1,6 +1,7 @@
 package org.muzzzlo.player.core.model
 
 import kotlin.math.abs
+import kotlin.math.log2
 import kotlin.math.roundToInt
 
 /**
@@ -41,6 +42,18 @@ data class SoundSettings(
     /** The pitch factor: the tuning alone without a preset, the preset's speed times the tuning with one. */
     val pitch: Float
         get() = if (preset == SoundPreset.NONE) tuningFactor else preset.speedHundredths / HUNDRED * tuningFactor
+
+    /**
+     * The pitch shift of [pitch] in tenths of a semitone, `12 · log2(pitch)` rounded to the nearest tenth (task
+     * 2.7.16): 39 for Nightcore, -39 for Slowed, -3 for 432 Hz, 0 at 440 Hz without a preset. Counted from the whole
+     * numbers, so the default is exactly 0.
+     */
+    val pitchSemitoneTenths: Int
+        get() {
+            val presetFactor = if (preset == SoundPreset.NONE) 1.0 else preset.speedHundredths / HUNDRED.toDouble()
+            val factor = presetFactor * tuningHz / DEFAULT_TUNING_HZ
+            return (SEMITONE_TENTHS_PER_OCTAVE * log2(factor)).roundToInt()
+        }
 
     /** The same settings with every value in its range and the speed on its step. */
     fun clamped(): SoundSettings =
@@ -90,6 +103,9 @@ data class SoundSettings(
         const val SPEED_SNAP = 4f
 
         private const val HUNDRED = 100f
+
+        /** Twelve semitones to the octave, counted in tenths. */
+        private const val SEMITONE_TENTHS_PER_OCTAVE = 120
 
         /** The tuning slider at [rawHz]: whole hertz in range, snapped to 432 and 440. */
         fun snapTuning(rawHz: Float): Int {
