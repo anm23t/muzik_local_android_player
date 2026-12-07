@@ -46,9 +46,9 @@ class UpdateCheckTest {
     fun `the answer of GitHub gives the tag and the page`() {
         val json =
             """{"url":"x","tag_name":"v1.1","name":"Version 1.1","draft":false,""" +
-                """"html_url":"https://github.com/anm23t/muzik_local_android_player/releases/tag/v1.1","assets":[]}"""
+                """"html_url":"https://github.com/anm23t/wuzzzik_muzik_player/releases/tag/v1.1","assets":[]}"""
         assertEquals(
-            ReleaseInfo("v1.1", "https://github.com/anm23t/muzik_local_android_player/releases/tag/v1.1"),
+            ReleaseInfo("v1.1", "https://github.com/anm23t/wuzzzik_muzik_player/releases/tag/v1.1"),
             GithubRelease.parse(json),
         )
     }

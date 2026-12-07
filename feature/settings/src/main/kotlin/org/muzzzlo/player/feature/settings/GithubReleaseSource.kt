@@ -66,7 +66,7 @@ internal class GithubReleaseSource
         }
 
         private companion object {
-            const val LATEST_URL = "https://api.github.com/repos/anm23t/muzik_local_android_player/releases/latest"
+            const val LATEST_URL = "https://api.github.com/repos/anm23t/wuzzzik_muzik_player/releases/latest"
             const val TIMEOUT_MS = 10_000
             const val MAX_BYTES = 512 * 1024
             const val BUFFER_BYTES = 8 * 1024
