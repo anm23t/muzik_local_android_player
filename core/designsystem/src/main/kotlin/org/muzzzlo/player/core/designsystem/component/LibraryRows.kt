@@ -31,7 +31,7 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 /**
  * Album row of the album list (15:18).
  *
- * @param ratingTenths rating of the album in tenths, shown as a [RatingBadge] at the end; null shows nothing.
+ * @param ratingTenths rating of the album in tenths, shown as a [RatingPill] at the end; null shows nothing.
  * @param cover cover image; null shows [CoverPlaceholder].
  */
 @Composable
@@ -70,7 +70,7 @@ fun AlbumRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (ratingTenths != null) RatingBadge(ratingTenths)
+        if (ratingTenths != null) RatingPill(ratingTenths)
     }
 }
 

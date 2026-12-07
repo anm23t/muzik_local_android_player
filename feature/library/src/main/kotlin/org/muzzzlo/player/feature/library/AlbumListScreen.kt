@@ -12,6 +12,7 @@ import org.muzzzlo.player.core.designsystem.component.AlbumRow
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.model.Album
+import org.muzzzlo.player.core.model.HoursMinutes
 
 /**
  * Album list (15:3). The list scrolls under the mini player.
@@ -68,3 +69,12 @@ internal fun albumSubtitle(album: Album): String = album.artistsText.ifEmpty { s
 /** "13 tracks". */
 @Composable
 internal fun trackCountText(count: Int): String = pluralStringResource(R.plurals.library_track_count, count, count)
+
+/** "47 min", "1 h 12 min", "2 h" (task 2.7.13). */
+@Composable
+internal fun durationText(duration: HoursMinutes): String =
+    when {
+        duration.hours == 0L -> stringResource(R.string.album_duration_minutes, duration.minutes)
+        duration.minutes == 0L -> stringResource(R.string.album_duration_hours, duration.hours)
+        else -> stringResource(R.string.album_duration_hours_minutes, duration.hours, duration.minutes)
+    }

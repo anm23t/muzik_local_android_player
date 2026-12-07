@@ -34,6 +34,7 @@ import org.muzzzlo.player.core.model.ContinueItem
 import org.muzzzlo.player.core.model.ContinueListening
 import org.muzzzlo.player.core.model.GeneratedPlaylist
 import org.muzzzlo.player.core.model.GeneratedPlaylistRepository
+import org.muzzzlo.player.core.model.HoursMinutes
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.PlaylistRepository
@@ -412,7 +413,10 @@ data class AlbumUiState(
     val currentTrackId: Long? = null,
     val artistPhotos: List<String?> = emptyList(),
     val isLoaded: Boolean = false,
-)
+) {
+    /** The total length of the album's tracks (task 2.7.13); null while there are none or no lengths are known. */
+    val duration: HoursMinutes? get() = HoursMinutes.of(tracks.sumOf { it.durationMs.coerceAtLeast(0) })
+}
 
 /** Photo path of each name in [names] taken from the library's [artists] (null when the artist has none). */
 internal fun photosOf(

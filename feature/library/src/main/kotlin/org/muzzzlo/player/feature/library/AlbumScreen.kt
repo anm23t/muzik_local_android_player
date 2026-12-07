@@ -35,7 +35,7 @@ import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
 import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
 import org.muzzzlo.player.core.designsystem.component.PillButton
-import org.muzzzlo.player.core.designsystem.component.RatingBadge
+import org.muzzzlo.player.core.designsystem.component.RatingPill
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
 import org.muzzzlo.player.core.designsystem.component.RoundIconButtonSize
 import org.muzzzlo.player.core.designsystem.component.ScreenFrame
@@ -44,6 +44,7 @@ import org.muzzzlo.player.core.designsystem.component.shareTracks
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.model.Album
+import org.muzzzlo.player.core.model.HoursMinutes
 import org.muzzzlo.player.core.model.Track
 import java.util.Locale
 import org.muzzzlo.player.core.designsystem.R as DesignR
@@ -124,7 +125,7 @@ fun AlbumScreen(
             )
             Spacer(Modifier.size(MuzzzloDimens.SmallGap))
             Text(
-                text = trackCountText(album.trackCount),
+                text = albumCountText(album.trackCount, state.duration),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MuzzzloColors.TextSecondary,
@@ -221,7 +222,7 @@ private fun AlbumHeader(
                     color = MuzzzloColors.TextSecondary,
                 )
             }
-            album.ratingTenths?.let { RatingBadge(it) }
+            album.ratingTenths?.let { RatingPill(it) }
         }
     }
 }
@@ -254,6 +255,24 @@ private fun AlbumArtists(
                 )
             }
         }
+    }
+}
+
+/** "13 tracks · 47 min" under the album card; only the number of tracks while no length is known. */
+@Composable
+private fun albumCountText(
+    trackCount: Int,
+    duration: HoursMinutes?,
+): String {
+    val count = trackCountText(trackCount)
+    return if (duration == null) {
+        count
+    } else {
+        stringResource(
+            R.string.album_count_and_duration,
+            count,
+            durationText(duration),
+        )
     }
 }
 

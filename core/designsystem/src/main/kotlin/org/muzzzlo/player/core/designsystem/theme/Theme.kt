@@ -39,6 +39,16 @@ object MuzzzloColors {
 
     /** Shadow of dialogs (mockup node 15:111). */
     val DialogShadow = Color.Black.copy(alpha = 0.6f)
+
+    /**
+     * Pills of the album rating by its band (task 2.7.13, owner's decision 2026-12-08). Fixed colors: unlike the
+     * rest of the red in the interface, they do not follow the accent.
+     */
+    val RatingPerfect = Color(0xFF16A34A)
+    val RatingHigh = Color(0xFF4ADE80)
+    val RatingMiddle = Color(0xFFF59E0B)
+    val RatingLow = Color(0xFFDC2626)
+    val RatingBottom = Color(0xFFFF3B30)
 }
 
 /**

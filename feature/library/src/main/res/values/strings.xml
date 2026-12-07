@@ -127,4 +127,8 @@
         <item quantity="one">%1$d play</item>
         <item quantity="other">%1$d plays</item>
     </plurals>
+    <string name="album_duration_minutes">%1$d min</string>
+    <string name="album_duration_hours">%1$d h</string>
+    <string name="album_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="album_count_and_duration">%1$s · %2$s</string>
 </resources>
