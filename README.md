@@ -4,53 +4,96 @@
 
 **English** | [Русский](README.ru.md)
 
-A local music player for Android that works with your own files: it reads and edits all tags (written straight into
-the files), understands several artists per track and keeps listening statistics. Open source, GPLv3, no Google
-services, offline by default. Developer: anm23t.
+A local music player for Android that works with your own files: it reads and edits all tags and writes them straight
+into the files, understands several artists per track, shows synced lyrics word by word and keeps listening statistics.
+Open source, GPLv3, no Google services, offline by default. Developer: anm23t.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home screen" width="200">
+  <img src="docs/screenshots/player.png" alt="Player" width="200">
+  <img src="docs/screenshots/lyrics.png" alt="Synced lyrics, word by word" width="200">
+  <img src="docs/screenshots/album.png" alt="Album card" width="200">
+</p>
+
+The screenshots use made-up test tracks with generated covers.
 
 ## Features
 
 **Library**
-- Scans the audio on the device (MediaStore): songs, albums, artists, with cached covers.
-- Exclude folders from the library, set a minimum track length, rescan on demand.
-- Files that crash the tag reader go to quarantine instead of breaking the scan.
-- Formats: MP3, FLAC, Ogg/Opus/Vorbis, M4A (AAC and ALAC, with a bundled ALAC decoder), and others Android can play.
+- Songs, albums, artists, genres and playlists from the audio on the device; only the folders you pick, if you like.
+- Search across songs, albums, artists and playlists. A track "A; B" is found by A and by B.
+- Album ratings on colored pills, the total length of every album.
+- Duplicates finder, quarantine for files that crash the tag reader, covers from `cover.jpg` and similar files.
+- Formats: MP3, FLAC, Ogg/Opus/Vorbis, M4A (AAC and ALAC, with a bundled ALAC decoder) and the others Android can play.
 
 **Playback**
-- Background playback with a media notification, lock screen and headset buttons.
-- Queue: play next, shuffle, repeat, drag to reorder; the queue and position are restored on start.
-- Swipe the cover to change tracks (in the player and the mini player), swipe up on the mini player to open the player.
-- Gapless playback, crossfade (0-12 s, not between neighbours of one album), ReplayGain (track, album, auto,
-  preamp, clip protection), skip silence, audio focus and headset behaviour settings.
+- Background playback with a media notification, lock screen and headset buttons; gapless playback and crossfade.
+- ReplayGain, a 10-band equalizer, sleep timer, skip silence.
+- **Sound**: tuning from 415 to 466 Hz (432 Hz is one tap away), speed from 0.5× to 2.0×, the Nightcore and Slowed
+  presets with the pitch shift shown in semitones.
+- Waveform instead of a progress bar; the accent color and the live background follow the playing cover.
+
+**Lyrics**
+- From the lyrics tag, or from an `.lrc` / `.ttml` file next to the track. The most detailed one wins: TTML, then LRC
+  with word times, then LRC by lines, then plain text.
+- Synced lines light up word by word; several voices stand on their own sides, backing vocals under the line.
+- Sync lyrics by hand: tap along to the music, shift lines by 0.1 s, save back into the file.
 
 **Tags**
-- Reads title, artists, album, year, genres, cover and lyrics; edits them and writes into the file.
-- Safe write: changes go to a working copy, are verified, the original is backed up and restored on any error.
-- Several artists per track: split automatically (`;` first, otherwise `,`), edit by hand, reorder, merge and
-  rename artist profiles, "remember as one artist" for names that contain a comma, check for similar spellings.
-- Batch edit of an album: cover, album, album artists, year, genres.
+- Title, artists, album, album artists, year, genres, track and disc numbers, cover, lyrics. Written into the file
+  through a safe operation: a verified working copy, a backup of the original, a rollback on any error.
+- Several artists per track: split by `;` (or `,`), merged and renamed artist profiles, names with a comma remembered
+  as one artist, a check for similar spellings.
+- Batch editing of several tracks or a whole album, renaming files by a template such as `{track} - {title}`.
 
-**Artists and albums**
-- Artist cards with albums, singles and "appears on", artist photos added by long press (never downloaded).
-- Dynamic accent colour taken from the cover of the playing track (can be switched off).
-
-**Statistics**
-- Listening events with a snapshot of the title and artists, counted by a threshold you set; private mode pauses it.
-- Top tracks, albums and artists (each artist counted separately) for today, week, month, year or all time.
-- "Continue listening" on the home screen.
-
-**Data**
-- Backup and restore as JSON (statistics, settings, aliases, compound names), automatic backup into a folder you
-  pick, export of listening history as CSV.
+**Playlists and statistics**
+- Your playlists, smart playlists with rules, M3U/M3U8 import and export, "Favorites" and "Top songs".
+- Playlists for you, rebuilt daily: Daily Mix, On Repeat, Forgotten Favorites, Best Rated, Recently Added, seasonal
+  "Most played".
+- Ratings from 0.0 to 10.0. Statistics per artist (each artist of a track counted on their own), summaries of a week,
+  month, season and year as slides you can share.
+- Backup and restore as JSON, automatic backups, listening history as CSV.
 
 **Interface**
-- Dark theme only. English and Russian.
+- Dark theme only, "Huge" and "Window" layouts. English and Russian.
 
-### Not in 1.0 yet
+<p align="center">
+  <img src="docs/screenshots/albums.png" alt="Albums with rating pills" width="200">
+  <img src="docs/screenshots/artist.png" alt="Artist card" width="200">
+  <img src="docs/screenshots/tags.png" alt="Tag editor" width="200">
+  <img src="docs/screenshots/sound.png" alt="Tuning and speed" width="200">
+</p>
 
-Playlists, favourites and ratings in the interface, search, equalizer, sleep timer, synchronized lyrics (LRC/TTML),
-smart playlists, widgets, Android Auto. The queue screen, the statistics screen details and a few other screens
-are made without a mockup and may change. See [ROADMAP.md](ROADMAP.md).
+## Not obvious at first
+
+Some actions have no button of their own. Here is where they hide.
+
+| Where | What to do | What happens |
+|---|---|---|
+| Mini player | Swipe up, or tap it | Opens the player |
+| Mini player, player cover | Swipe left or right | Next or previous track |
+| Mini player | Press and hold | Track menu |
+| Player cover | Swipe up | Lyrics; swipe down over the cover or the title closes the player |
+| Player | Tap the title | Opens the album |
+| Player | Tap the artists | Opens the artist; with several artists you pick one |
+| Player, waveform | Tap or drag | Seek |
+| Player, lyrics | Tap a line | Jumps to that line |
+| Player, top row | Tap the waveform icon | Tuning and speed; the icon lights up while anything differs from normal |
+| Player, "…" | Sleep timer, Sync lyrics, Edit tags | |
+| Queue | Press and hold a row | Track menu; drag the handle to reorder |
+| Any list of songs | Press and hold a song | Selection: edit tags of several songs, add them to a playlist, rename files |
+| Album card | Pencil | Tags of the whole album, rename its files |
+| Artist card | Press and hold the photo | Add or remove an artist photo (photos are never downloaded) |
+| Artist card | Pencil | Rename the artist, merge two spellings, split a name |
+| Artists list | "Check" | Finds different spellings of one artist |
+| Artists list | Merge icon next to "Check" | Pick names that belong together and remember them as one artist |
+| Playlist card | Press and hold the cover | Your own picture for the playlist |
+| Settings → Library | Lyrics files | On Android 10 and newer, open your music folder once so that `.lrc` and `.ttml` files are read |
+
+<p align="center">
+  <img src="docs/screenshots/menu.png" alt="Track menu" width="200">
+  <img src="docs/screenshots/sync.png" alt="Sync lyrics" width="200">
+</p>
 
 ## Install
 
@@ -59,7 +102,8 @@ are made without a mockup and may change. See [ROADMAP.md](ROADMAP.md).
    manager); allow it for this one install.
 3. Open WUZZZIK and grant access to audio files.
 
-Requires Android 8.0 (API 26) or newer.
+Requires Android 8.0 (API 26) or newer. The app asks once whether it may check GitHub for a new release; that check is
+its only network request.
 
 ## Building
 
@@ -76,7 +120,7 @@ A release build is signed with the key described in a git-ignored `keystore.prop
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without that file `assembleRelease` makes an unsigned APK.
 The debug build is a separate app, `org.muzzzlo.player.debug` ("WUZZZIK debug"), so it installs next to a release
 build without touching its data.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on the code.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on the code and [ROADMAP.md](ROADMAP.md) for what is planned.
 
 ## Third-party code
 
@@ -86,7 +130,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on the code.
 The decoder of the [Apple Lossless Audio Codec](https://github.com/macosforge/alac) (Apache License 2.0), copied with
 one safety patch into `core/playback/src/main/cpp/alac` (see the README there).
 
-Fonts: Playfair Display and Literata (SIL Open Font License).
+Fonts: Playfair Display and Literata (SIL Open Font License). Icons: Lucide (ISC).
 
 ## License
 
