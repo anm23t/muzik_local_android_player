@@ -29,6 +29,7 @@ enum class SettingsDialog {
     Id3Version,
     Language,
     Theme,
+    Fonts,
     ReplayGainMode,
     Preamp,
     UntaggedGain,
@@ -66,7 +67,7 @@ class SettingsViewModel
         private val local = MutableStateFlow(SettingsUiState())
         val state: StateFlow<SettingsUiState> = local.asStateFlow()
 
-        /** Theme and waveform of the "Interface" group. */
+        /** Theme, fonts and waveform of the "Interface" group. */
         val ui =
             InterfaceSettingsEditor(
                 save = { action -> viewModelScope.launch { repository.action() } },

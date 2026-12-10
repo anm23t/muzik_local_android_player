@@ -36,6 +36,7 @@ import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.DispatcherProvider
 import org.muzzzlo.player.core.model.Duplicates
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
@@ -145,6 +146,7 @@ class DefaultBackupRepositoryTest {
                     folderCovers = true,
                     onlySelectedFolders = true,
                     selectedFolders = setOf("Music/"),
+                    fontPair = FontPair.MODERN,
                 )
             compounds.rules += CompoundRule(1, "Tyler, The Creator", null, true)
             compounds.rules += CompoundRule(2, "Built, In", "b1", false)
@@ -175,6 +177,7 @@ class DefaultBackupRepositoryTest {
             assertTrue(settings.state.value.folderCovers)
             assertTrue(settings.state.value.onlySelectedFolders)
             assertEquals(setOf("Music/"), settings.state.value.selectedFolders)
+            assertEquals(FontPair.MODERN, settings.state.value.fontPair)
             assertEquals(
                 mapOf(SortedList.ALBUMS to StoredSort("Rating", ascending = false)),
                 settings.state.value.listSorts,
@@ -485,6 +488,10 @@ class DefaultBackupRepositoryTest {
 
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
+        }
+
+        override suspend fun setFontPair(pair: FontPair) {
+            state.value = state.value.copy(fontPair = pair)
         }
 
         override suspend fun setStats(settings: StatsSettings) {

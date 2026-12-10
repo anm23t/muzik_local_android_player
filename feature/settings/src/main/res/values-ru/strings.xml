@@ -156,6 +156,14 @@
     <string name="settings_theme_window_hint">Экраны в скруглённой рамке с границами</string>
     <string name="settings_theme_huge">Huge</string>
     <string name="settings_theme_huge_hint">Без рамки и границ, содержимое ближе к краям экрана</string>
+    <string name="settings_fonts">Шрифты</string>
+    <string name="settings_fonts_classic">Classic</string>
+    <string name="settings_fonts_modern">Modern</string>
+    <string name="settings_fonts_grotesk">Grotesk</string>
+    <string name="settings_fonts_mono">Mono</string>
+    <string name="settings_fonts_monocraft">Monocraft</string>
+    <string name="settings_fonts_system">Системный</string>
+    <string name="settings_fonts_system_hint">Шрифт телефона</string>
     <string name="settings_animated_background">Живой фон</string>
     <string name="settings_approximate_words">Приблизительная подсветка слов</string>
     <string name="settings_approximate_words_hint">Синхронизированный текст без времени слов подсвечивается по словам, время угадывается по слогам. Выключено: такие строки подсвечиваются целиком.</string>

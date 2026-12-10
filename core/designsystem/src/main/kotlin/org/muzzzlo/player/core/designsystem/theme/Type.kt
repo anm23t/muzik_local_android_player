@@ -10,6 +10,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import org.muzzzlo.player.core.designsystem.R
 
+/**
+ * The fonts of the interface (task 2.8.5): a heading font and a body font chosen together. The settings value
+ * `FontPair` of `core:model` maps one to one onto it, as `InterfaceTheme` onto [FrameStyle]; the design system does
+ * not know `core:model`. The fonts and the reasons are in `docs/decisions/017-font-pairs.md`.
+ */
+enum class TypefacePair {
+    /** Playfair Display and Literata, the fonts of the mockup; the default. */
+    CLASSIC,
+
+    /** Manrope for both. */
+    MODERN,
+
+    /** Unbounded and Golos Text. */
+    GROTESK,
+
+    /** JetBrains Mono for both. */
+    MONO,
+
+    /** Monocraft for both, a pixel font. */
+    MONOCRAFT,
+
+    /** The font of the phone. */
+    SYSTEM,
+}
+
 /** Variable fonts from google/fonts: one file per family, the weight is set through the `wght` axis. */
 @OptIn(ExperimentalTextApi::class)
 private fun variableFont(
@@ -21,7 +46,7 @@ private fun variableFont(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-/** Headings (DESIGN.md, section 2, "Типографика"). */
+/** Headings of [TypefacePair.CLASSIC] (DESIGN.md, section 2, "Типографика"), the summary slides and named covers. */
 val PlayfairDisplay =
     FontFamily(
         variableFont(R.font.playfair_display, FontWeight.Normal),
@@ -29,7 +54,7 @@ val PlayfairDisplay =
         variableFont(R.font.playfair_display, FontWeight.Bold),
     )
 
-/** Body text, replaces Manuale of the mockup. */
+/** Body text of [TypefacePair.CLASSIC], replaces Manuale of the mockup. */
 val Literata =
     FontFamily(
         variableFont(R.font.literata, FontWeight.Light),
@@ -39,6 +64,72 @@ val Literata =
         variableFont(R.font.literata, FontWeight.Bold),
     )
 
+/** Headings of [TypefacePair.MODERN] and its body text: one variable file, `wght` 200 to 800. */
+private val Manrope =
+    FontFamily(
+        variableFont(R.font.manrope, FontWeight.Light),
+        variableFont(R.font.manrope, FontWeight.Normal),
+        variableFont(R.font.manrope, FontWeight.Medium),
+        variableFont(R.font.manrope, FontWeight.SemiBold),
+        variableFont(R.font.manrope, FontWeight.Bold),
+    )
+
+/**
+ * Headings of [TypefacePair.GROTESK]: a static Bold cut, the only weight the headings use
+ * (`core/designsystem/fonts/README.md`).
+ */
+private val Unbounded = FontFamily(Font(R.font.unbounded_bold, FontWeight.Bold))
+
+/** Body text of [TypefacePair.GROTESK]. The file starts at `wght` 400, so the light roles are drawn Regular. */
+private val GolosText =
+    FontFamily(
+        variableFont(R.font.golos_text, FontWeight.Normal),
+        variableFont(R.font.golos_text, FontWeight.Medium),
+        variableFont(R.font.golos_text, FontWeight.SemiBold),
+        variableFont(R.font.golos_text, FontWeight.Bold),
+    )
+
+/** Headings and body text of [TypefacePair.MONO]: one variable file, `wght` 100 to 800. */
+private val JetBrainsMono =
+    FontFamily(
+        variableFont(R.font.jetbrains_mono, FontWeight.Light),
+        variableFont(R.font.jetbrains_mono, FontWeight.Normal),
+        variableFont(R.font.jetbrains_mono, FontWeight.Medium),
+        variableFont(R.font.jetbrains_mono, FontWeight.SemiBold),
+        variableFont(R.font.jetbrains_mono, FontWeight.Bold),
+    )
+
+/** Headings and body text of [TypefacePair.MONOCRAFT]: a pixel font in two static cuts, Regular and Bold. */
+private val Monocraft =
+    FontFamily(
+        Font(R.font.monocraft, FontWeight.Normal),
+        Font(R.font.monocraft_bold, FontWeight.Bold),
+    )
+
+/** The heading font of the pair: the roles from `displaySmall` to `titleLarge`. */
+val TypefacePair.headingFamily: FontFamily
+    get() =
+        when (this) {
+            TypefacePair.CLASSIC -> PlayfairDisplay
+            TypefacePair.MODERN -> Manrope
+            TypefacePair.GROTESK -> Unbounded
+            TypefacePair.MONO -> JetBrainsMono
+            TypefacePair.MONOCRAFT -> Monocraft
+            TypefacePair.SYSTEM -> FontFamily.Default
+        }
+
+/** The body font of the pair: every role from `titleMedium` down. */
+val TypefacePair.bodyFamily: FontFamily
+    get() =
+        when (this) {
+            TypefacePair.CLASSIC -> Literata
+            TypefacePair.MODERN -> Manrope
+            TypefacePair.GROTESK -> GolosText
+            TypefacePair.MONO -> JetBrainsMono
+            TypefacePair.MONOCRAFT -> Monocraft
+            TypefacePair.SYSTEM -> FontFamily.Default
+        }
+
 private fun style(
     family: FontFamily,
     weight: FontWeight,
@@ -47,27 +138,34 @@ private fun style(
 ) = TextStyle(fontFamily = family, fontWeight = weight, fontSize = size.sp, lineHeight = lineHeight.sp)
 
 /**
- * The single type scale of the app. The table with the roles is in DESIGN.md, section 2.
+ * The single type scale of the app, drawn in the fonts of [pair] (task 2.8.5). Sizes, line heights, weights and
+ * roles are the same for every pair; the table with the roles is in DESIGN.md, section 2.
  * A highlighted row (current track, selected option) uses the same style with [FontWeight.SemiBold].
  */
-val MuzzzloTypography =
-    Typography(
-        displaySmall = style(PlayfairDisplay, FontWeight.Bold, size = 40, lineHeight = 48),
-        headlineLarge = style(PlayfairDisplay, FontWeight.Bold, size = 32, lineHeight = 40),
-        headlineMedium = style(PlayfairDisplay, FontWeight.Bold, size = 28, lineHeight = 36),
-        headlineSmall = style(PlayfairDisplay, FontWeight.Bold, size = 26, lineHeight = 32),
-        titleLarge = style(PlayfairDisplay, FontWeight.Bold, size = 22, lineHeight = 28),
-        titleMedium = style(Literata, FontWeight.Bold, size = 20, lineHeight = 26),
-        titleSmall = style(Literata, FontWeight.Normal, size = 18, lineHeight = 24),
-        bodyLarge = style(Literata, FontWeight.Normal, size = 17, lineHeight = 24),
-        bodyMedium = style(Literata, FontWeight.Light, size = 14, lineHeight = 20),
-        bodySmall = style(Literata, FontWeight.Light, size = 13, lineHeight = 18),
-        labelLarge = style(Literata, FontWeight.SemiBold, size = 14, lineHeight = 20),
-        labelMedium = style(Literata, FontWeight.Light, size = 14, lineHeight = 20),
-        labelSmall = style(Literata, FontWeight.Light, size = 13, lineHeight = 18),
+fun muzzzloTypography(pair: TypefacePair): Typography {
+    val heading = pair.headingFamily
+    val body = pair.bodyFamily
+    return Typography(
+        displaySmall = style(heading, FontWeight.Bold, size = 40, lineHeight = 48),
+        headlineLarge = style(heading, FontWeight.Bold, size = 32, lineHeight = 40),
+        headlineMedium = style(heading, FontWeight.Bold, size = 28, lineHeight = 36),
+        headlineSmall = style(heading, FontWeight.Bold, size = 26, lineHeight = 32),
+        titleLarge = style(heading, FontWeight.Bold, size = 22, lineHeight = 28),
+        titleMedium = style(body, FontWeight.Bold, size = 20, lineHeight = 26),
+        titleSmall = style(body, FontWeight.Normal, size = 18, lineHeight = 24),
+        bodyLarge = style(body, FontWeight.Normal, size = 17, lineHeight = 24),
+        bodyMedium = style(body, FontWeight.Light, size = 14, lineHeight = 20),
+        bodySmall = style(body, FontWeight.Light, size = 13, lineHeight = 18),
+        labelLarge = style(body, FontWeight.SemiBold, size = 14, lineHeight = 20),
+        labelMedium = style(body, FontWeight.Light, size = 14, lineHeight = 20),
+        labelSmall = style(body, FontWeight.Light, size = 13, lineHeight = 18),
     )
+}
 
-/** The large sizes of the summary slides only (task 2.6.11, the owner's mockups). */
+/**
+ * The large sizes of the summary slides only (task 2.6.11, the owner's mockups). They stay in Playfair Display and
+ * Literata whatever the font pair is (task 2.8.5): the slides are drawn by the owner's mockups.
+ */
 object SummaryType {
     /** The name of the period on the cover; lining figures, so the digits of a year are all one height. */
     val Hero = style(PlayfairDisplay, FontWeight.Bold, size = 120, lineHeight = 136).copy(fontFeatureSettings = "lnum")

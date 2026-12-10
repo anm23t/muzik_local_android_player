@@ -69,19 +69,22 @@ const val ACCENT_ANIMATION_MS = MuzzzloMotion.ACCENT_MS
  * @param accent accent color; everything "red" in the interface follows it. A new value fades in over
  *   [ACCENT_ANIMATION_MS] (DESIGN.md, section 4).
  * @param frameStyle framing of the screens ([LocalFrameStyle]).
+ * @param typefaces the fonts of the interface (task 2.8.5); the sizes and roles do not depend on them.
  */
 @Composable
 fun MuzzzloTheme(
     accent: Color = DefaultAccent,
     frameStyle: FrameStyle = FrameStyle.Window,
+    typefaces: TypefacePair = TypefacePair.CLASSIC,
     content: @Composable () -> Unit,
 ) {
+    val typography = remember(typefaces) { muzzzloTypography(typefaces) }
     val animated by animateColorAsState(accent, tween(ACCENT_ANIMATION_MS), label = "accent")
     val accentColors = remember(animated) { AccentColors.from(animated) }
     CompositionLocalProvider(LocalAccent provides accentColors, LocalFrameStyle provides frameStyle) {
         MaterialTheme(
             colorScheme = colorSchemeFor(accentColors),
-            typography = MuzzzloTypography,
+            typography = typography,
             content = content,
         )
     }

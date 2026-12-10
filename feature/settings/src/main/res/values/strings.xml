@@ -150,6 +150,19 @@
     <string name="settings_theme_window_hint">Screens in a rounded frame with borders</string>
     <string name="settings_theme_huge">Huge</string>
     <string name="settings_theme_huge_hint">No frame and no borders, content close to the screen edges</string>
+    <string name="settings_fonts">Fonts</string>
+    <string name="settings_fonts_classic">Classic</string>
+    <string name="settings_fonts_modern">Modern</string>
+    <string name="settings_fonts_grotesk">Grotesk</string>
+    <string name="settings_fonts_mono">Mono</string>
+    <string name="settings_fonts_monocraft">Monocraft</string>
+    <string name="settings_fonts_system">System</string>
+    <string name="settings_fonts_classic_hint" translatable="false">Playfair Display · Literata</string>
+    <string name="settings_fonts_modern_hint" translatable="false">Manrope</string>
+    <string name="settings_fonts_grotesk_hint" translatable="false">Unbounded · Golos Text</string>
+    <string name="settings_fonts_mono_hint" translatable="false">JetBrains Mono</string>
+    <string name="settings_fonts_monocraft_hint" translatable="false">Monocraft</string>
+    <string name="settings_fonts_system_hint">The font of the phone</string>
     <string name="settings_animated_background">Animated background</string>
     <string name="settings_approximate_words">Approximate word highlight</string>
     <string name="settings_approximate_words_hint">Synced lyrics without word times light up word by word on times guessed from the syllables. Off: such lines light up whole.</string>

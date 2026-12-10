@@ -17,6 +17,7 @@ import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EqualizerPreset
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainMode
@@ -44,7 +45,9 @@ val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
 /**
  * [SettingsRepository] on Preferences DataStore. A missing key reads as the default of [AppSettings];
  * values that are out of range or unknown (an older or newer version wrote them) are brought back to a valid one.
+ * One setter per setting, as in [SettingsRepository].
  */
+@Suppress("TooManyFunctions")
 class DataStoreSettingsRepository
     @Inject
     constructor(
@@ -140,6 +143,10 @@ class DataStoreSettingsRepository
             store.edit { it[THEME] = theme.name }
         }
 
+        override suspend fun setFontPair(pair: FontPair) {
+            store.edit { it[FONT_PAIR] = pair.name }
+        }
+
         override suspend fun setLyricsFolder(value: String?) {
             store.edit { if (value == null) it.remove(LYRICS_FOLDER) else it[LYRICS_FOLDER] = value }
         }
@@ -220,6 +227,7 @@ class DataStoreSettingsRepository
             val STATS_THRESHOLD_MINUTES = intPreferencesKey("stats_threshold_minutes")
             val STATS_PRIVATE_MODE = booleanPreferencesKey("stats_private_mode")
             val THEME = stringPreferencesKey("theme")
+            val FONT_PAIR = stringPreferencesKey("font_pair")
             val WAVEFORM = booleanPreferencesKey("waveform")
             val ANIMATED_BACKGROUND = booleanPreferencesKey("animated_background")
 
@@ -294,6 +302,7 @@ class DataStoreSettingsRepository
                     animatedBackground = preferences[ANIMATED_BACKGROUND] ?: animatedBackground,
                     approximateWordHighlight = preferences[APPROXIMATE_WORD_HIGHLIGHT] ?: approximateWordHighlight,
                     renameTemplate = preferences[RENAME_TEMPLATE] ?: renameTemplate,
+                    fontPair = FontPair.entries.firstOrNull { it.name == preferences[FONT_PAIR] } ?: fontPair,
                     sound =
                         SoundSettings(
                             tuningHz = preferences[SOUND_TUNING_HZ] ?: sound.tuningHz,

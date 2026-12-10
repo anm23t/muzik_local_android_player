@@ -5,6 +5,7 @@ import org.muzzzlo.player.core.model.AppLanguage
 import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
@@ -92,4 +93,6 @@ class FakeSettings : SettingsRepository {
     }
 
     override suspend fun setTheme(theme: InterfaceTheme) = Unit
+
+    override suspend fun setFontPair(pair: FontPair) = Unit
 }

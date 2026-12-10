@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
@@ -106,7 +107,11 @@ fun MuzzzloDialog(
  * @param secondary optional second line under [text]; with it the text wraps to [maxLines] lines instead of
  * being cut and the row grows (not in the mockup, DESIGN.md, section 7).
  * @param secondaryMaxLines lines of [secondary] before it is cut with an ellipsis.
+ * @param textStyle style of [text] instead of `bodyLarge`, for an option that shows itself, such as a font pair
+ *   written in its own fonts (task 2.8.5); a selected option is still drawn SemiBold.
+ * @param secondaryStyle style of [secondary] instead of `bodySmall`.
  */
+@Suppress("LongParameterList")
 @Composable
 fun RadioOptionRow(
     text: String,
@@ -116,6 +121,8 @@ fun RadioOptionRow(
     secondary: String? = null,
     maxLines: Int = 1,
     secondaryMaxLines: Int = 1,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    secondaryStyle: TextStyle = MaterialTheme.typography.bodySmall,
 ) {
     val accent = MuzzzloTheme.accent
     Row(
@@ -132,10 +139,7 @@ fun RadioOptionRow(
         Column(Modifier.weight(1f).padding(vertical = MuzzzloDimens.TinyGap)) {
             Text(
                 text = text,
-                style =
-                    MaterialTheme.typography.bodyLarge.let {
-                        if (selected) it.copy(fontWeight = FontWeight.SemiBold) else it
-                    },
+                style = if (selected) textStyle.copy(fontWeight = FontWeight.SemiBold) else textStyle,
                 color = MuzzzloColors.TextPrimary,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
@@ -143,7 +147,7 @@ fun RadioOptionRow(
             if (secondary != null) {
                 Text(
                     text = secondary,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = secondaryStyle,
                     color = MuzzzloColors.TextSecondary,
                     maxLines = secondaryMaxLines,
                     overflow = TextOverflow.Ellipsis,

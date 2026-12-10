@@ -131,6 +131,7 @@ fun SettingsScreen(
                 value = languageLabel(settings.language),
             )
             ThemeRow(settings.theme) { viewModel.onDialogRequested(SettingsDialog.Theme) }
+            FontPairRow(settings.fontPair) { viewModel.onDialogRequested(SettingsDialog.Fonts) }
             SwitchRow(
                 text = stringResource(R.string.settings_waveform),
                 checked = settings.waveform,
@@ -168,6 +169,8 @@ fun SettingsScreen(
         SettingsDialog.Id3Version -> Id3Dialog(settings, viewModel::onId3VersionChosen, viewModel::onDialogDismissed)
         SettingsDialog.Language -> LanguageDialog(settings, viewModel::onLanguageChosen, viewModel::onDialogDismissed)
         SettingsDialog.Theme -> ThemeDialog(settings.theme, viewModel.ui::onThemeChosen, viewModel::onDialogDismissed)
+        SettingsDialog.Fonts ->
+            FontPairDialog(settings.fontPair, viewModel.ui::onFontPairChosen, viewModel::onDialogDismissed)
         SettingsDialog.ReplayGainMode ->
             ReplayGainModeDialog(settings.replayGain, viewModel::onReplayGainModeChosen, viewModel::onDialogDismissed)
         SettingsDialog.Preamp ->

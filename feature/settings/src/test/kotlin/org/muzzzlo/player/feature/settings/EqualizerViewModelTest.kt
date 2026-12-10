@@ -17,6 +17,7 @@ import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EqualizerPreset
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
@@ -162,6 +163,8 @@ class EqualizerViewModelTest {
         override suspend fun setStats(settings: StatsSettings) = Unit
 
         override suspend fun setTheme(theme: InterfaceTheme) = Unit
+
+        override suspend fun setFontPair(pair: FontPair) = Unit
 
         override suspend fun setWaveform(enabled: Boolean) = Unit
 

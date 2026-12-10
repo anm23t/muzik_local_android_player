@@ -15,6 +15,7 @@ import org.muzzzlo.player.core.model.AppLanguage
 import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.LibraryFolder
 import org.muzzzlo.player.core.model.LibraryMaintenance
@@ -71,6 +72,15 @@ class SettingsViewModelTest {
         viewModel.ui.onThemeChosen(InterfaceTheme.HUGE)
 
         assertEquals(InterfaceTheme.HUGE, settings.state.value.theme)
+        assertNull(viewModel.state.value.dialog)
+    }
+
+    @Test
+    fun `choosing a font pair saves it and closes the dialog`() {
+        viewModel.onDialogRequested(SettingsDialog.Fonts)
+        viewModel.ui.onFontPairChosen(FontPair.MONO)
+
+        assertEquals(FontPair.MONO, settings.state.value.fontPair)
         assertNull(viewModel.state.value.dialog)
     }
 
@@ -278,6 +288,10 @@ class SettingsViewModelTest {
 
         override suspend fun setTheme(theme: InterfaceTheme) {
             state.value = state.value.copy(theme = theme)
+        }
+
+        override suspend fun setFontPair(pair: FontPair) {
+            state.value = state.value.copy(fontPair = pair)
         }
 
         override suspend fun setStats(settings: StatsSettings) {

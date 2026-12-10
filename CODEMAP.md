@@ -45,6 +45,7 @@
 | Статистика и порог прослушивания | playback: `ListenTracker`; stats: `ListenWriter`, `DefaultStatsRepository`; model: `ListenSession`, `ListenCsv`; database: `ListenEventDao` | `core:stats`, model | ARCHITECTURE 7; DATABASE: listen_event |
 | Итоги за период и года | model: `PeriodSummary`, `StatsPeriod`; stats: `SummaryCalculator`, `YearHighlightsCalculator`; feature:stats: `SummaryScreen`, `SummarySlides` | `core:stats`, `feature:stats` | ARCHITECTURE 9 |
 | Обложки, акцент, живой фон | library: `DefaultCoverRepository`, `CoverDiskCache`, `AccentPicker`, `BackgroundPalette`, `FolderCovers`; app: `AccentViewModel`, `AppBackground` | `core:library` | DESIGN 4; decisions 010 |
+| Шрифты и пары шрифтов | designsystem: `Type` (`TypefacePair`, `muzzzloTypography`), `Theme`; model: `FontPair`; settings: `FontPairRows` | `core:designsystem`, `feature:settings` | DESIGN 2; decisions 017 |
 | Проверка обновлений (единственная сеть) | settings: `GithubReleaseSource`, `UpdateViewModel`; model: `UpdateCheck` | `feature:settings`, model | ARCHITECTURE 9 |
 
 ## Точки входа
@@ -67,7 +68,7 @@
 |---|---|
 | Строки (en и ru рядом) | `src/main/res/values/strings.xml` и `src/main/res/values-ru/strings.xml` своего модуля; общие в `core/designsystem/src/main/res/values` |
 | Иконки | `core/designsystem/src/main/res/drawable` (`ic_*.xml`) |
-| Шрифты | `core/designsystem/src/main/res/font` |
+| Шрифты | `core/designsystem/src/main/res/font`, лицензии и источники в `core/designsystem/fonts` |
 | Токены | `core/designsystem/src/main/kotlin/org/muzzzlo/player/core/designsystem/theme`: `Theme`, `Type`, `MuzzzloDimens`, `AccentColors`, `FrameStyle`, `MuzzzloMotion` |
 | Компоненты | `core/designsystem/src/main/kotlin/org/muzzzlo/player/core/designsystem/component`: каркас `ScreenFrame`, строки `LibraryRows` и `TrackRow`, меню трека `TrackActionsMenu`, окно `MuzzzloDialog`, кнопки `PillButton` и `RoundIconButton` |
 | Экран без макета | DESIGN, разделы 5 и 7 |

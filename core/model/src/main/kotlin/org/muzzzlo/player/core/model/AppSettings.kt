@@ -18,6 +18,20 @@ enum class InterfaceTheme {
     HUGE,
 }
 
+/**
+ * The fonts of the interface (task 2.8.5): ready pairs of a heading font and a body font, not two separate choices.
+ * [CLASSIC] is the font pair of the mockup; [SYSTEM] is the font of the phone. The fonts of each pair are in
+ * `docs/decisions/017-font-pairs.md`.
+ */
+enum class FontPair {
+    CLASSIC,
+    MODERN,
+    GROTESK,
+    MONO,
+    MONOCRAFT,
+    SYSTEM,
+}
+
 /** The lists whose sort is remembered between runs (task 2.0.2). */
 enum class SortedList {
     ALBUMS,
@@ -55,6 +69,7 @@ data class StoredSort(
  * @property stats the listen threshold and the private mode of the statistics.
  * @property theme framing of the screens. The default here is what an app that was in use before version 2.6 and
  *   an old backup without a theme read as; a new install is given [NEW_INSTALL_THEME] on its first start.
+ * @property fontPair the fonts of the interface (task 2.8.5), kept in the backup.
  * @property waveform the big player shows the waveform of the track instead of the plain progress bar.
  * @property equalizer the 10-band equalizer of playback.
  * @property folderCovers albums without a cover in their tags take the picture lying next to their tracks
@@ -86,6 +101,7 @@ data class AppSettings(
     val playbackBehavior: PlaybackBehaviorSettings = PlaybackBehaviorSettings(),
     val stats: StatsSettings = StatsSettings(),
     val theme: InterfaceTheme = InterfaceTheme.WINDOW,
+    val fontPair: FontPair = FontPair.CLASSIC,
     val waveform: Boolean = true,
     val equalizer: EqualizerSettings = EqualizerSettings(),
     val listSorts: Map<SortedList, StoredSort> = emptyMap(),
@@ -164,6 +180,8 @@ interface SettingsRepository {
     suspend fun setStats(settings: StatsSettings)
 
     suspend fun setTheme(theme: InterfaceTheme)
+
+    suspend fun setFontPair(pair: FontPair)
 
     suspend fun setWaveform(enabled: Boolean)
 

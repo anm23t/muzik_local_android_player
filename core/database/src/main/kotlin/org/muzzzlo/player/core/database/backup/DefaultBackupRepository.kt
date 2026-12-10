@@ -353,6 +353,7 @@ class DefaultBackupRepository
             settings.setPlaybackBehavior(incoming.playbackBehavior)
             settings.setStats(incoming.stats)
             settings.setTheme(incoming.theme)
+            settings.setFontPair(incoming.fontPair)
             settings.setWaveform(incoming.waveform)
             settings.setAnimatedBackground(incoming.animatedBackground)
             settings.setFolderCovers(incoming.folderCovers)

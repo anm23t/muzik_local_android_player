@@ -30,6 +30,7 @@ import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EmbeddedPicture
 import org.muzzzlo.player.core.model.EqualizerSettings
 import org.muzzzlo.player.core.model.FileTags
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
@@ -409,6 +410,8 @@ private class FakeSettings : SettingsRepository {
     override suspend fun setRenameTemplate(template: String) = Unit
 
     override suspend fun setTheme(theme: InterfaceTheme) = Unit
+
+    override suspend fun setFontPair(pair: FontPair) = Unit
 
     override suspend fun setStats(settings: StatsSettings) = Unit
 }

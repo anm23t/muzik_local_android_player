@@ -21,6 +21,7 @@ import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.EqualizerPreset
 import org.muzzzlo.player.core.model.EqualizerSettings
+import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainMode
@@ -69,6 +70,7 @@ class DataStoreSettingsRepositoryTest {
             val stats = StatsSettings(thresholdPercent = 70, thresholdMinutes = 2, privateMode = true)
             repository.setStats(stats)
             repository.setTheme(InterfaceTheme.HUGE)
+            repository.setFontPair(FontPair.GROTESK)
             repository.setWaveform(false)
             repository.setFolderCovers(true)
             repository.setAnimatedBackground(false)
@@ -91,6 +93,7 @@ class DataStoreSettingsRepositoryTest {
                     playbackBehavior = behavior,
                     stats = stats,
                     theme = InterfaceTheme.HUGE,
+                    fontPair = FontPair.GROTESK,
                     waveform = false,
                     folderCovers = true,
                     animatedBackground = false,
@@ -198,6 +201,7 @@ class DataStoreSettingsRepositoryTest {
                 it[DataStoreSettingsRepository.STATS_THRESHOLD_PERCENT] = 0
                 it[DataStoreSettingsRepository.STATS_THRESHOLD_MINUTES] = 600
                 it[DataStoreSettingsRepository.THEME] = "NEON"
+                it[DataStoreSettingsRepository.FONT_PAIR] = "COMIC_SANS"
                 it[DataStoreSettingsRepository.EQUALIZER_PRESET] = "DUBSTEP"
                 it[DataStoreSettingsRepository.EQUALIZER_CUSTOM_DB] = "99,x,0.3"
                 it[DataStoreSettingsRepository.EQUALIZER_PREAMP_DB] = -40f
@@ -211,6 +215,7 @@ class DataStoreSettingsRepositoryTest {
             assertEquals(TransientFocusAction.DUCK, settings.playbackBehavior.transientFocus)
             assertEquals(StatsSettings(thresholdPercent = 10, thresholdMinutes = 10), settings.stats)
             assertEquals(InterfaceTheme.WINDOW, settings.theme)
+            assertEquals(FontPair.CLASSIC, settings.fontPair)
             assertEquals(
                 EqualizerSettings(customDb = listOf(12f, 0f, 0.5f) + List(7) { 0f }, preampDb = -12f),
                 settings.equalizer,

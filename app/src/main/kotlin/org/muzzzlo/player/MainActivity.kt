@@ -19,12 +19,14 @@ import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.designsystem.component.LocalCoverLoader
 import org.muzzzlo.player.core.designsystem.theme.FrameStyle
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
+import org.muzzzlo.player.core.designsystem.theme.TypefacePair
 import org.muzzzlo.player.core.model.AppLanguage
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.PlayerController
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.feature.settings.LocaleContext
 import org.muzzzlo.player.feature.settings.UpdatePrompts
+import org.muzzzlo.player.feature.settings.typefaces
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -61,13 +63,19 @@ class MainActivity : ComponentActivity() {
             // The playback notification needs this permission; playback works without it.
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
-        val themes = settings.settings.map { it.theme.toFrameStyle() }.distinctUntilChanged()
+        val looks =
+            settings.settings.map {
+                Look(
+                    it.theme.toFrameStyle(),
+                    it.fontPair.typefaces(),
+                )
+            }.distinctUntilChanged()
         setContent {
             val accent by accentViewModel.accent.collectAsStateWithLifecycle()
-            // Nothing is drawn until the theme is read (one DataStore read), so the frame does not jump at start.
-            val frameStyle = themes.collectAsStateWithLifecycle(null).value ?: return@setContent
+            // Nothing is drawn until the theme is read (one DataStore read), so frame and fonts do not jump at start.
+            val look = looks.collectAsStateWithLifecycle(null).value ?: return@setContent
             CompositionLocalProvider(LocalCoverLoader provides coverLoader) {
-                MuzzzloTheme(accent, frameStyle) {
+                MuzzzloTheme(accent, look.frameStyle, look.typefaces) {
                     TrackDeletionHost(deletionViewModel) {
                         MuzzzloNavHost(backgroundViewModel, lyricsSyncViewModel)
                     }
@@ -77,6 +85,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** The settings that change how the whole app is drawn, read before the first frame. */
+private data class Look(
+    val frameStyle: FrameStyle,
+    val typefaces: TypefacePair,
+)
 
 private fun InterfaceTheme.toFrameStyle(): FrameStyle =
     when (this) {

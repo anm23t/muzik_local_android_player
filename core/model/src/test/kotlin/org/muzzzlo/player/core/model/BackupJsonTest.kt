@@ -21,6 +21,7 @@ class BackupJsonTest {
                     playbackBehavior = PlaybackBehaviorSettings(transientFocus = TransientFocusAction.PAUSE),
                     stats = StatsSettings(thresholdPercent = 30, thresholdMinutes = 2, privateMode = true),
                     theme = InterfaceTheme.HUGE,
+                    fontPair = FontPair.MONOCRAFT,
                     waveform = false,
                     folderCovers = true,
                     animatedBackground = false,
@@ -133,13 +134,14 @@ class BackupJsonTest {
         val text =
             """{"format":"muzzzlo-backup","schemaVersion":1,""" +
                 """"settings":{"crossfadeSeconds":99,"language":"KLINGON","id3v2VersionForNewTags":5,""" +
-                """"theme":"NEON",""" +
+                """"theme":"NEON","fontPair":"COMIC_SANS",""" +
                 """"equalizerPreset":"LOUD","equalizerCustomDb":[40,"x"],"equalizerPreampDb":-30}}"""
         val settings = BackupJson.decode(text).settings
         assertEquals(CrossfadeSettings.MAX_SECONDS, settings.crossfade.seconds)
         assertEquals(AppLanguage.SYSTEM, settings.language)
         assertEquals(AppSettings().id3v2VersionForNewTags, settings.id3v2VersionForNewTags)
         assertEquals(InterfaceTheme.WINDOW, settings.theme)
+        assertEquals(FontPair.CLASSIC, settings.fontPair)
         assertEquals(EqualizerSettings(customDb = listOf(12f) + List(9) { 0f }, preampDb = -12f), settings.equalizer)
     }
 
