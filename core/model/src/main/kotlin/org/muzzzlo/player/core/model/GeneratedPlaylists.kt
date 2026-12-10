@@ -75,8 +75,22 @@ object GeneratedSets {
     /** Rating from which a track counts as loved, in tenths (8.0). */
     const val HIGH_RATING = 80
 
+    /** Rating below which a track stays out of the sets of the day, in tenths (7.0). */
+    const val LOW_RATING = 70
+
+    /** The shortest track the sets of the day take. */
+    const val MIN_DURATION_MS = 60_000L
+
     private const val MS_PER_DAY = 24L * 60 * 60 * 1000
     private const val SEED_DAY_FACTOR = 1_000_003L
+
+    /**
+     * Whether a track may get into a set built every day, the daily mix too (task 2.8.3): interludes and skits
+     * shorter than [MIN_DURATION_MS] and tracks rated below [LOW_RATING] stay out, a favorite among them as well.
+     * A track without a rating passes. Seasonal sets are statistics and take every track.
+     */
+    fun fitsDailySets(fact: TrackFacts): Boolean =
+        fact.track.durationMs >= MIN_DURATION_MS && (fact.track.ratingTenths ?: LOW_RATING) >= LOW_RATING
 
     /** Track ids of the set of [kind] for the day of [input], in play order. */
     fun build(
@@ -84,17 +98,17 @@ object GeneratedSets {
         input: GeneratedInput,
     ): List<Long> {
         val random = random(kind, input.epochDay)
+        // The seasonal sets take every track, the daily mix filters its candidates itself: its seed needs them all.
+        val daily = input.facts.filter(::fitsDailySets)
         val tracks =
             when (kind) {
                 GeneratedKind.MOST_PLAYED_SEASON, GeneratedKind.MOST_PLAYED_YEAR ->
                     return mostPlayed(input.facts, input.periodPlays).take(SEASONAL_SIZE).map { it.track.id }
-                GeneratedKind.ON_REPEAT -> mostPlayed(input.facts, input.recentPlays)
+                GeneratedKind.ON_REPEAT -> mostPlayed(daily, input.recentPlays)
                 GeneratedKind.FORGOTTEN_FAVORITES ->
-                    input.facts.filter { it.isLoved() && it.isForgotten(input.nowMs) }.shuffled(
-                        random,
-                    )
-                GeneratedKind.BEST_RATED -> input.facts.filter { it.isHighlyRated() }.shuffled(random)
-                GeneratedKind.RECENTLY_ADDED -> recentlyAdded(input)
+                    daily.filter { it.isLoved() && it.isForgotten(input.nowMs) }.shuffled(random)
+                GeneratedKind.BEST_RATED -> daily.filter { it.isHighlyRated() }.shuffled(random)
+                GeneratedKind.RECENTLY_ADDED -> recentlyAdded(daily)
                 GeneratedKind.DAILY_MIX ->
                     return DailyMix.build(input.facts, input.listens, input.yesterdayMix, input.nowMs, random)
             }
@@ -121,8 +135,8 @@ object GeneratedSets {
                     .thenBy { it.track.id },
             )
 
-    private fun recentlyAdded(input: GeneratedInput): List<TrackFacts> =
-        input.facts
+    private fun recentlyAdded(facts: List<TrackFacts>): List<TrackFacts> =
+        facts
             .filter { it.dateAddedMs != null }
             .sortedWith(
                 compareByDescending<TrackFacts> { it.dateAddedMs }.thenBy { it.titleKey }.thenBy { it.track.id },

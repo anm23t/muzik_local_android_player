@@ -17,8 +17,10 @@ class GeneratedSetsTest {
         favorite: Boolean = false,
         lastPlayed: Long? = null,
         added: Long? = null,
+        durationMs: Long = 180_000,
     ) = TrackFacts(
-        track = Track(id, "content://$id", "Song $id", listOf("A"), null, null, 1000, null, ratingTenths = rating),
+        track =
+            Track(id, "content://$id", "Song $id", listOf("A"), null, null, durationMs, null, ratingTenths = rating),
         titleKey = "song %03d".format(id),
         isFavorite = favorite,
         favoritedAtMs = if (favorite) 0 else null,
@@ -91,6 +93,56 @@ class GeneratedSetsTest {
         val best = GeneratedSets.build(GeneratedKind.BEST_RATED, input(facts))
         val forgotten = GeneratedSets.build(GeneratedKind.FORGOTTEN_FAVORITES, input(facts))
         assertNotEquals(best, forgotten)
+    }
+
+    @Test
+    fun `only tracks of a minute and longer rated 7_0 and up or not rated get into the sets of the day`() {
+        data class Case(
+            val name: String,
+            val durationMs: Long = 180_000,
+            val rating: Int? = null,
+            val favorite: Boolean = false,
+            val fits: Boolean,
+        )
+
+        val cases =
+            listOf(
+                Case("59.9 s", durationMs = 59_999, fits = false),
+                Case("60 s", durationMs = 60_000, fits = true),
+                Case("rated 6.9", rating = 69, fits = false),
+                Case("rated 7.0", rating = 70, fits = true),
+                Case("rated 0.0", rating = 0, fits = false),
+                Case("not rated", fits = true),
+                Case("a favorite rated 6.9", rating = 69, favorite = true, fits = false),
+                Case("a short track rated 10.0", durationMs = 30_000, rating = 100, fits = false),
+            )
+        cases.forEach { case ->
+            val track = fact(1, case.rating, case.favorite, added = 1, durationMs = case.durationMs)
+            assertEquals(case.fits, GeneratedSets.fitsDailySets(track), case.name)
+        }
+    }
+
+    @Test
+    fun `every set of the day leaves out short and low rated tracks`() {
+        val facts =
+            listOf(
+                fact(1, rating = 90, favorite = true, added = 3),
+                fact(2, rating = 90, favorite = true, added = 2, durationMs = 59_999),
+                fact(3, rating = 69, favorite = true, added = 1),
+            )
+        val listens = listOf(MixListen(null, listOf("A"), now - 5 * day, 19_995))
+        val input = input(facts, recentPlays = mapOf(1L to 1, 2L to 5, 3L to 5)).copy(listens = listens)
+
+        GeneratedKind.daily.forEach { assertEquals(listOf(1L), GeneratedSets.build(it, input), it.key) }
+    }
+
+    @Test
+    fun `seasonal sets keep short and low rated tracks, they are statistics`() {
+        val facts = listOf(fact(1, durationMs = 30_000), fact(2, rating = 10))
+        val input = GeneratedInput(facts, emptyMap(), now, 20_000, periodPlays = mapOf(1L to 2, 2L to 1))
+
+        assertEquals(listOf(1L, 2L), GeneratedSets.build(GeneratedKind.MOST_PLAYED_SEASON, input))
+        assertEquals(listOf(1L, 2L), GeneratedSets.build(GeneratedKind.MOST_PLAYED_YEAR, input))
     }
 
     @Test

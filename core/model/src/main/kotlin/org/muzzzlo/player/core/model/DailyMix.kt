@@ -30,6 +30,7 @@ data class MixListen(
  * - Filling: about [SEED_SHARE] tracks of the seed artists and genres, [NEIGHBOUR_SHARE] of "neighbours" (artists
  *   heard on the same days as the seed artists) and [FORGOTTEN_SHARE] forgotten favorites; tracks not played for
  *   long weigh more. A short pool is made up from the others.
+ * - Short and low rated tracks are left out ([GeneratedSets.fitsDailySets]); they still count for the seed.
  * - Variety: at most [MAX_PER_ARTIST] tracks per artist (each artist of a track counts), no track played in the last
  *   [RECENT_DAYS] days, and tracks of yesterday's mix only when nothing else is left.
  *
@@ -64,7 +65,7 @@ object DailyMix {
         val byId = facts.associateBy { it.track.id }
         val seed = Seed.of(listens, byId, nowMs)
         val recentlyPlayed = recentTracks(listens, facts, nowMs)
-        val candidates = facts.filter { it.track.id !in recentlyPlayed }
+        val candidates = facts.filter { it.track.id !in recentlyPlayed && GeneratedSets.fitsDailySets(it) }
         val pools =
             listOf(
                 Pool(SEED_SHARE, candidates.weighted(nowMs) { seed.score(it) }),

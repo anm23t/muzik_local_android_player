@@ -19,11 +19,22 @@ class DailyMixTest {
         lastPlayed: Long? = null,
         favorite: Boolean = false,
         rating: Int? = null,
+        durationMs: Long = 180_000,
     ): TrackFacts {
         val id = nextId++
         return TrackFacts(
             track =
-                Track(id, "content://$id", "Song $id", artists.toList(), null, null, 1000, null, ratingTenths = rating),
+                Track(
+                    id,
+                    "content://$id",
+                    "Song $id",
+                    artists.toList(),
+                    null,
+                    null,
+                    durationMs,
+                    null,
+                    ratingTenths = rating,
+                ),
             titleKey = "song $id",
             isFavorite = favorite,
             favoritedAtMs = if (favorite) 0 else null,
@@ -62,6 +73,18 @@ class DailyMixTest {
     @Test
     fun `no listens at all means no mix`() {
         assertEquals(emptyList<Long>(), mix(List(30) { fact("A") }, emptyList()))
+    }
+
+    @Test
+    fun `a short or low rated track seeds the mix but does not get into it`() {
+        val interlude = fact("A", durationMs = 40_000)
+        val disliked = fact("B", rating = 40)
+        val ofA = fact("A")
+        val ofB = fact("B")
+
+        val result = mix(listOf(interlude, disliked, ofA, ofB), listOf(listen(interlude, 5), listen(disliked, 5)))
+
+        assertEquals(setOf(ofA.track.id, ofB.track.id), result.toSet())
     }
 
     @Test
