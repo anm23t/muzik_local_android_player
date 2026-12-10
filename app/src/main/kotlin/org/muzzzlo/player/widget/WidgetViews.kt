@@ -30,7 +30,7 @@ import org.muzzzlo.player.core.designsystem.R as DesignR
 internal class WidgetViews(
     private val context: Context,
 ) {
-    /** Both layouts keyed by size, the launcher picks the one that fits (Android 12 and newer). */
+    /** All layouts keyed by size, the launcher picks the one that fits (Android 12 and newer). */
     @RequiresApi(Build.VERSION_CODES.S)
     fun responsive(
         state: WidgetState,
@@ -41,6 +41,8 @@ internal class WidgetViews(
                 SizeF(COMPACT_MIN_WIDTH_DP, 0f) to build(WidgetLayout.COMPACT, state, cover),
                 SizeF(COMPACT_MIN_WIDTH_DP, WidgetLayouts.LARGE_MIN_HEIGHT_DP.toFloat()) to
                     build(WidgetLayout.LARGE, state, cover),
+                SizeF(COMPACT_MIN_WIDTH_DP, WidgetLayouts.TALL_MIN_HEIGHT_DP.toFloat()) to
+                    build(WidgetLayout.TALL, state, cover),
             ),
         )
     }
@@ -57,11 +59,7 @@ internal class WidgetViews(
         state: WidgetState,
         cover: Bitmap?,
     ): RemoteViews {
-        val views =
-            RemoteViews(
-                context.packageName,
-                if (layout == WidgetLayout.LARGE) R.layout.widget_large else R.layout.widget_compact,
-            )
+        val views = RemoteViews(context.packageName, layoutRes(layout))
         val accent = state.accentArgb ?: DefaultAccent.toArgb()
         views.setTextColor(R.id.widget_title, MuzzzloColors.TextPrimary.toArgb())
         views.setTextColor(R.id.widget_artists, MuzzzloColors.TextSecondary.toArgb())
@@ -73,9 +71,9 @@ internal class WidgetViews(
             views.setTextViewText(R.id.widget_artists, track.artists)
             views.setViewVisibility(R.id.widget_artists, if (track.artists.isEmpty()) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_buttons, View.VISIBLE)
-            showCover(views, cover)
+            showCover(views, layout, cover)
             showButtons(views, state.isPlaying, accent)
-            if (layout == WidgetLayout.LARGE) showProgress(views, state.progress, accent)
+            if (layout != WidgetLayout.COMPACT) showProgress(views, state.progress, accent)
             views.setOnClickPendingIntent(R.id.widget_cover, openApp(openPlayer = true))
             views.setOnClickPendingIntent(R.id.widget_texts, openApp(openPlayer = true))
         }
@@ -89,13 +87,21 @@ internal class WidgetViews(
         views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_nothing_playing))
         views.setViewVisibility(R.id.widget_artists, View.GONE)
         views.setViewVisibility(R.id.widget_buttons, View.GONE)
-        if (layout == WidgetLayout.LARGE) views.setViewVisibility(R.id.widget_progress, View.GONE)
-        showCover(views, null)
+        if (layout != WidgetLayout.COMPACT) views.setViewVisibility(R.id.widget_progress, View.GONE)
+        showCover(views, layout, null)
         views.setOnClickPendingIntent(android.R.id.background, openApp(openPlayer = false))
     }
 
+    private fun layoutRes(layout: WidgetLayout): Int =
+        when (layout) {
+            WidgetLayout.COMPACT -> R.layout.widget_compact
+            WidgetLayout.LARGE -> R.layout.widget_large
+            WidgetLayout.TALL -> R.layout.widget_tall
+        }
+
     private fun showCover(
         views: RemoteViews,
+        layout: WidgetLayout,
         cover: Bitmap?,
     ) {
         if (cover != null) {
@@ -104,6 +110,13 @@ internal class WidgetViews(
         } else {
             views.setImageViewResource(R.id.widget_cover, DesignR.drawable.ic_disc)
             views.setInt(R.id.widget_cover, "setColorFilter", MuzzzloColors.TextSecondary.toArgb())
+        }
+        // Without padding the disc would fill the tall layout. Set in both cases: the launcher reuses the views it
+        // has drawn, so what a state does not set stays from the one before.
+        if (layout == WidgetLayout.TALL) {
+            val density = context.resources.displayMetrics.density
+            val padding = if (cover == null) (PLACEHOLDER_PADDING_DP * density).toInt() else 0
+            views.setViewPadding(R.id.widget_cover, padding, padding, padding, padding)
         }
     }
 
@@ -173,6 +186,7 @@ internal class WidgetViews(
 
     private companion object {
         const val COMPACT_MIN_WIDTH_DP = 180f
+        const val PLACEHOLDER_PADDING_DP = 40
         const val REQUEST_OPEN_APP = 1
         const val REQUEST_OPEN_PLAYER = 2
     }

@@ -79,7 +79,7 @@ class WidgetStatesTest {
     }
 
     @ParameterizedTest(name = "{0} dp is {1}")
-    @CsvSource("40, COMPACT", "99, COMPACT", "100, LARGE", "250, LARGE", "0, COMPACT")
+    @CsvSource("0, COMPACT", "40, COMPACT", "99, COMPACT", "100, LARGE", "219, LARGE", "220, TALL", "420, TALL")
     fun `the layout follows the height`(
         heightDp: Int,
         expected: WidgetLayout,

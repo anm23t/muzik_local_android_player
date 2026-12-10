@@ -21,13 +21,14 @@ Glance would not make this widget notably simpler, so it is not taken.
 
 - Pure rules in `core:model` (`NowPlayingWidget.kt`): `WidgetState`, `WidgetStates.of` (no track gives "Nothing
   playing", the accent of the cover only with the dynamic accent on, otherwise the default red), the progress in
-  thousandths, `WidgetLayouts.forHeight` (from 100 dp the large layout). The interface `NowPlayingWidget` is bound in
+  thousandths, `WidgetLayouts.forHeight` (from 100 dp the large layout, from 220 dp the tall one). The interface `NowPlayingWidget` is bound in
   `app`, so `core:playback` does not know `RemoteViews`.
 - `PlaybackService` runs `WidgetDriver`: it redraws on a new track, play and pause, a seek, a timeline change and a
   change of the dynamic accent setting; the cover (`largeTrackCover`) and the accent are looked up once per track.
   No timer: the progress bar stands still between such events. When the service stops, the last track stays on the
   widget, paused.
-- `app/widget`: `WidgetViews` builds both layouts (`widget_compact` 4×1, `widget_large` 4×2 and taller), colors from
+- `app/widget`: `WidgetViews` builds the layouts (`widget_compact` 4×1, `widget_large` 4×2, `widget_tall` three cells
+  and taller, where the cover stands above the texts and grows with the widget; added after 2.8), colors from
   the tokens (`MuzzzloColors`, `DefaultAccent`); colors needed in XML are copies in `values/widget.xml`. The cover is
   cut to 512 px. Before Android 12 the progress bar cannot be colored from code and stays the default red.
 - Buttons send `ACTION_MEDIA_BUTTON` to the service, as the buttons of the Media3 notification. A tap on the cover

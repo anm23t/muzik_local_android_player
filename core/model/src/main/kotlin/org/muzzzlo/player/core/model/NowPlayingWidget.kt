@@ -86,13 +86,16 @@ object WidgetStates {
     fun stopped(last: WidgetState): WidgetState = last.copy(isPlaying = false)
 }
 
-/** The two layouts of the widget (task 2.8.6). */
+/** The layouts of the widget (task 2.8.6). */
 enum class WidgetLayout {
     /** 4×1: small cover, title, artists, previous / play / next. */
     COMPACT,
 
-    /** 4×2 and taller: large cover and a progress bar without seeking. */
+    /** 4×2: large cover beside the texts and a progress bar without seeking. */
     LARGE,
+
+    /** Three cells and taller: the cover above the texts takes the height left by them. */
+    TALL,
 }
 
 /** Which layout fits a widget of a size. */
@@ -103,8 +106,15 @@ object WidgetLayouts {
      */
     const val LARGE_MIN_HEIGHT_DP = 100
 
+    /** From this height the cover above the texts is bigger than the one beside them: three cells, about 250 dp. */
+    const val TALL_MIN_HEIGHT_DP = 220
+
     fun forHeight(heightDp: Int): WidgetLayout =
-        if (heightDp >= LARGE_MIN_HEIGHT_DP) WidgetLayout.LARGE else WidgetLayout.COMPACT
+        when {
+            heightDp >= TALL_MIN_HEIGHT_DP -> WidgetLayout.TALL
+            heightDp >= LARGE_MIN_HEIGHT_DP -> WidgetLayout.LARGE
+            else -> WidgetLayout.COMPACT
+        }
 }
 
 /**
