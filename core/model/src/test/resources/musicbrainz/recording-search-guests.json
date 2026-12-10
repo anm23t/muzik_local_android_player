@@ -1,0 +1,59 @@
+{
+ "created": "2026-12-11T00:00:00.000Z",
+ "count": 3,
+ "offset": 0,
+ "recordings": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "score": 100,
+   "title": "Paper Boats",
+   "length": 201000,
+   "artist-credit": [
+    {"name": "Ada Example", "joinphrase": " feat. ", "artist": {"id": "a1", "name": "Ada Example"}},
+    {"name": "Tyler, The Tester", "joinphrase": " & ", "artist": {"id": "a2", "name": "Tyler, The Tester"}},
+    {"artist": {"id": "a3", "name": "Credited Without Name"}}
+   ],
+   "first-release-date": "2019-03-08",
+   "tags": [
+    {"count": 1, "name": "indie pop"},
+    {"count": 5, "name": "hip hop"},
+    {"count": 3, "name": "electronic"},
+    {"count": 2, "name": "lo-fi"}
+   ],
+   "releases": [
+    {
+     "id": "00000000-0000-4000-8000-0000000000a1",
+     "title": "Harbour Lights",
+     "artist-credit": [{"name": "Ada Example", "artist": {"id": "a1", "name": "Ada Example"}}],
+     "date": "2020",
+     "medium-count": 2,
+     "track-count": 24,
+     "media": [
+      {"position": 2, "format": "CD", "track": [{"id": "t1", "number": "7", "title": "Paper Boats", "length": 201000}], "track-count": 12, "track-offset": 6}
+     ]
+    },
+    {
+     "id": "00000000-0000-4000-8000-0000000000a2",
+     "title": "Best of the Harbour",
+     "media": [
+      {"position": 1, "format": "Digital Media", "track": [{"id": "t2", "number": "A3", "title": "Paper Boats"}], "track-count": 20}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "score": 90,
+   "title": "Paper Boats (live)",
+   "length": 260000,
+   "artist-credit": [{"name": "Ada Example", "artist": {"id": "a1", "name": "Ada Example"}}],
+   "releases": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "score": 80,
+   "title": "Paper Boats (demo)",
+   "artist-credit": [{"name": "Ada Example", "artist": {"id": "a1", "name": "Ada Example"}}]
+  }
+ ]
+}

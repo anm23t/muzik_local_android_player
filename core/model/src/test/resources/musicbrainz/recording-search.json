@@ -1,0 +1,113 @@
+{
+ "created": "2026-12-10T15:46:58.683Z",
+ "count": 2,
+ "offset": 0,
+ "recordings": [
+  {
+   "id": "b6fc5c2f-985d-4d4c-ac0e-b35c1a9c2a37",
+   "score": 100,
+   "artist-credit-id": "0ff54a22-62f8-3a40-9bcc-98818571e5fa",
+   "title": "Monkeys Spinning Monkeys",
+   "length": 125016,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Kevin MacLeod",
+     "artist": {
+      "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+      "name": "Kevin MacLeod",
+      "sort-name": "MacLeod, Kevin",
+      "disambiguation": "royalty‐free library music composer"
+     }
+    }
+   ],
+   "first-release-date": "2024-05-01",
+   "releases": [
+    {
+     "id": "2426dd36-24a6-4de7-a5d8-7574feeb5a83",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "artist-credit-id": "0ff54a22-62f8-3a40-9bcc-98818571e5fa",
+     "count": 1,
+     "title": "25 Years (Volume 2)",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Kevin MacLeod",
+       "artist": {
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "name": "Kevin MacLeod",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "057247bb-7a93-4654-9a7d-4cb9abaf5c5c",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "title": "25 Years (Volume 2)",
+      "primary-type": "Album"
+     },
+     "date": "2024-05-01",
+     "country": "XW",
+     "release-events": [
+      {
+       "date": "2024-05-01",
+       "area": {
+        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+        "name": "[Worldwide]",
+        "sort-name": "[Worldwide]",
+        "iso-3166-1-codes": [
+         "XW"
+        ]
+       }
+      }
+     ],
+     "track-count": 25,
+     "media": [
+      {
+       "id": "a0f69be6-5dce-46ed-a5d8-372032db2b43",
+       "position": 1,
+       "format": "Digital Media",
+       "track": [
+        {
+         "id": "65ee665a-0bef-413e-a5da-d770a6689160",
+         "number": "19",
+         "title": "Monkeys Spinning Monkeys",
+         "length": 125016
+        }
+       ],
+       "track-count": 25,
+       "track-offset": 18
+      }
+     ]
+    }
+   ],
+   "isrcs": [
+    "USUAN1400011"
+   ]
+  },
+  {
+   "id": "5b7672f2-5e6a-42e1-ab42-b0d4bb6d8f94",
+   "score": 100,
+   "artist-credit-id": "0ff54a22-62f8-3a40-9bcc-98818571e5fa",
+   "title": "Monkeys Spinning Monkeys",
+   "length": 125000,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Kevin MacLeod",
+     "artist": {
+      "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+      "name": "Kevin MacLeod",
+      "sort-name": "MacLeod, Kevin",
+      "disambiguation": "royalty‐free library music composer"
+     }
+    }
+   ],
+   "isrcs": [
+    "USUAN1400011"
+   ]
+  }
+ ]
+}

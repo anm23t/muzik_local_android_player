@@ -134,4 +134,18 @@
         <item quantity="one">%1$d file renamed.</item>
         <item quantity="other">%1$d files renamed.</item>
     </plurals>
+    <string name="tag_editor_mb_find">Find in MusicBrainz</string>
+    <string name="tag_editor_mb_undo">Undo MusicBrainz</string>
+    <string name="tag_editor_mb_title" translatable="false">MusicBrainz</string>
+    <string name="tag_editor_mb_searching">Searching MusicBrainz…</string>
+    <string name="tag_editor_mb_nothing">MusicBrainz knows no recording with this artist and title. Check them and try again.</string>
+    <string name="tag_editor_mb_failed">MusicBrainz could not be reached. Check the internet and try again.</string>
+    <string name="tag_editor_mb_pick_hint">The fields are filled as an unsaved change: you can correct or undo it, and nothing is written before Save.</string>
+    <string name="tag_editor_mb_cover">Cover from Cover Art Archive</string>
+    <string name="tag_editor_mb_cover_hint">The front cover of the chosen release, 1200 px</string>
+    <string name="tag_editor_mb_loading_cover">Loading the cover…</string>
+    <string name="tag_editor_mb_cover_use">Use this cover</string>
+    <string name="tag_editor_mb_cover_skip">Keep the current cover</string>
+    <string name="tag_editor_mb_cover_missing">The Cover Art Archive has no front cover for this release, or it could not be loaded. The other fields are filled.</string>
+    <string name="tag_editor_mb_same_length">same length</string>
 </resources>

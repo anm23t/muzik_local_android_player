@@ -10,9 +10,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.muzzzlo.player.core.model.ConsentGate
 import org.muzzzlo.player.core.model.CoverEdit
 import org.muzzzlo.player.core.model.EmbeddedPicture
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.MusicBrainzSource
+import org.muzzzlo.player.core.model.OnlineSource
+import org.muzzzlo.player.core.model.OnlineSourceSwitches
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.TagReadResult
 import org.muzzzlo.player.core.model.TagWriteResult
@@ -67,6 +71,9 @@ sealed interface EditorDialog {
  * @property permissionRequest the screen shows this request to let the app change the file, then reports the
  *   answer to [TagEditorViewModel.onPermissionResult].
  * @property done the screen closes: the tags are written or the changes were discarded.
+ * @property musicBrainz the window of "Find in MusicBrainz" (task 2.8.8).
+ * @property consent the network source the consent window asks about.
+ * @property canUndoMusicBrainz a MusicBrainz candidate filled the draft and can be taken back.
  */
 data class TagEditorState(
     val trackTitle: String = "",
@@ -80,6 +87,9 @@ data class TagEditorState(
     val writing: Boolean = false,
     val permissionRequest: WritePermissionRequest? = null,
     val done: Boolean = false,
+    val musicBrainz: MbSearch? = null,
+    val consent: OnlineSource? = null,
+    val canUndoMusicBrainz: Boolean = false,
 ) {
     val isLoading: Boolean get() = draft == null && loadError == null
 
@@ -101,6 +111,9 @@ class TagEditorViewModel
         private val pictures: PictureReader,
         private val permissions: WritePermissions,
         private val settings: SettingsRepository,
+        musicBrainzSource: MusicBrainzSource,
+        pictureBytes: PictureBytes,
+        onlineSources: OnlineSourceSwitches,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val trackId: Long = checkNotNull(savedState[TRACK_ID_ARG])
@@ -114,17 +127,44 @@ class TagEditorViewModel
         /** The user already allowed the write once: a second refusal is reported instead of asking again. */
         private var permissionGranted = false
 
+        /** The length of the track, for the candidates of MusicBrainz. */
+        private var trackLengthMs = 0L
+
+        /** "Find in MusicBrainz" (task 2.8.8). */
+        val musicBrainz =
+            TrackMusicBrainz(
+                source = musicBrainzSource,
+                pictures = pictureBytes,
+                gate = ConsentGate(onlineSources),
+                scope = viewModelScope,
+                draft = ::currentDraft,
+                trackLengthMs = { trackLengthMs },
+                apply = ::updateDraft,
+            )
+
         init {
             viewModelScope.launch { load() }
+            viewModelScope.launch {
+                musicBrainz.search.collect {
+                        s ->
+                    mutableState.update { it.copy(musicBrainz = s) }
+                }
+            }
+            viewModelScope.launch { musicBrainz.consent.collect { c -> mutableState.update { it.copy(consent = c) } } }
+            viewModelScope.launch {
+                musicBrainz.undoDraft.collect { d -> mutableState.update { it.copy(canUndoMusicBrainz = d != null) } }
+            }
         }
 
         private suspend fun load() {
             library.tracksByIds(listOf(trackId)).firstOrNull()?.let { track ->
+                trackLengthMs = track.durationMs
                 mutableState.update { it.copy(trackTitle = track.title, trackUri = track.uri) }
             }
             when (val read = tags.readTags(trackId)) {
                 is TagReadResult.Success -> {
                     original = read.fileTags.tags
+                    read.fileTags.audio?.durationMs?.takeIf { it > 0 }?.let { trackLengthMs = it }
                     updateDraft(TagDraft.from(original))
                     if (original.hasCover) {
                         originalCover = tags.readCover(trackId)

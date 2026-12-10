@@ -33,6 +33,12 @@ import org.muzzzlo.player.core.model.FileTags
 import org.muzzzlo.player.core.model.FontPair
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.MbRecording
+import org.muzzzlo.player.core.model.MbReleaseRef
+import org.muzzzlo.player.core.model.MusicBrainzSource
+import org.muzzzlo.player.core.model.OnlineLookup
+import org.muzzzlo.player.core.model.OnlineSource
+import org.muzzzlo.player.core.model.OnlineSourceSwitches
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainSettings
 import org.muzzzlo.player.core.model.SettingsRepository
@@ -60,6 +66,9 @@ class TagEditorViewModelTest {
     private var permissionRequest: WritePermissionRequest = WritePermissionRequest.RuntimePermission(PERMISSION)
     private val permissionUris = mutableListOf<String>()
     private val settings = FakeSettings()
+    private val switches = FakeSwitches()
+    private val musicBrainz = FakeMusicBrainz()
+    private val pictureBytes = PictureBytes { bytes -> if (bytes.contentEquals(COVER_BYTES)) picked else null }
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -77,6 +86,9 @@ class TagEditorViewModelTest {
                 permissionRequest
             },
             settings = settings,
+            musicBrainzSource = musicBrainz,
+            pictureBytes = pictureBytes,
+            onlineSources = switches,
             savedState = SavedStateHandle(mapOf(TRACK_ID_ARG to TRACK_ID)),
         )
 
@@ -277,6 +289,172 @@ class TagEditorViewModelTest {
         assertEquals(EditorDialog.Discard, viewModel.state.value.dialog)
     }
 
+    private fun recording(
+        title: String = "Found",
+        lengthMs: Long? = 1_000,
+        releaseId: String? = "rel",
+    ) = MbRecording(
+        id = "rec-$title",
+        title = title,
+        artists = listOf("Ada", "Tyler, The Tester"),
+        lengthMs = lengthMs,
+        score = 100,
+        genres = listOf("Hip Hop"),
+        releases =
+            listOfNotNull(
+                releaseId?.let { MbReleaseRef(it, "Album", listOf("Ada"), 2020, 3, 12, 1, 2) },
+            ),
+        firstReleaseYear = 2019,
+    )
+
+    private fun searchedViewModel(): TagEditorViewModel {
+        switches.enabled.value = setOf(OnlineSource.MUSICBRAINZ)
+        return viewModel().also { it.musicBrainz.find() }
+    }
+
+    @Test
+    fun `with MusicBrainz off the search asks first and sends nothing`() {
+        val viewModel = viewModel()
+        viewModel.musicBrainz.find()
+
+        assertEquals(OnlineSource.MUSICBRAINZ, viewModel.state.value.consent)
+        assertEquals(emptyList<Pair<String, String>>(), musicBrainz.searches)
+
+        viewModel.musicBrainz.onConsent(false)
+        assertNull(viewModel.state.value.consent)
+        assertEquals(emptyList<Pair<String, String>>(), musicBrainz.searches)
+        assertEquals(emptySet<OnlineSource>(), switches.enabled.value)
+    }
+
+    @Test
+    fun `turning MusicBrainz on in the window searches at once`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        val viewModel = viewModel()
+        viewModel.musicBrainz.find()
+        viewModel.musicBrainz.onConsent(true)
+
+        assertEquals(listOf("A" to "Song"), musicBrainz.searches)
+        assertTrue(viewModel.state.value.musicBrainz is MbSearch.Results)
+    }
+
+    @Test
+    fun `candidates of the track length come first`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording("Far", 90_000), recording("Near", 2_000)))
+        val results = searchedViewModel().state.value.musicBrainz as MbSearch.Results
+
+        assertEquals(listOf("Near", "Far"), results.candidates.map { it.recording.title })
+    }
+
+    @Test
+    fun `nothing found and a failure are told apart`() {
+        musicBrainz.found = OnlineLookup.NotFound
+        assertEquals(MbSearch.NothingFound, searchedViewModel().state.value.musicBrainz)
+
+        musicBrainz.found = OnlineLookup.Failed
+        assertEquals(MbSearch.Failed, searchedViewModel().state.value.musicBrainz)
+    }
+
+    @Test
+    fun `a chosen candidate fills the fields as an unsaved change`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        val viewModel = searchedViewModel()
+        val candidate = (viewModel.state.value.musicBrainz as MbSearch.Results).candidates.single()
+
+        viewModel.musicBrainz.choose(candidate)
+
+        val draft = checkNotNull(viewModel.state.value.draft)
+        assertEquals("Found", draft.title)
+        assertEquals(listOf("Ada", "Tyler, The Tester"), draft.artists)
+        assertEquals("Album", draft.album)
+        assertEquals(listOf("Hip Hop"), draft.genres)
+        assertNull(viewModel.state.value.musicBrainz)
+        assertTrue(viewModel.state.value.canUndoMusicBrainz)
+        assertEquals(emptyList<TagEdit>(), repository.writes)
+    }
+
+    @Test
+    fun `undo brings back the draft from before MusicBrainz`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        val viewModel = searchedViewModel()
+        val before = viewModel.state.value.draft
+        viewModel.musicBrainz.choose((viewModel.state.value.musicBrainz as MbSearch.Results).candidates.single())
+
+        viewModel.musicBrainz.undo()
+
+        assertEquals(before, viewModel.state.value.draft)
+        assertEquals(emptyList<TagChange>(), viewModel.state.value.changes)
+        assertFalse(viewModel.state.value.canUndoMusicBrainz)
+    }
+
+    @Test
+    fun `with the cover switch the release cover is shown and taken`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        musicBrainz.cover = OnlineLookup.Found(COVER_BYTES)
+        val viewModel = searchedViewModel()
+        viewModel.musicBrainz.onCoverWanted(true)
+        viewModel.musicBrainz.choose((viewModel.state.value.musicBrainz as MbSearch.Results).candidates.single())
+
+        assertEquals(listOf("rel"), musicBrainz.coverRequests)
+        assertEquals(MbSearch.CoverPreview(picked), viewModel.state.value.musicBrainz)
+
+        viewModel.musicBrainz.acceptCover()
+        assertEquals(picked, viewModel.state.value.cover)
+        assertEquals(CoverEdit.Replace(picked), viewModel.state.value.draft?.cover)
+    }
+
+    @Test
+    fun `a release without a cover says so and keeps the filled fields`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        musicBrainz.cover = OnlineLookup.NotFound
+        val viewModel = searchedViewModel()
+        viewModel.musicBrainz.onCoverWanted(true)
+        viewModel.musicBrainz.choose((viewModel.state.value.musicBrainz as MbSearch.Results).candidates.single())
+
+        assertEquals(MbSearch.CoverMissing, viewModel.state.value.musicBrainz)
+        assertEquals("Found", viewModel.state.value.draft?.title)
+        assertEquals(cover, viewModel.state.value.cover)
+    }
+
+    @Test
+    fun `without the cover switch no picture is asked for`() {
+        musicBrainz.found = OnlineLookup.Found(listOf(recording()))
+        val viewModel = searchedViewModel()
+        viewModel.musicBrainz.choose((viewModel.state.value.musicBrainz as MbSearch.Results).candidates.single())
+
+        assertEquals(emptyList<String>(), musicBrainz.coverRequests)
+    }
+
+    private class FakeSwitches : OnlineSourceSwitches {
+        override val enabled = MutableStateFlow<Set<OnlineSource>>(emptySet())
+
+        override suspend fun setEnabled(
+            source: OnlineSource,
+            enabled: Boolean,
+        ) {
+            this.enabled.value = if (enabled) this.enabled.value + source else this.enabled.value - source
+        }
+    }
+
+    private class FakeMusicBrainz : MusicBrainzSource {
+        var found: OnlineLookup<List<MbRecording>> = OnlineLookup.NotFound
+        var cover: OnlineLookup<ByteArray> = OnlineLookup.NotFound
+        val searches = mutableListOf<Pair<String, String>>()
+        val coverRequests = mutableListOf<String>()
+
+        override suspend fun searchRecordings(
+            artist: String,
+            title: String,
+        ): OnlineLookup<List<MbRecording>> {
+            searches += artist to title
+            return found
+        }
+
+        override suspend fun frontCover(releaseId: String): OnlineLookup<ByteArray> {
+            coverRequests += releaseId
+            return cover
+        }
+    }
+
     private class FakeTrackTags(
         var read: TagReadResult,
         val cover: EmbeddedPicture?,
@@ -335,6 +513,7 @@ class TagEditorViewModelTest {
     companion object {
         private const val TRACK_ID = 7L
         private const val PICKED_URI = "content://picked"
+        private val COVER_BYTES = byteArrayOf(9, 9, 9)
         private const val PERMISSION = "android.permission.WRITE_EXTERNAL_STORAGE"
 
         @JvmStatic

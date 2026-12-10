@@ -35,3 +35,18 @@ works offline by default.
   of the window are shared strings of the design system, because the settings, the tag editor and the player use
   them.
 - Requests only on an action of the user; no background requests for the new services.
+
+## MusicBrainz for one track (2.8.8)
+
+- `/ws/2/recording?query=recording:"…" AND artist:"…"&fmt=json&limit=10`: only the title and the first artist go
+  out (a track with guests is still found by its main artist), quotes and backslashes escaped.
+- `MusicBrainzJson` reads the answer: artists from `artist-credit` one by one as credited (decision 3, no split of a
+  string), the place on the release (`media[0]`: disc position, track number, track count; `medium-count` when the
+  answer has it), the year of the release, else of the first release; up to three tags with the most votes as genres,
+  each word capitalised (assistant's decision).
+- `MbMatching`: one row per recording and release, recordings within ±3 s of the track first, then the others, then
+  those without a length; at most 20 rows.
+- The chosen row fills the draft as an unsaved change (`filledFrom`): a field MusicBrainz says nothing about keeps
+  the draft, the lyrics and the cover are not touched. "Undo MusicBrainz" brings back the draft from before the first
+  row was taken. With "Cover from Cover Art Archive" on, `front-1200` of the release is shown and taken into the
+  editor by "Use this cover". The file is written only by "Save", through the safe operation.

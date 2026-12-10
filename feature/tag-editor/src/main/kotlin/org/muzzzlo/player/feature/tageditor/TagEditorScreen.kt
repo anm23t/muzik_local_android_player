@@ -91,6 +91,11 @@ fun TagEditorScreen(
                     verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap),
                 ) {
                     CoverHeader(state.cover, state.trackTitle, onClick = viewModel::onCoverClicked)
+                    MusicBrainzButtons(
+                        canSearch = draft.title.isNotBlank(),
+                        canUndo = state.canUndoMusicBrainz,
+                        lookup = viewModel.musicBrainz,
+                    )
                     TagFields(draft, state.errors, viewModel::onDraftChange)
                 }
                 PillButton(
@@ -103,6 +108,20 @@ fun TagEditorScreen(
         }
     }
 
+    EditorDialogs(state, viewModel) {
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+}
+
+/** The windows over the editor: consent, MusicBrainz, confirmation, cover menu and problems. */
+@Composable
+private fun EditorDialogs(
+    state: TagEditorState,
+    viewModel: TagEditorViewModel,
+    pickCover: () -> Unit,
+) {
+    state.consent?.let { OnlineConsent(it, viewModel.musicBrainz::onConsent) }
+    state.musicBrainz?.let { MusicBrainzDialog(it, viewModel.musicBrainz) }
     when (val dialog = state.dialog) {
         null -> Unit
         EditorDialog.ConfirmWrite ->
@@ -116,7 +135,7 @@ fun TagEditorScreen(
         EditorDialog.CoverMenu ->
             CoverMenu(
                 hasCover = state.cover != null,
-                onChoose = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onChoose = pickCover,
                 onRemove = viewModel::onCoverRemoved,
                 onDismiss = viewModel::onDismissDialog,
             )
@@ -195,7 +214,7 @@ internal fun CoverHeader(
 
 /** Covers are decoded off the main thread, at most the size the reader embeds. */
 @Composable
-private fun rememberPicture(picture: EmbeddedPicture?): ImageBitmap? {
+internal fun rememberPicture(picture: EmbeddedPicture?): ImageBitmap? {
     val image by produceState<ImageBitmap?>(initialValue = null, picture) {
         value =
             picture?.let {

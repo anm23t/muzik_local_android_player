@@ -142,4 +142,17 @@
         <item quantity="many">Переименовано %1$d файлов.</item>
         <item quantity="other">Переименовано %1$d файла.</item>
     </plurals>
+    <string name="tag_editor_mb_find">Найти в MusicBrainz</string>
+    <string name="tag_editor_mb_undo">Отменить MusicBrainz</string>
+    <string name="tag_editor_mb_searching">Поиск в MusicBrainz…</string>
+    <string name="tag_editor_mb_nothing">В MusicBrainz нет записи с таким исполнителем и названием. Проверьте их и попробуйте снова.</string>
+    <string name="tag_editor_mb_failed">Не удалось связаться с MusicBrainz. Проверьте интернет и попробуйте снова.</string>
+    <string name="tag_editor_mb_pick_hint">Поля заполнятся как несохранённая правка: её можно поправить или отменить, в файл ничего не пишется до «Сохранить».</string>
+    <string name="tag_editor_mb_cover">Обложка из Cover Art Archive</string>
+    <string name="tag_editor_mb_cover_hint">Лицевая обложка выбранного выпуска, 1200 px</string>
+    <string name="tag_editor_mb_loading_cover">Загрузка обложки…</string>
+    <string name="tag_editor_mb_cover_use">Взять эту обложку</string>
+    <string name="tag_editor_mb_cover_skip">Оставить текущую обложку</string>
+    <string name="tag_editor_mb_cover_missing">В Cover Art Archive нет лицевой обложки этого выпуска, или её не удалось загрузить. Остальные поля заполнены.</string>
+    <string name="tag_editor_mb_same_length">та же длительность</string>
 </resources>

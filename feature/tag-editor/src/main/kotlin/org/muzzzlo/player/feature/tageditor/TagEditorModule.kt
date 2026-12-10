@@ -14,6 +14,9 @@ internal abstract class TagEditorModule {
     abstract fun pictureReader(impl: ContentPictureReader): PictureReader
 
     @Binds
+    abstract fun pictureBytes(impl: ContentPictureReader): PictureBytes
+
+    @Binds
     abstract fun writePermissions(impl: SystemWritePermissions): WritePermissions
 
     companion object {

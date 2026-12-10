@@ -19,6 +19,14 @@ fun interface PictureReader {
 }
 
 /**
+ * Turns the bytes of a downloaded picture (the Cover Art Archive, task 2.8.8) into a picture to embed, by the same
+ * rules as [PictureReader]; null when they are not a picture.
+ */
+fun interface PictureBytes {
+    suspend fun picture(bytes: ByteArray): EmbeddedPicture?
+}
+
+/**
  * [PictureReader] on the content resolver. A JPEG or PNG up to [MAX_SIDE] pixels and [MAX_BYTES] is embedded
  * byte for byte; anything bigger or in another format is scaled down and stored as a JPEG, so a 12 MP photo does
  * not add megabytes to every file.
@@ -28,7 +36,11 @@ internal class ContentPictureReader
     constructor(
         @ApplicationContext private val context: Context,
         private val dispatchers: DispatcherProvider,
-    ) : PictureReader {
+    ) : PictureReader,
+        PictureBytes {
+        override suspend fun picture(bytes: ByteArray): EmbeddedPicture? =
+            withContext(dispatchers.default) { toPicture(bytes) }
+
         @Suppress("SwallowedException")
         override suspend fun read(uri: String): EmbeddedPicture? =
             withContext(dispatchers.io) {
