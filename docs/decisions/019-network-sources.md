@@ -50,3 +50,23 @@ works offline by default.
   the draft, the lyrics and the cover are not touched. "Undo MusicBrainz" brings back the draft from before the first
   row was taken. With "Cover from Cover Art Archive" on, `front-1200` of the release is shown and taken into the
   editor by "Use this cover". The file is written only by "Save", through the safe operation.
+
+## MusicBrainz for an album (2.8.9)
+
+- The pencil menu of an album card has "Tags from MusicBrainz", which opens its own screen (`tagEditorAlbumMb/{id}`
+  in `feature:tag-editor`); the consent is asked there, so `feature:library` does not know about the network. "No"
+  closes the screen.
+- `/ws/2/release?query=release:"…" AND artist:"…"`: the album and its artist (the album artist tag, else the first
+  artist most files share). The number of tracks is not a filter of the query, it orders the list: releases with as
+  many tracks as the album has files come first, so a partial album still finds its release.
+- The chosen release is read with `/ws/2/release/{id}?inc=recordings+artist-credits`. `AlbumMatching` pairs files by
+  disc and track number (no disc number counts as disc 1); a pair by number is dropped only when both the length
+  (±3 s) and the title differ. The files left over pair by the same title (letters and digits, any case, Cyrillic
+  too) when the length fits. Files not on the release and tracks of the release not in the library are listed apart.
+- The review is the confirmation: a row "was → will be" per file with a switch (a file that would not change starts
+  off). `AlbumTagEdits.editFor` gives a file the title and artists of its track, album, album artists and year of the
+  release, track and disc with their totals; genres and lyrics stay. One cover of the release for all checked files
+  is optional.
+- "Apply" writes through `AlbumWriter`, the write loop of the album editor moved into its own class (one permission
+  request, one file at a time through the safe operation, the files written before a failure restored, the cover
+  too).

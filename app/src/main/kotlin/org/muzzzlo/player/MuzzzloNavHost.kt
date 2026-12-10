@@ -65,6 +65,7 @@ import org.muzzzlo.player.feature.settings.SettingsScreen
 import org.muzzzlo.player.feature.stats.SUMMARY_PERIOD_ARG
 import org.muzzzlo.player.feature.stats.StatsScreen
 import org.muzzzlo.player.feature.stats.SummaryScreen
+import org.muzzzlo.player.feature.tageditor.AlbumMusicBrainzScreen
 import org.muzzzlo.player.feature.tageditor.ArtistProfileScreen
 import org.muzzzlo.player.feature.tageditor.BATCH_ALBUM_ID_ARG
 import org.muzzzlo.player.feature.tageditor.BATCH_TRACK_IDS_ARG
@@ -116,6 +117,8 @@ private fun albumRoute(albumId: Long) = "album/$albumId"
 private fun tagEditorRoute(trackId: Long) = "tagEditor/$trackId"
 
 private fun batchTagEditorRoute(albumId: Long) = "tagEditorAlbum/$albumId"
+
+private const val ROUTE_ALBUM_MUSICBRAINZ = "tagEditorAlbumMb/{$BATCH_ALBUM_ID_ARG}"
 
 private fun artistProfileRoute(artistId: Long) = "artistProfile/$artistId"
 
@@ -423,6 +426,7 @@ fun MuzzzloNavHost(
                         onEditAlbumTags = { navController.navigate(batchTagEditorRoute(it)) },
                         miniPlayer = miniPlayer,
                         onRenameFiles = openRename,
+                        onTagsFromMusicBrainz = { navController.navigate("tagEditorAlbumMb/$it") },
                     )
                 }
                 composable(ROUTE_TRACKS, arguments = artistArguments.take(1)) {
@@ -473,6 +477,12 @@ fun MuzzzloNavHost(
                     arguments = listOf(navArgument(BATCH_ALBUM_ID_ARG) { type = NavType.LongType }),
                 ) {
                     BatchTagEditorScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
+                    ROUTE_ALBUM_MUSICBRAINZ,
+                    arguments = listOf(navArgument(BATCH_ALBUM_ID_ARG) { type = NavType.LongType }),
+                ) {
+                    AlbumMusicBrainzScreen(onClose = { navController.popBackStack() })
                 }
                 composable(
                     ROUTE_ARTIST_PROFILE,

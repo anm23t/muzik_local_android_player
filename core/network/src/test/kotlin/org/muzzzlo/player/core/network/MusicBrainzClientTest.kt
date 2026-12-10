@@ -76,4 +76,31 @@ class MusicBrainzClientTest {
             assertEquals(OnlineLookup.Failed, client(200).frontCover("../x"))
             assertEquals(1, asked.size)
         }
+
+    @Test
+    fun `the release search asks for the album and its artist`() =
+        runTest {
+            val result = client(200, """{"releases":[{"id":"x","title":"Harbour"}]}""").searchReleases("Harbour", "Ada")
+
+            assertEquals(
+                "https://musicbrainz.org/ws/2/release?query=release%3A%22Harbour%22%20AND%20artist%3A%22Ada%22" +
+                    "&fmt=json&limit=10",
+                asked.single().url,
+            )
+            assertTrue(result is OnlineLookup.Found)
+        }
+
+    @Test
+    fun `a release is asked with its recordings and credits`() =
+        runTest {
+            val result = client(200, """{"id":"rel-1","title":"T","media":[]}""").release("rel-1")
+
+            assertEquals(
+                "https://musicbrainz.org/ws/2/release/rel-1?inc=recordings+artist-credits&fmt=json",
+                asked.single().url,
+            )
+            assertEquals("rel-1", (result as OnlineLookup.Found).value.id)
+            assertEquals(OnlineLookup.Failed, client(200).release("a/b"))
+            assertEquals(OnlineLookup.NotFound, client(200, """{"releases":[]}""").searchReleases("A", "B"))
+        }
 }

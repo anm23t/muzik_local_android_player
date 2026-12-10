@@ -40,6 +40,7 @@
     <string name="album_share">Поделиться альбомом</string>
     <string name="album_rename_files">Переименовать файлы</string>
     <string name="album_edit_tags">Теги альбома</string>
+    <string name="album_tags_musicbrainz">Теги из MusicBrainz</string>
 
     <string name="list_sort">Сортировка</string>
     <string name="list_sort_title">Сортировка</string>

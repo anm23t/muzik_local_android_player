@@ -1,0 +1,1194 @@
+{
+ "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+ "country": "XW",
+ "asin": null,
+ "id": "2426dd36-24a6-4de7-a5d8-7574feeb5a83",
+ "cover-art-archive": {
+  "front": true,
+  "back": false,
+  "darkened": false,
+  "artwork": true,
+  "count": 1
+ },
+ "media": [
+  {
+   "track-count": 25,
+   "id": "a0f69be6-5dce-46ed-a5d8-372032db2b43",
+   "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+   "position": 1,
+   "format": "Digital Media",
+   "title": "",
+   "track-offset": 0,
+   "tracks": [
+    {
+     "artist-credit": [
+      {
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "name": "Kevin MacLeod",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 1,
+     "number": "1",
+     "id": "6a6bfd49-d827-4c7b-aee4-5a73d0ffcb01",
+     "recording": {
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ],
+      "title": "Aces High",
+      "video": false,
+      "disambiguation": "",
+      "length": 193027,
+      "id": "f09eabc8-4619-4250-bebe-1636711c9655"
+     },
+     "length": 193027,
+     "title": "Aces High"
+    },
+    {
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod"
+       }
+      }
+     ],
+     "position": 2,
+     "number": "2",
+     "id": "748b9bee-c27f-4ad2-a143-fe2cbb1fc9d4",
+     "recording": {
+      "id": "2ee74133-c3eb-4307-b590-365e20d9a64f",
+      "video": false,
+      "title": "Aurea Carmina",
+      "disambiguation": "",
+      "length": 210512,
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ]
+     },
+     "length": 210512,
+     "title": "Aurea Carmina"
+    },
+    {
+     "number": "3",
+     "position": 3,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       }
+      }
+     ],
+     "title": "Breaktime",
+     "length": 126084,
+     "recording": {
+      "id": "583d4b54-85fb-406f-a86d-9618715c1768",
+      "title": "Breaktime",
+      "video": false,
+      "disambiguation": "",
+      "length": 126084,
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "type": "Person",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "name": "Kevin MacLeod",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ]
+     },
+     "id": "1432f4f1-bd6e-49e7-ae44-07d761441657"
+    },
+    {
+     "position": 4,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "artist": {
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "disambiguation": "royalty‐free library music composer"
+       },
+       "name": "Kevin MacLeod"
+      }
+     ],
+     "number": "4",
+     "recording": {
+      "title": "Carefree",
+      "video": false,
+      "length": 206472,
+      "disambiguation": "",
+      "id": "02bd3e05-03a1-435a-a40d-eb753ccae231",
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ]
+     },
+     "id": "5b43caa7-2fe5-49ea-bb79-26981b5fec46",
+     "title": "Carefree",
+     "length": 206472
+    },
+    {
+     "recording": {
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "type": "Person",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ],
+      "id": "624f6d8c-c631-4127-8e3b-3c42cb6d1b31",
+      "title": "Circus of Freaks",
+      "video": false,
+      "length": 56517,
+      "disambiguation": ""
+     },
+     "id": "ec7979e1-9381-450b-ab31-ef2154f4285b",
+     "title": "Circus of Freaks",
+     "length": 56517,
+     "position": 5,
+     "artist-credit": [
+      {
+       "artist": {
+        "type": "Person",
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "number": "5"
+    },
+    {
+     "number": "6",
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "artist": {
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod",
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer"
+       },
+       "name": "Kevin MacLeod"
+      }
+     ],
+     "position": 6,
+     "length": 32253,
+     "title": "Circus Tent",
+     "id": "12b08469-23fe-4664-97c3-50519abc6526",
+     "recording": {
+      "artist-credit": [
+       {
+        "artist": {
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "id": "b146a752-229c-43bc-9e3a-f598c3dc002c",
+      "length": 32253,
+      "disambiguation": "",
+      "video": false,
+      "title": "Circus Tent"
+     }
+    },
+    {
+     "recording": {
+      "video": false,
+      "title": "Comedic Juggernaut",
+      "length": 46068,
+      "disambiguation": "",
+      "id": "bd77971d-fa07-4f35-9d6e-9ec92d992a44",
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ]
+     },
+     "id": "e1dc2449-9d05-4f8d-97d8-67397f9c896d",
+     "title": "Comedic Juggernaut",
+     "length": 46068,
+     "position": 7,
+     "artist-credit": [
+      {
+       "artist": {
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "number": "7"
+    },
+    {
+     "artist-credit": [
+      {
+       "name": "Kevin MacLeod",
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod"
+       },
+       "joinphrase": ""
+      }
+     ],
+     "position": 8,
+     "number": "8",
+     "id": "46635469-83cc-4fd4-a449-4a5d004ef675",
+     "recording": {
+      "id": "1dce20ef-f099-4e9d-a01d-23227c27ef95",
+      "video": false,
+      "title": "Derp Nugget",
+      "disambiguation": "",
+      "length": 169181,
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "name": "Kevin MacLeod",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ]
+     },
+     "length": 169181,
+     "title": "Derp Nugget"
+    },
+    {
+     "title": "Fluffing a Duck",
+     "length": 66548,
+     "recording": {
+      "artist-credit": [
+       {
+        "name": "Kevin MacLeod",
+        "artist": {
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "name": "Kevin MacLeod",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+        },
+        "joinphrase": ""
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "length": 66548,
+      "disambiguation": "",
+      "title": "Fluffing a Duck",
+      "video": false,
+      "id": "99a502b0-316a-49fb-98b4-4c3c8016d90a"
+     },
+     "id": "b0161593-c2c0-4c61-93a2-39cf876cd04b",
+     "number": "9",
+     "position": 9,
+     "artist-credit": [
+      {
+       "artist": {
+        "name": "Kevin MacLeod",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ]
+    },
+    {
+     "length": 41680,
+     "title": "Hammock Fight",
+     "id": "da7cd468-f418-43e7-aa05-d57f92788acf",
+     "recording": {
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "length": 41680,
+      "disambiguation": "",
+      "title": "Hammock Fight",
+      "video": false,
+      "id": "edb34ad3-a5f3-4c7c-b3d4-4a3fc3a5117c"
+     },
+     "number": "10",
+     "artist-credit": [
+      {
+       "name": "Kevin MacLeod",
+       "artist": {
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person",
+        "name": "Kevin MacLeod",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       },
+       "joinphrase": ""
+      }
+     ],
+     "position": 10
+    },
+    {
+     "id": "ecc4ffd3-8b73-4c34-9331-b9d7e762d1b7",
+     "recording": {
+      "id": "c13e8c16-b6f6-4f58-b78b-787d29a29cf8",
+      "length": 35828,
+      "disambiguation": "",
+      "title": "Hamster March",
+      "video": false,
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01"
+     },
+     "length": 35828,
+     "title": "Hamster March",
+     "artist-credit": [
+      {
+       "artist": {
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod",
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 11,
+     "number": "11"
+    },
+    {
+     "id": "e06a6ad9-1bc7-40b9-ac80-e578a570148f",
+     "recording": {
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person",
+         "sort-name": "MacLeod, Kevin"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "length": 134002,
+      "disambiguation": "",
+      "video": false,
+      "title": "Hidden Agenda",
+      "id": "37eba314-c1ec-406a-acd3-4bc10b9d9b6d"
+     },
+     "length": 134002,
+     "title": "Hidden Agenda",
+     "artist-credit": [
+      {
+       "artist": {
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod",
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 12,
+     "number": "12"
+    },
+    {
+     "length": 233337,
+     "title": "Hyperfun",
+     "id": "cb040d60-5252-4dff-b972-d74905cfebc4",
+     "recording": {
+      "id": "b7888bd8-5382-48f9-9130-3cbcd0fd079f",
+      "disambiguation": "",
+      "length": 233337,
+      "video": false,
+      "title": "Hyperfun",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01"
+     },
+     "number": "13",
+     "artist-credit": [
+      {
+       "artist": {
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "name": "Kevin MacLeod",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 13
+    },
+    {
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       }
+      }
+     ],
+     "position": 14,
+     "number": "14",
+     "id": "d89d005a-bb69-4e50-a8c0-df5f14cc762c",
+     "recording": {
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "name": "Kevin MacLeod",
+         "type": "Person",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer"
+        }
+       }
+      ],
+      "id": "1131c9a4-528f-4edc-a339-fbc1da059ebe",
+      "video": false,
+      "title": "Investigations",
+      "disambiguation": "",
+      "length": 93553
+     },
+     "length": 93553,
+     "title": "Investigations"
+    },
+    {
+     "number": "15",
+     "position": 15,
+     "artist-credit": [
+      {
+       "artist": {
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "name": "Kevin MacLeod",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "title": "Jaunty Gumption",
+     "length": 118422,
+     "recording": {
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "id": "f69d2cf0-be08-4826-b234-e417d56f3654",
+      "disambiguation": "",
+      "length": 118422,
+      "video": false,
+      "title": "Jaunty Gumption"
+     },
+     "id": "6affbddc-f6ea-4bbe-aa15-db0687bf4ba3"
+    },
+    {
+     "recording": {
+      "id": "acf84339-17cc-44fa-80ef-390a4d416410",
+      "disambiguation": "",
+      "length": 189219,
+      "title": "Local Forecast (Elevator)",
+      "video": false,
+      "artist-credit": [
+       {
+        "name": "Kevin MacLeod",
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "name": "Kevin MacLeod",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+        },
+        "joinphrase": ""
+       }
+      ],
+      "first-release-date": "2024-05-01"
+     },
+     "id": "51d647ec-1f6a-4275-ad39-4ab2d9870fac",
+     "title": "Local Forecast (Elevator)",
+     "length": 189219,
+     "position": 16,
+     "artist-credit": [
+      {
+       "artist": {
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "disambiguation": "royalty‐free library music composer",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "number": "16"
+    },
+    {
+     "title": "March of the Spoons",
+     "length": 186363,
+     "recording": {
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "artist": {
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ],
+      "id": "784e3823-e7ca-41b7-a62a-22519d4e242f",
+      "video": false,
+      "title": "March of the Spoons",
+      "length": 186363,
+      "disambiguation": ""
+     },
+     "id": "380bfd48-8dd1-450e-8e71-ecca0f30a6b1",
+     "number": "17",
+     "position": 17,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "artist": {
+        "type": "Person",
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       },
+       "name": "Kevin MacLeod"
+      }
+     ]
+    },
+    {
+     "title": "Meatball Parade",
+     "length": 204800,
+     "recording": {
+      "video": false,
+      "title": "Meatball Parade",
+      "disambiguation": "",
+      "length": 204800,
+      "id": "0634c04d-fc75-401c-ae2a-b9f340a52430",
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod",
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ]
+     },
+     "id": "d19d1737-e2a3-4b2e-b978-23e004490ddb",
+     "number": "18",
+     "position": 18,
+     "artist-credit": [
+      {
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ]
+    },
+    {
+     "title": "Monkeys Spinning Monkeys",
+     "length": 125016,
+     "recording": {
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "name": "Kevin MacLeod",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "id": "b6fc5c2f-985d-4d4c-ac0e-b35c1a9c2a37",
+      "length": 125016,
+      "disambiguation": "",
+      "video": false,
+      "title": "Monkeys Spinning Monkeys"
+     },
+     "id": "65ee665a-0bef-413e-a5da-d770a6689160",
+     "number": "19",
+     "position": 19,
+     "artist-credit": [
+      {
+       "name": "Kevin MacLeod",
+       "artist": {
+        "name": "Kevin MacLeod",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person"
+       },
+       "joinphrase": ""
+      }
+     ]
+    },
+    {
+     "length": 202060,
+     "title": "Pixel Peeker Polka (Slower)",
+     "id": "55750a92-dc77-4a6c-b206-c66e265af6b7",
+     "recording": {
+      "id": "9309aad9-d5bb-4f7d-b3a2-b1d3f72006c3",
+      "video": false,
+      "title": "Pixel Peeker Polka (Slower)",
+      "disambiguation": "",
+      "length": 202060,
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "name": "Kevin MacLeod",
+        "artist": {
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "name": "Kevin MacLeod",
+         "type": "Person",
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin"
+        },
+        "joinphrase": ""
+       }
+      ]
+     },
+     "number": "20",
+     "artist-credit": [
+      {
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "name": "Kevin MacLeod",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 20
+    },
+    {
+     "recording": {
+      "id": "705fbf62-d81e-4de4-8207-624b717613e8",
+      "length": 107114,
+      "disambiguation": "",
+      "video": false,
+      "title": "Run Amok",
+      "artist-credit": [
+       {
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod",
+        "joinphrase": ""
+       }
+      ],
+      "first-release-date": "2024-05-01"
+     },
+     "id": "e763a81c-ea15-469a-a76c-d40bdc54b2dd",
+     "title": "Run Amok",
+     "length": 107114,
+     "position": 21,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod",
+        "type": "Person",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer"
+       }
+      }
+     ],
+     "number": "21"
+    },
+    {
+     "position": 22,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "name": "Kevin MacLeod",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person"
+       }
+      }
+     ],
+     "number": "22",
+     "recording": {
+      "id": "a3a163db-dda9-428a-bfa7-20d5d9cbbf9d",
+      "video": false,
+      "title": "Scheming Weasel (Faster)",
+      "disambiguation": "",
+      "length": 89025,
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person"
+        }
+       }
+      ]
+     },
+     "id": "7f6d9740-c49e-4c5a-9ed8-a57fd92ca236",
+     "title": "Scheming Weasel (Faster)",
+     "length": 89025
+    },
+    {
+     "title": "Sneaky Snitch",
+     "length": 136557,
+     "recording": {
+      "id": "bd24e254-822f-4dc4-b2e2-b0e1bd67ac99",
+      "length": 136557,
+      "disambiguation": "",
+      "title": "Sneaky Snitch",
+      "video": false,
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ],
+      "first-release-date": "2024-05-01"
+     },
+     "id": "eafca8ce-923c-482b-a44f-a31671ce3614",
+     "number": "23",
+     "position": 23,
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "artist": {
+        "disambiguation": "royalty‐free library music composer",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       },
+       "name": "Kevin MacLeod"
+      }
+     ]
+    },
+    {
+     "number": "24",
+     "artist-credit": [
+      {
+       "artist": {
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "country": "US",
+        "name": "Kevin MacLeod",
+        "sort-name": "MacLeod, Kevin",
+        "type": "Person",
+        "disambiguation": "royalty‐free library music composer"
+       },
+       "name": "Kevin MacLeod",
+       "joinphrase": ""
+      }
+     ],
+     "position": 24,
+     "length": 96107,
+     "title": "Spazzmatica Polka",
+     "id": "8e5e49c8-5348-47e1-919d-506e635dcc6a",
+     "recording": {
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "name": "Kevin MacLeod",
+        "artist": {
+         "name": "Kevin MacLeod",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "country": "US",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "sort-name": "MacLeod, Kevin",
+         "disambiguation": "royalty‐free library music composer",
+         "type": "Person"
+        }
+       }
+      ],
+      "first-release-date": "2024-05-01",
+      "length": 96107,
+      "disambiguation": "",
+      "title": "Spazzmatica Polka",
+      "video": false,
+      "id": "1dbe9fb9-dae5-4986-80f1-e2898b3e5c74"
+     }
+    },
+    {
+     "length": 117609,
+     "title": "The Builder",
+     "id": "4e0a8caf-dc59-43f6-9d75-ce546d91d265",
+     "recording": {
+      "first-release-date": "2024-05-01",
+      "artist-credit": [
+       {
+        "joinphrase": "",
+        "artist": {
+         "disambiguation": "royalty‐free library music composer",
+         "sort-name": "MacLeod, Kevin",
+         "type": "Person",
+         "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+         "country": "US",
+         "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+         "name": "Kevin MacLeod"
+        },
+        "name": "Kevin MacLeod"
+       }
+      ],
+      "title": "The Builder",
+      "video": false,
+      "length": 117609,
+      "disambiguation": "",
+      "id": "811d503b-f858-4b17-9281-1acd851eb6a9"
+     },
+     "number": "25",
+     "artist-credit": [
+      {
+       "joinphrase": "",
+       "name": "Kevin MacLeod",
+       "artist": {
+        "sort-name": "MacLeod, Kevin",
+        "disambiguation": "royalty‐free library music composer",
+        "type": "Person",
+        "country": "US",
+        "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Kevin MacLeod"
+       }
+      }
+     ],
+     "position": 25
+    }
+   ]
+  }
+ ],
+ "title": "25 Years (Volume 2)",
+ "release-events": [
+  {
+   "area": {
+    "disambiguation": "",
+    "type": null,
+    "sort-name": "[Worldwide]",
+    "iso-3166-1-codes": [
+     "XW"
+    ],
+    "type-id": null,
+    "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+    "name": "[Worldwide]"
+   },
+   "date": "2024-05-01"
+  }
+ ],
+ "date": "2024-05-01",
+ "text-representation": {
+  "language": "eng",
+  "script": "Latn"
+ },
+ "status": "Official",
+ "barcode": "198474369645",
+ "quality": "normal",
+ "artist-credit": [
+  {
+   "name": "Kevin MacLeod",
+   "artist": {
+    "id": "8292bf44-2dd1-4bad-8019-276ec38f28e7",
+    "country": "US",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+    "name": "Kevin MacLeod",
+    "type": "Person",
+    "disambiguation": "royalty‐free library music composer",
+    "sort-name": "MacLeod, Kevin"
+   },
+   "joinphrase": ""
+  }
+ ],
+ "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+ "disambiguation": "",
+ "packaging": "None"
+}

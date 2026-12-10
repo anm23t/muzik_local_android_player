@@ -148,4 +148,24 @@
     <string name="tag_editor_mb_cover_skip">Keep the current cover</string>
     <string name="tag_editor_mb_cover_missing">The Cover Art Archive has no front cover for this release, or it could not be loaded. The other fields are filled.</string>
     <string name="tag_editor_mb_same_length">same length</string>
+    <string name="album_mb_title">Tags from MusicBrainz</string>
+    <string name="album_mb_searching">Searching MusicBrainz for “%1$s”…</string>
+    <string name="album_mb_choose">Choose the release that is your album. The one with as many tracks as your album is first.</string>
+    <string name="album_mb_nothing">MusicBrainz has no release with this album title and artist. Check them in the album editor and try again.</string>
+    <string name="album_mb_loading_release">Loading the tracks of the release…</string>
+    <string name="album_mb_hint">Checked files get the tags of the release. Each file is written safely; if one fails, the files written before it get their old tags back.</string>
+    <string name="album_mb_cover_hint">One front cover of the release for every checked file</string>
+    <string name="album_mb_cover_missing">The Cover Art Archive has no front cover for this release, or it could not be loaded</string>
+    <string name="album_mb_no_changes">Nothing changes</string>
+    <string name="album_mb_extra_title">Not on the release, left as they are:</string>
+    <string name="album_mb_missing_title">On the release, not in your library:</string>
+    <string name="album_mb_writing">Writing %1$d of %2$d…</string>
+    <plurals name="album_mb_apply">
+        <item quantity="one">Apply to %d track</item>
+        <item quantity="other">Apply to %d tracks</item>
+    </plurals>
+    <plurals name="album_mb_track_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
 </resources>

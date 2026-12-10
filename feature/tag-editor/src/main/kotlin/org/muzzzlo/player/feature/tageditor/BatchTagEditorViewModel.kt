@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.model.CoverEdit
 import org.muzzzlo.player.core.model.EmbeddedPicture
 import org.muzzzlo.player.core.model.LibraryRepository
-import org.muzzzlo.player.core.model.TagEdit
 import org.muzzzlo.player.core.model.TagReadResult
 import org.muzzzlo.player.core.model.TagWriteResult
 import org.muzzzlo.player.core.model.Track
@@ -122,11 +121,22 @@ class BatchTagEditorViewModel
         private var tracks: List<AlbumTrack> = emptyList()
         private var originalCover: EmbeddedPicture? = null
 
-        /** Where the write continues once the user answers the permission request. */
-        private var pending: Pending? = null
+        private val writer =
+            AlbumWriter(
+                tags,
+                permissions,
+                object : AlbumWriter.Listener {
+                    override fun onProgress(index: Int?) = mutableState.update { it.copy(progress = index) }
 
-        /** The track a permission request was already made for in the middle of a write; a second refusal fails. */
-        private var askedAt = -1
+                    override fun onPermissionNeeded(request: WritePermissionRequest) =
+                        mutableState.update { it.copy(permissionRequest = request) }
+
+                    override fun onDone() = mutableState.update { it.copy(done = true) }
+
+                    override fun onFailed(failure: AlbumWriteFailure) =
+                        mutableState.update { it.copy(dialog = BatchDialog.Failed(failure)) }
+                },
+            )
 
         init {
             viewModelScope.launch { load() }
@@ -189,7 +199,12 @@ class BatchTagEditorViewModel
 
         fun onConfirmWrite() {
             dismissDialog()
-            viewModelScope.launch { askPermission(Pending(0, emptyList())) }
+            val draft = state.value.draft ?: return
+            viewModelScope.launch {
+                writer.start(
+                    tracks.map { AlbumWriteItem(it.track, it.tags, draft.applyTo(it.tags)) },
+                )
+            }
         }
 
         fun onBack() {
@@ -208,82 +223,7 @@ class BatchTagEditorViewModel
         /** The answer to the request the screen showed for [BatchTagEditorState.permissionRequest]. */
         fun onPermissionResult(granted: Boolean) {
             mutableState.update { it.copy(permissionRequest = null) }
-            val waiting = pending ?: return
-            pending = null
-            viewModelScope.launch {
-                if (granted) writeFrom(waiting.index, waiting.written) else fail(null, null, waiting.written)
-            }
-        }
-
-        private suspend fun askPermission(waiting: Pending) {
-            pending = waiting
-            mutableState.update { it.copy(progress = waiting.index) }
-            when (val request = permissions.requestFor(tracks.drop(waiting.index).map { it.track.uri })) {
-                WritePermissionRequest.NotNeeded -> onPermissionResult(granted = true)
-                else -> mutableState.update { it.copy(permissionRequest = request) }
-            }
-        }
-
-        /**
-         * Writes the tracks from [start] on, one at a time. A track that needs the permission again (Android 10 asks
-         * per file) pauses the write for a new request. The first failure stops it and restores [written] and the
-         * tracks written here.
-         */
-        private suspend fun writeFrom(
-            start: Int,
-            written: List<Written>,
-        ) {
-            val draft = state.value.draft ?: return
-            val done = written.toMutableList()
-            for (index in start until tracks.size) {
-                mutableState.update { it.copy(progress = index) }
-                val item = tracks[index]
-                val edit = draft.applyTo(item.tags)
-                if (changesOf(item.tags, edit).isEmpty()) continue
-                val previousCover = if (edit.cover is CoverEdit.Replace) coverOf(item) else null
-                val result = tags.writeTags(item.track.id, edit)
-                when {
-                    result == TagWriteResult.Success -> done += Written(item, previousCover)
-                    result == TagWriteResult.NeedsPermission && index != askedAt -> {
-                        askedAt = index
-                        askPermission(Pending(index, done))
-                        return
-                    }
-                    else -> {
-                        fail(item.track.title, result, done)
-                        return
-                    }
-                }
-            }
-            mutableState.update { it.copy(progress = null, done = true) }
-        }
-
-        private suspend fun coverOf(item: AlbumTrack): EmbeddedPicture? =
-            if (item.tags.hasCover) tags.readCover(item.track.id) else null
-
-        /** Gives the [written] tracks their old tags back, newest first, and shows what happened. */
-        private suspend fun fail(
-            title: String?,
-            result: TagWriteResult?,
-            written: List<Written>,
-        ) {
-            val notRestored = written.asReversed().filterNot { restore(it) }.map { it.item.track.title }
-            val failure = AlbumWriteFailure(title, result, restored = notRestored.isEmpty(), notRestored = notRestored)
-            mutableState.update { it.copy(progress = null, dialog = BatchDialog.Failed(failure)) }
-        }
-
-        private suspend fun restore(written: Written): Boolean {
-            val replaced = state.value.draft?.cover is CoverEdit.Replace
-            val previous = written.previousCover
-            val cover =
-                when {
-                    !replaced -> CoverEdit.Keep
-                    previous != null -> CoverEdit.Replace(previous)
-                    written.item.tags.hasCover -> CoverEdit.Keep
-                    else -> CoverEdit.Remove
-                }
-            val edit = TagEdit.from(written.item.tags).copy(cover = cover)
-            return tags.writeTags(written.item.track.id, edit) == TagWriteResult.Success
+            viewModelScope.launch { writer.onPermissionResult(granted) }
         }
 
         private fun updateDraft(draft: BatchDraft) {
@@ -300,9 +240,4 @@ class BatchTagEditorViewModel
         private fun showDialog(dialog: BatchDialog) = mutableState.update { it.copy(dialog = dialog) }
 
         private fun dismissDialog() = mutableState.update { it.copy(dialog = null) }
-
-        /** A track written in this run and the front cover it had before, to put back on failure. */
-        private data class Written(val item: AlbumTrack, val previousCover: EmbeddedPicture?)
-
-        private data class Pending(val index: Int, val written: List<Written>)
     }

@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.delay
 import org.muzzzlo.player.core.model.DispatcherProvider
+import org.muzzzlo.player.core.model.MusicBrainzReleases
 import org.muzzzlo.player.core.model.MusicBrainzSource
 import org.muzzzlo.player.core.model.ReleaseSource
 import org.muzzzlo.player.core.network.GithubReleaseSource
@@ -27,6 +28,9 @@ internal abstract class NetworkModule {
 
     @Binds
     abstract fun musicBrainz(impl: MusicBrainzClient): MusicBrainzSource
+
+    @Binds
+    abstract fun musicBrainzReleases(impl: MusicBrainzClient): MusicBrainzReleases
 
     companion object {
         /** One client for the whole app, so the pace of a service holds across screens. */

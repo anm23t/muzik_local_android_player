@@ -56,6 +56,7 @@ import org.muzzzlo.player.core.designsystem.R as DesignR
  * @param onOpenArtist opens the card of the album artist with this name.
  * @param onOpenArtistById opens the card of the artist with this id (track menu).
  * @param onEditAlbumTags opens the editor that changes the tags of every track of the album (id of the album).
+ * @param onTagsFromMusicBrainz opens "Tags from MusicBrainz" of the album (task 2.8.9; id of the album).
  * @param miniPlayer the mini player of `feature:player`, passed in by the app.
  */
 @Composable
@@ -69,6 +70,7 @@ fun AlbumScreen(
     miniPlayer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     onRenameFiles: ((List<Long>) -> Unit)? = null,
+    onTagsFromMusicBrainz: ((Long) -> Unit)? = null,
     viewModel: AlbumViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,6 +100,16 @@ fun AlbumScreen(
                     onEditAlbumTags(menuAlbum.id)
                 },
             )
+            onTagsFromMusicBrainz?.let { open ->
+                ActionRow(
+                    icon = DesignR.drawable.ic_search,
+                    text = stringResource(R.string.album_tags_musicbrainz),
+                    onClick = {
+                        pencilMenuOpen = false
+                        open(menuAlbum.id)
+                    },
+                )
+            }
             ActionRow(
                 icon = DesignR.drawable.ic_file_pen,
                 text = stringResource(R.string.album_rename_files),

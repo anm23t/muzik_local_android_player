@@ -93,7 +93,7 @@ private fun DialogText(text: String) {
 }
 
 @Composable
-private fun fieldLabel(field: TagField): String =
+internal fun fieldLabel(field: TagField): String =
     stringResource(
         when (field) {
             TagField.Cover -> R.string.tag_editor_cover
@@ -110,7 +110,7 @@ private fun fieldLabel(field: TagField): String =
     )
 
 @Composable
-private fun changeText(
+internal fun changeText(
     change: TagChange,
     coverRemoved: Boolean,
     showBefore: Boolean,

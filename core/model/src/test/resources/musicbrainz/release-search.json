@@ -1,0 +1,37 @@
+{
+ "created": "2026-12-11T00:00:00.000Z",
+ "count": 3,
+ "offset": 0,
+ "releases": [
+  {
+   "id": "00000000-0000-4000-8000-0000000000b1",
+   "score": 100,
+   "title": "Harbour Lights",
+   "status": "Official",
+   "artist-credit": [{"name": "Ada Example", "artist": {"id": "a1", "name": "Ada Example"}}],
+   "date": "2020-04-17",
+   "country": "GB",
+   "track-count": 24,
+   "media": [
+    {"format": "CD", "disc-count": 0, "track-count": 12},
+    {"format": "CD", "disc-count": 0, "track-count": 12}
+   ]
+  },
+  {
+   "id": "00000000-0000-4000-8000-0000000000b2",
+   "score": 95,
+   "title": "Harbour Lights",
+   "artist-credit": [{"name": "Ada Example", "artist": {"id": "a1", "name": "Ada Example"}}],
+   "date": "2021",
+   "track-count": 12,
+   "media": [{"format": "Digital Media", "track-count": 12}]
+  },
+  {
+   "id": "00000000-0000-4000-8000-0000000000b3",
+   "score": 60,
+   "title": "Harbour Lights (deluxe)",
+   "country": "",
+   "media": []
+  }
+ ]
+}
