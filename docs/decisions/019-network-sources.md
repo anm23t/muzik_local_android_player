@@ -51,6 +51,9 @@ works offline by default.
   row was taken. With "Cover from Cover Art Archive" on, `front-1200` of the release is shown and taken into the
   editor by "Use this cover". The file is written only by "Save", through the safe operation.
 
+- MusicBrainz often answers "busy" (503): such a JSON request is sent once more at the pace of the service (found
+  on the phone, task 2.8.12). Two busy answers in a row are shown as a failure.
+
 ## MusicBrainz for an album (2.8.9)
 
 - The pencil menu of an album card has "Tags from MusicBrainz", which opens its own screen (`tagEditorAlbumMb/{id}`

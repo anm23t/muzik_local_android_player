@@ -16,7 +16,8 @@ import javax.inject.Inject
 /**
  * [MusicBrainzSource] and [MusicBrainzReleases] over [HttpsClient] (tasks 2.8.8, 2.8.9): the search of `/ws/2` in
  * JSON, one request a second, the tracks of a release, and the front cover of a release from the Cover Art Archive.
- * Only the artist and the title of the track or the album go out.
+ * Only the artist and the title of the track or the album go out. The server of MusicBrainz often answers "busy"
+ * (503), so such a JSON request is sent once more at the pace of the service (found on the phone, task 2.8.12).
  */
 internal class MusicBrainzClient
     @Inject
@@ -30,13 +31,10 @@ internal class MusicBrainzClient
         ): OnlineLookup<List<MbRecording>> {
             val query = MbMatching.recordingQuery(artist, title)
             val url = "$API/recording?query=${encode(query)}&fmt=json&limit=$SEARCH_LIMIT"
-            return when (val result = client.get(url, RateLimiter.MUSICBRAINZ, MAX_JSON_BYTES)) {
-                is HttpResult.Ok ->
-                    MusicBrainzJson.recordings(result.text)
-                        ?.let { if (it.isEmpty()) OnlineLookup.NotFound else OnlineLookup.Found(it) }
-                        ?: OnlineLookup.Failed
-                HttpResult.NotFound -> OnlineLookup.NotFound
-                else -> OnlineLookup.Failed
+            return lookup(url) { text ->
+                MusicBrainzJson.recordings(
+                    text,
+                )?.let { if (it.isEmpty()) OnlineLookup.NotFound else OnlineLookup.Found(it) }
             }
         }
 
@@ -64,11 +62,20 @@ internal class MusicBrainzClient
             url: String,
             read: (String) -> OnlineLookup<T>?,
         ): OnlineLookup<T> =
-            when (val result = client.get(url, RateLimiter.MUSICBRAINZ, MAX_JSON_BYTES)) {
+            when (val result = getJson(url)) {
                 is HttpResult.Ok -> read(result.text) ?: OnlineLookup.Failed
                 HttpResult.NotFound -> OnlineLookup.NotFound
                 else -> OnlineLookup.Failed
             }
+
+        private suspend fun getJson(url: String): HttpResult {
+            val first = client.get(url, RateLimiter.MUSICBRAINZ, MAX_JSON_BYTES)
+            return if (first == HttpResult.RateLimited) {
+                client.get(url, RateLimiter.MUSICBRAINZ, MAX_JSON_BYTES)
+            } else {
+                first
+            }
+        }
 
         private fun isId(id: String): Boolean = id.isNotEmpty() && id.all { it.isLetterOrDigit() || it == '-' }
 

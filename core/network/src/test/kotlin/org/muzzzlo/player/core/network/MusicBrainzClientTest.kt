@@ -60,6 +60,35 @@ class MusicBrainzClientTest {
         }
 
     @Test
+    fun `a busy server is asked once more`() =
+        runTest {
+            val answers = mutableListOf(503, 200)
+            val body = """{"recordings":[{"id":"r","title":"T"}]}"""
+            val busyOnce =
+                MusicBrainzClient(
+                    HttpsClient(
+                        { request ->
+                            asked += request
+                            HttpResponse(answers.removeAt(0), ByteArrayInputStream(body.toByteArray()))
+                        },
+                        "WUZZZIK/test",
+                        RateLimiter(emptyMap(), { 0 }, {}),
+                        dispatchers,
+                    ),
+                )
+
+            assertTrue(busyOnce.searchRecordings("A", "T") is OnlineLookup.Found)
+            assertEquals(2, asked.size)
+        }
+
+    @Test
+    fun `a server busy twice is a failure`() =
+        runTest {
+            assertEquals(OnlineLookup.Failed, client(503).searchReleases("A", "B"))
+            assertEquals(2, asked.size)
+        }
+
+    @Test
     fun `the cover is the front picture of 1200 px of the release`() =
         runTest {
             val result = client(200, "JPEG").frontCover("0a1b-2c")
