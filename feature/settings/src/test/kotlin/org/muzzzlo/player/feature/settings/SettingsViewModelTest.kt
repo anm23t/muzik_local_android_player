@@ -20,6 +20,7 @@ import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.LibraryFolder
 import org.muzzzlo.player.core.model.LibraryMaintenance
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.OnlineSource
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.QuarantinedFile
 import org.muzzzlo.player.core.model.ReplayGainMode
@@ -36,7 +37,16 @@ import java.lang.reflect.Proxy
 class SettingsViewModelTest {
     private val settings = FakeSettings()
     private val updates = FakeUpdateStore()
-    private val viewModel by lazy { SettingsViewModel(settings, unusedLibrary(), NoMaintenance, updates) }
+    private val onlineSources = FakeOnlineSourceSwitches()
+    private val viewModel by lazy {
+        SettingsViewModel(
+            settings,
+            unusedLibrary(),
+            NoMaintenance,
+            updates,
+            onlineSources,
+        )
+    }
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -48,11 +58,11 @@ class SettingsViewModelTest {
     fun `the update switch follows the saved answer and saves a change`() {
         assertEquals(false, viewModel.state.value.checkUpdates)
 
-        viewModel.onCheckUpdatesChanged(true)
+        viewModel.network.onCheckUpdatesChanged(true)
         assertEquals(true, updates.current.value.enabled)
         assertEquals(true, viewModel.state.value.checkUpdates)
 
-        viewModel.onCheckUpdatesChanged(false)
+        viewModel.network.onCheckUpdatesChanged(false)
         assertEquals(false, updates.current.value.enabled)
         assertEquals(false, viewModel.state.value.checkUpdates)
     }
@@ -76,6 +86,15 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a network switch turns its source on and off`() {
+        viewModel.network.onOnlineSourceChanged(OnlineSource.MUSICBRAINZ, true)
+        assertEquals(setOf(OnlineSource.MUSICBRAINZ), viewModel.state.value.onlineSources)
+
+        viewModel.network.onOnlineSourceChanged(OnlineSource.MUSICBRAINZ, false)
+        assertEquals(emptySet<OnlineSource>(), viewModel.state.value.onlineSources)
+    }
+
+    @Test
     fun `choosing a font pair saves it and closes the dialog`() {
         viewModel.onDialogRequested(SettingsDialog.Fonts)
         viewModel.ui.onFontPairChosen(FontPair.MONO)
@@ -93,7 +112,7 @@ class SettingsViewModelTest {
                 scans++
                 Unit
             } as LibraryRepository
-        val model = SettingsViewModel(settings, library, NoMaintenance, updates)
+        val model = SettingsViewModel(settings, library, NoMaintenance, updates, onlineSources)
 
         model.librarySettings.onFolderCoversChanged(true)
         assertEquals(true, settings.state.value.folderCovers)

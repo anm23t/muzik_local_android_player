@@ -8,7 +8,8 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Only for the opt-in check for a new release (task 1.1.9); off until the user agrees. -->
+    <!-- Only for the opt-in network services (core:network, decision 019): the check for a new release and
+         the online sources of the "Network" settings; every one is off until the user turns it on. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

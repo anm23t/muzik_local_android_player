@@ -104,7 +104,9 @@
     <string name="settings_percent">%d%%</string>
     <string name="settings_private_mode">Приватный режим</string>
     <string name="settings_private_mode_hint">Пока включён, прослушивания не записываются.</string>
-    <string name="settings_group_updates">Обновления</string>
+    <string name="settings_group_network">Сеть</string>
+    <string name="settings_online_musicbrainz">Теги из MusicBrainz</string>
+    <string name="settings_online_lrclib">Тексты с lrclib.net</string>
     <string name="settings_check_updates">Проверять обновления</string>
     <string name="settings_check_updates_hint">Раз в сутки при запуске приложение спрашивает у GitHub последний релиз и сообщает, если он новее. Ничего не скачивается и не устанавливается. Нужен интернет.</string>
     <string name="update_ask_title">Проверять обновления?</string>

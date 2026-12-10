@@ -24,6 +24,7 @@ include(
     ":core:playback",
     ":core:tags",
     ":core:stats",
+    ":core:network",
     ":core:designsystem",
     ":feature:library",
     ":feature:player",

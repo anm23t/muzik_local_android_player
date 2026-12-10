@@ -13,7 +13,7 @@
         |
   +-----+--------+----------+---------+
   |              |          |         |
-core:playback  core:library core:stats core:tags
+core:playback  core:library core:stats core:tags core:network
   |              |          |         |
   +--------------+----+-----+---------+
                       |
@@ -26,6 +26,7 @@ core:playback  core:library core:stats core:tags
 - `core:model` ни от чего не зависит, это чистый Kotlin.
 - `core:database` зависит только от `core:model`.
 - Остальные `core:*` зависят от `core:model` и `core:database`, но не друг от друга, кроме явно разрешённых связей: `core:library` использует интерфейс чтения тегов из `core:tags`, `core:stats` слушает события из `core:playback` через интерфейс. `feature:tag-editor` берёт из `core:tags` только `TagWritePermission` (системный запрос разрешения на запись, раздел 5).
+- `core:network` (2.8.7, `docs/decisions/019-network-sources.md`) зависит только от `core:model`: общий HTTPS-клиент, частота запросов по сервисам, источники (GitHub, MusicBrainz). Экраны знают о сети только через интерфейсы `core:model` (`ReleaseSource`, источники тегов и текстов, `OnlineSourceSwitches`, `ConsentGate`); модуль подключает `app`.
 - `feature:*` зависят от `core:*` и `core:designsystem`, но не друг от друга. Навигация между ними собирается в `app`.
 - Интерфейсы объявляются в потребляющем модуле или в `core:model`, реализации внедряются через Hilt.
 
@@ -308,6 +309,7 @@ core:playback  core:library core:stats core:tags
 | Интерфейс | Язык (английский, русский, как в системе) | как в системе | 0.5.1 |
 | Интерфейс | Динамический акцент | вкл | 0.5.1 |
 | Интерфейс | Тема: «Window» (рамки) или «Huge» (без рамок, отступ 12 dp) | Window | 1.2.6 |
+| Сеть | Проверка обновлений; теги из MusicBrainz; тексты с lrclib.net. Не в резервной копии, окно согласия у сетевых кнопок (`docs/decisions/019-network-sources.md`) | выкл | 1.1.9, 2.8.7 |
 | Интерфейс | Шрифты: пара заголовков и текста (Classic, Modern, Grotesk, Mono, Monocraft, System), `docs/decisions/017-font-pairs.md` | Classic | 2.8.5 |
 | Интерфейс | Волна вместо полосы прогресса в большом плеере | вкл | 1.2.7 |
 | Интерфейс | Живой фон из цветов обложки (выкл: чёрный фон) | вкл | 2.0.8 |

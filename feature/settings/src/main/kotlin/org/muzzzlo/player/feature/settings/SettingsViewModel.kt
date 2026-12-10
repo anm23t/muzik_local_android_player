@@ -15,6 +15,8 @@ import org.muzzzlo.player.core.model.AppSettings
 import org.muzzzlo.player.core.model.CrossfadeSettings
 import org.muzzzlo.player.core.model.LibraryMaintenance
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.OnlineSource
+import org.muzzzlo.player.core.model.OnlineSourceSwitches
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.ReplayGainMode
 import org.muzzzlo.player.core.model.ReplayGainSettings
@@ -43,12 +45,14 @@ enum class SettingsDialog {
  *
  * @property quarantineCount files waiting in quarantine; shown on the row that opens their list.
  * @property checkUpdates the user agreed to the daily check for a new release (task 1.1.9).
+ * @property onlineSources the online services turned on in "Network" (task 2.8.7).
  */
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val isScanning: Boolean = false,
     val quarantineCount: Int = 0,
     val checkUpdates: Boolean = false,
+    val onlineSources: Set<OnlineSource> = emptySet(),
     val dialog: SettingsDialog? = null,
 )
 
@@ -63,6 +67,7 @@ class SettingsViewModel
         private val library: LibraryRepository,
         private val maintenance: LibraryMaintenance,
         private val updates: UpdateCheckStore,
+        private val onlineSources: OnlineSourceSwitches,
     ) : ViewModel() {
         private val local = MutableStateFlow(SettingsUiState())
         val state: StateFlow<SettingsUiState> = local.asStateFlow()
@@ -73,6 +78,9 @@ class SettingsViewModel
                 save = { action -> viewModelScope.launch { repository.action() } },
                 closeDialog = { local.update { it.copy(dialog = null) } },
             )
+
+        /** The switches of the "Network" group (task 2.8.7). */
+        val network = NetworkSettingsEditor(updates, onlineSources) { action -> viewModelScope.launch { action() } }
 
         /** Changes of the library section that need a scan afterwards. */
         val librarySettings =
@@ -101,11 +109,10 @@ class SettingsViewModel
             viewModelScope.launch {
                 updates.state.collect { state -> local.update { it.copy(checkUpdates = state.enabled == true) } }
             }
+            viewModelScope.launch {
+                onlineSources.enabled.collect { sources -> local.update { it.copy(onlineSources = sources) } }
+            }
             refreshQuarantine()
-        }
-
-        fun onCheckUpdatesChanged(enabled: Boolean) {
-            viewModelScope.launch { updates.setEnabled(enabled) }
         }
 
         fun onDialogRequested(dialog: SettingsDialog) = local.update { it.copy(dialog = dialog) }

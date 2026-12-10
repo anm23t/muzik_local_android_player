@@ -15,6 +15,7 @@
 | `core:tags` | `core/tags/src/main/kotlin/org/muzzzlo/player/core/tags` | чтение и безопасная запись тегов, TagLib через JNI (`core/tags/src/main/cpp`) |
 | `core:playback` | `core/playback/src/main/kotlin/org/muzzzlo/player/core/playback` | сервис, деки, очередь, обработка звука, ALAC (`core/playback/src/main/cpp`) |
 | `core:stats` | `core/stats/src/main/kotlin/org/muzzzlo/player/core/stats` | прослушивания, топы, итоги |
+| `core:network` | `core/network/src/main/kotlin/org/muzzzlo/player/core/network` | HTTPS-клиент, частота запросов, источники в сети (GitHub, MusicBrainz) |
 | `core:designsystem` | `core/designsystem/src/main/kotlin/org/muzzzlo/player/core/designsystem` | `theme`, `component`, `gesture` |
 | `feature:library` | `feature/library/src/main/kotlin/org/muzzzlo/player/feature/library` | главный экран, альбомы, исполнители, треки, поиск, дубли |
 | `feature:player` | `feature/player/src/main/kotlin/org/muzzzlo/player/feature/player` | плеер, очередь, тексты, таймер сна, звук |
@@ -47,7 +48,8 @@
 | Итоги за период и года | model: `PeriodSummary`, `StatsPeriod`; stats: `SummaryCalculator`, `YearHighlightsCalculator`; feature:stats: `SummaryScreen`, `SummarySlides` | `core:stats`, `feature:stats` | ARCHITECTURE 9 |
 | Обложки, акцент, живой фон | library: `DefaultCoverRepository`, `CoverDiskCache`, `AccentPicker`, `BackgroundPalette`, `FolderCovers`; app: `AccentViewModel`, `AppBackground` | `core:library` | DESIGN 4; decisions 010 |
 | Шрифты и пары шрифтов | designsystem: `Type` (`TypefacePair`, `muzzzloTypography`), `Theme`; model: `FontPair`; settings: `FontPairRows` | `core:designsystem`, `feature:settings` | DESIGN 2; decisions 017 |
-| Проверка обновлений (единственная сеть) | settings: `GithubReleaseSource`, `UpdateViewModel`; model: `UpdateCheck` | `feature:settings`, model | ARCHITECTURE 9 |
+| Проверка обновлений | network: `GithubReleaseSource`; settings: `UpdateViewModel`; model: `UpdateCheck` | `feature:settings`, `core:network`, model | ARCHITECTURE 9 |
+| Сеть: клиент, выключатели, согласие | network: `HttpsClient`, `RateLimiter`, `UserAgent`, `NetworkModule`; model: `OnlineSources` (`OnlineSource`, `OnlineSourceSwitches`, `ConsentGate`); settings: `DataStoreOnlineSourceSwitches`, `NetworkRows`, `NetworkSettingsEditor`; designsystem: `NetworkConsentDialog` | `core:network`, model, `feature:settings` | decisions 019 |
 
 ## Точки входа
 
@@ -55,7 +57,7 @@
 |---|---|
 | Приложение и Activity | app: `MuzzzloApp`, `MainActivity` |
 | Навигация и маршруты | app: `MuzzzloNavHost`; анимации переходов `ScreenTransitions` |
-| DI (Hilt) | `di/` или `*Module.kt` в своём модуле: `AppModule`, `DatabaseModule`, `BackupModule`, `LibraryModule`, `PlaybackModule`, `StatsModule`, `TagsModule`, `TagEditorModule`, `SettingsModule` |
+| DI (Hilt) | `di/` или `*Module.kt` в своём модуле: `AppModule`, `WidgetModule`, `NetworkModule`, `DatabaseModule`, `BackupModule`, `LibraryModule`, `PlaybackModule`, `StatsModule`, `TagsModule`, `TagEditorModule`, `SettingsModule` |
 | Сервис воспроизведения | playback: `PlaybackService` (виджет через `WidgetDriver`, восстановление очереди `onPlaybackResumption`) |
 | Сканер | library: `DefaultLibraryRepository` (`scan`), `LibraryIndexer` |
 | Безопасная запись в файл | tags: `SafeTagWriter`, `WriteJournal`, `OriginalFiles`, `TagFileRecovery` |

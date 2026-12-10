@@ -81,6 +81,7 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:library"))
     implementation(project(":core:playback"))
+    implementation(project(":core:network"))
     implementation(project(":core:tags"))
     implementation(project(":core:stats"))
     implementation(project(":core:designsystem"))

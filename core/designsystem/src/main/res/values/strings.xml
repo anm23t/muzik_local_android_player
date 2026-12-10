@@ -60,4 +60,12 @@
         <item quantity="one">%1$d picked</item>
         <item quantity="other">%1$d picked</item>
     </plurals>
+    <string name="network_consent_title">Turn on %1$s?</string>
+    <string name="network_consent_settings">You can turn it off in Settings, Network.</string>
+    <string name="network_consent_enable">Turn on</string>
+    <string name="network_consent_no">Not now</string>
+    <string name="network_musicbrainz" translatable="false">MusicBrainz</string>
+    <string name="network_lrclib" translatable="false">lrclib.net</string>
+    <string name="network_musicbrainz_sends">Only when you press the button, musicbrainz.org and coverartarchive.org get the artist, title, album and length of the track, or the album, its artist and number of tracks. Your files, ratings and listening statistics are never sent.</string>
+    <string name="network_lrclib_sends">Only when you press the button, lrclib.net gets the artist, title, album and length of the track. Your files, ratings and listening statistics are never sent.</string>
 </resources>

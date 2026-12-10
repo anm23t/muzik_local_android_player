@@ -98,7 +98,9 @@
     <string name="settings_percent">%d%%</string>
     <string name="settings_private_mode">Private mode</string>
     <string name="settings_private_mode_hint">Listens are not recorded while it is on.</string>
-    <string name="settings_group_updates">Updates</string>
+    <string name="settings_group_network">Network</string>
+    <string name="settings_online_musicbrainz">Tags from MusicBrainz</string>
+    <string name="settings_online_lrclib">Lyrics from lrclib.net</string>
     <string name="settings_check_updates">Check for updates</string>
     <string name="settings_check_updates_hint">Once a day, when the app starts, it asks GitHub for the latest release and tells you if it is newer. Nothing is downloaded or installed. Needs the internet.</string>
     <string name="update_ask_title">Check for updates?</string>
