@@ -26,7 +26,7 @@ core:playback  core:library core:stats core:tags core:network
 - `core:model` ни от чего не зависит, это чистый Kotlin.
 - `core:database` зависит только от `core:model`.
 - Остальные `core:*` зависят от `core:model` и `core:database`, но не друг от друга, кроме явно разрешённых связей: `core:library` использует интерфейс чтения тегов из `core:tags`, `core:stats` слушает события из `core:playback` через интерфейс. `feature:tag-editor` берёт из `core:tags` только `TagWritePermission` (системный запрос разрешения на запись, раздел 5).
-- `core:network` (2.8.7, `docs/decisions/019-network-sources.md`) зависит только от `core:model`: общий HTTPS-клиент, частота запросов по сервисам, источники (GitHub, MusicBrainz). Экраны знают о сети только через интерфейсы `core:model` (`ReleaseSource`, источники тегов и текстов, `OnlineSourceSwitches`, `ConsentGate`); модуль подключает `app`.
+- `core:network` (2.8.7, `docs/decisions/019-network-sources.md`) зависит только от `core:model`: общий HTTPS-клиент, частота запросов по сервисам, источники (GitHub, MusicBrainz, lrclib.net). Экраны знают о сети только через интерфейсы `core:model` (`ReleaseSource`, источники тегов и текстов, `OnlineSourceSwitches`, `ConsentGate`); модуль подключает `app`.
 - `feature:*` зависят от `core:*` и `core:designsystem`, но не друг от друга. Навигация между ними собирается в `app`.
 - Интерфейсы объявляются в потребляющем модуле или в `core:model`, реализации внедряются через Hilt.
 

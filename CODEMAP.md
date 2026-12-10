@@ -15,7 +15,7 @@
 | `core:tags` | `core/tags/src/main/kotlin/org/muzzzlo/player/core/tags` | чтение и безопасная запись тегов, TagLib через JNI (`core/tags/src/main/cpp`) |
 | `core:playback` | `core/playback/src/main/kotlin/org/muzzzlo/player/core/playback` | сервис, деки, очередь, обработка звука, ALAC (`core/playback/src/main/cpp`) |
 | `core:stats` | `core/stats/src/main/kotlin/org/muzzzlo/player/core/stats` | прослушивания, топы, итоги |
-| `core:network` | `core/network/src/main/kotlin/org/muzzzlo/player/core/network` | HTTPS-клиент, частота запросов, источники в сети (GitHub, MusicBrainz) |
+| `core:network` | `core/network/src/main/kotlin/org/muzzzlo/player/core/network` | HTTPS-клиент, частота запросов, источники в сети (GitHub, MusicBrainz, lrclib.net) |
 | `core:designsystem` | `core/designsystem/src/main/kotlin/org/muzzzlo/player/core/designsystem` | `theme`, `component`, `gesture` |
 | `feature:library` | `feature/library/src/main/kotlin/org/muzzzlo/player/feature/library` | главный экран, альбомы, исполнители, треки, поиск, дубли |
 | `feature:player` | `feature/player/src/main/kotlin/org/muzzzlo/player/feature/player` | плеер, очередь, тексты, таймер сна, звук |
@@ -36,6 +36,7 @@
 | Редактор тегов, пакет, переименование | tag-editor: `TagEditorViewModel`, `BatchTagEditorViewModel`, `AlbumWriter`, `RenameViewModel`, `TagDraft`; model: `TagWriter`, `FileRename` | `feature:tag-editor` | ARCHITECTURE 9 |
 | Теги из MusicBrainz | model: `MusicBrainz` (`MusicBrainzJson`, `MbMatching`, `MusicBrainzSource`, `OnlineLookup`); network: `MusicBrainzClient`; tag-editor: `TrackMusicBrainz`, `MusicBrainzFill`, `MusicBrainzDialogs`; образцы `core/model/src/test/resources/musicbrainz` | model, `core:network`, `feature:tag-editor` | decisions 019 |
 | Теги альбома из MusicBrainz | model: `MusicBrainzAlbum` (`MusicBrainzReleaseJson`, `AlbumMatching`, `AlbumTagEdits`, `MusicBrainzReleases`); network: `MusicBrainzClient`; tag-editor: `AlbumMusicBrainzViewModel`, `AlbumMusicBrainzScreen`, `AlbumWriter` (общий цикл записи с пакетным редактором) | model, `core:network`, `feature:tag-editor` | decisions 019 |
+| Тексты из lrclib.net | model: `Lrclib` (`LrclibJson`, `LyricsChoice`, `OnlineLyricsSource`); network: `LrclibClient`; tag-editor: `LyricsLookup`, `LyricsOnlineViews`, `LyricsFindScreen`, `LyricsBatchScreen` (с их ViewModel); designsystem: `LyricsBatchEntry`, `PickedTracksBar`; player: `EmptyLyrics` | model, `core:network`, `feature:tag-editor`, `feature:player` | decisions 019 |
 | Удаление и переименование файлов | library: `DefaultTrackFileDeletion`, `DefaultTrackFileRenamer`; app: `TrackDeletionViewModel`; model: `TrackDeletion` | `core:library`, app | ARCHITECTURE 5 |
 | Тексты: LRC, TTML, подсветка, синхронизация | model: `LrcParser`, `TtmlParser`, `TtmlWriter`, `Lyrics`; library: `DefaultLyricsRepository`, `DefaultLyricsFileStore`; player: `LyricsViews`; tag-editor: `LyricsSyncScreen` | model, `feature:player` | decisions 016 |
 | Воспроизведение и очередь | playback: `PlaybackService`, `CrossfadePlayer`, `MediaControllerPlayer`, `QueueShuffle`, `PlaybackStateStore`; model: `PlayerController` | `core:playback` | ARCHITECTURE 6; decisions 011 |

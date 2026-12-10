@@ -70,3 +70,31 @@ works offline by default.
 - "Apply" writes through `AlbumWriter`, the write loop of the album editor moved into its own class (one permission
   request, one file at a time through the safe operation, the files written before a failure restored, the cover
   too).
+
+## Lyrics from lrclib.net (2.8.10)
+
+- With artist, album and length known the app asks `/api/get` for the exact recording; when that has nothing, it asks
+  `/api/search` by title and first artist and takes only recordings within ±3 s (`LyricsChoice.best`): synchronised
+  lyrics before plain before "instrumental", then the closest length. `LrclibJson` reads both answers.
+- Lyrics are written into the lyrics tag through the safe operation; no `.lrc` file is created. What the player shows
+  afterwards follows decision 016, so a `.ttml` file next to the track still wins.
+- Tag editor: "Find lyrics online" under the lyrics field; "Use" in the preview fills the field as an unsaved change,
+  and only "Save" writes the file, as with MusicBrainz.
+- Player: the lyrics button now also works for a track without lyrics and opens an empty state with "Find lyrics
+  online"; changing the track still shows the cover. The button opens the screen `lyricsFind/{id}`, whose "Save"
+  writes at once: the preview is the confirmation.
+- Picked tracks: `lyricsBatch/{ids}`. First every track without lyrics is searched, then one permission is asked for
+  exactly the files to write, and they are written one at a time. There is no preview, so only the ±3 s rule decides.
+  A file that fails does not undo the others. "Stop" during the search still writes what was found; during the write
+  it ends it. Three failed requests in a row end the search. The screen waits for "Start" unless the confirmation
+  before writing is switched off in the settings (agent's decision).
+- The selection bar has room for three buttons, so "Rename files" and "Find lyrics" moved behind "More" (agent's
+  decision).
+
+## lrc.red (2.8.11): not used
+
+Checked 2026-12-11. [lrc.red/api](https://lrc.red/api) is free on two conditions: a `User-Agent` naming the app with
+a link **and an email address**, and a link back to lrc.red wherever its data is shown; requests are rate limited, no
+key is needed. No terms of use and no licence of the lyrics were found. Its TTML has the structure of the files of
+Apple Music with the namespace renamed (our reading of the format, not a statement of the site), which suggests the
+service may have no rights to the lyrics. The owner decided not to connect it.
