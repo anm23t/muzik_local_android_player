@@ -20,6 +20,7 @@ internal fun NetworkRows(
         checked = state.checkUpdates,
         onCheckedChange = viewModel.network::onCheckUpdatesChanged,
         secondary = stringResource(R.string.settings_check_updates_hint),
+        secondaryMaxLines = Int.MAX_VALUE,
     )
     OnlineSource.entries.forEach { source ->
         SwitchRow(
@@ -27,6 +28,7 @@ internal fun NetworkRows(
             checked = source in state.onlineSources,
             onCheckedChange = { viewModel.network.onOnlineSourceChanged(source, it) },
             secondary = stringResource(sourceSends(source)),
+            secondaryMaxLines = Int.MAX_VALUE,
         )
     }
 }

@@ -17,7 +17,7 @@ internal fun previewText(text: String): String =
 
 /**
  * The window of "Find lyrics online" in the tag editor (task 2.8.10, without a mockup, agent's version): the
- * messages of the search and the preview with "Use".
+ * messages of the search and the preview, "Use" above it so a long text does not hide the button.
  */
 @Composable
 internal fun LyricsSearchDialog(
@@ -26,10 +26,10 @@ internal fun LyricsSearchDialog(
     onDismiss: () -> Unit,
 ) {
     MuzzzloDialog(title = stringResource(R.string.lyrics_online_title), onDismiss = onDismiss) {
-        LyricsSearchContent(search)
         if (search is LyricsSearch.Found) {
             PillButton(text = stringResource(R.string.lyrics_online_use), onClick = onUse, wide = true)
         }
+        LyricsSearchContent(search)
     }
 }
 

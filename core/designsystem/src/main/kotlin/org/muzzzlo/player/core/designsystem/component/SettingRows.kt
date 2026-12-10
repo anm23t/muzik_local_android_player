@@ -28,11 +28,15 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 
+private const val SECONDARY_LINES = 3
+
 /**
  * Settings row with a switch on the right, built from the unselected sort option (15:124); the switch is
  * the accent when on. Not in the mockup, see DESIGN.md, section 7.
  *
  * @param secondary optional explanation under [text].
+ * @param secondaryMaxLines lines of [secondary] before it is cut; more for a line that must be read whole, such as
+ * what goes out to a network service.
  */
 @Composable
 fun SwitchRow(
@@ -41,6 +45,7 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     secondary: String? = null,
+    secondaryMaxLines: Int = SECONDARY_LINES,
 ) {
     val accent = MuzzzloTheme.accent.accent
     Row(
@@ -54,7 +59,7 @@ fun SwitchRow(
         horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.ContentGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowText(text, secondary, Modifier.weight(1f))
+        RowText(text, secondary, Modifier.weight(1f), secondaryMaxLines)
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -173,6 +178,7 @@ private fun RowText(
     text: String,
     secondary: String?,
     modifier: Modifier,
+    secondaryMaxLines: Int = SECONDARY_LINES,
 ) {
     Column(modifier) {
         Text(
@@ -187,7 +193,7 @@ private fun RowText(
                 text = secondary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MuzzzloColors.TextSecondary,
-                maxLines = 3,
+                maxLines = secondaryMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
