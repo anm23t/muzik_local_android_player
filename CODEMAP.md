@@ -37,6 +37,7 @@
 | Тексты: LRC, TTML, подсветка, синхронизация | model: `LrcParser`, `TtmlParser`, `TtmlWriter`, `Lyrics`; library: `DefaultLyricsRepository`, `DefaultLyricsFileStore`; player: `LyricsViews`; tag-editor: `LyricsSyncScreen` | model, `feature:player` | decisions 016 |
 | Воспроизведение и очередь | playback: `PlaybackService`, `CrossfadePlayer`, `MediaControllerPlayer`, `QueueShuffle`, `PlaybackStateStore`; model: `PlayerController` | `core:playback` | ARCHITECTURE 6; decisions 011 |
 | Звук: ReplayGain, тишина, эквалайзер, строй и скорость | playback: `AudioRenderersFactory`, `ReplayGainAudioProcessor`, `EqualizerAudioProcessor`, `SilenceTrimAudioProcessor`, `SoundParameters` | `core:playback`, model | decisions 014, 015 |
+| Виджет на рабочий стол | model: `NowPlayingWidget` (`WidgetState`, `WidgetStates`, `WidgetLayouts`); playback: `WidgetDriver`, `ResumedQueue`; app: `widget/WidgetViews`, `AppNowPlayingWidget`, `NowPlayingWidgetProvider`; `app/src/main/res/layout/widget_*.xml` | model, `core:playback` | decisions 018 |
 | Экран плеера, жесты, волна | player: `PlayerScreen`, `QueueScreen`, `CoverSwipe`; app: `PlayerSheetState`; designsystem: `WaveformBar`; playback: `WaveformDecoder` | `feature:player` | DESIGN 3; decisions 013 |
 | Плейлисты и M3U | model: `Playlist`, `M3u`, `PlaylistTransfer`; library: `DefaultPlaylistRepository`; database: `PlaylistDao`; playlists: `PlaylistViewModels` | `feature:playlists`, `core:library` | ARCHITECTURE 9 |
 | Сгенерированные плейлисты и микс дня | model: `GeneratedPlaylists`, `DailyMix`, `GeneratedCovers`, `CalendarPeriod`; library: `GeneratedSetBuilder`, `DefaultGeneratedPlaylistRepository` | model, `core:library` | ARCHITECTURE 9; DATABASE: generated_playlist |
@@ -55,7 +56,7 @@
 | Приложение и Activity | app: `MuzzzloApp`, `MainActivity` |
 | Навигация и маршруты | app: `MuzzzloNavHost`; анимации переходов `ScreenTransitions` |
 | DI (Hilt) | `di/` или `*Module.kt` в своём модуле: `AppModule`, `DatabaseModule`, `BackupModule`, `LibraryModule`, `PlaybackModule`, `StatsModule`, `TagsModule`, `TagEditorModule`, `SettingsModule` |
-| Сервис воспроизведения | playback: `PlaybackService` |
+| Сервис воспроизведения | playback: `PlaybackService` (виджет через `WidgetDriver`, восстановление очереди `onPlaybackResumption`) |
 | Сканер | library: `DefaultLibraryRepository` (`scan`), `LibraryIndexer` |
 | Безопасная запись в файл | tags: `SafeTagWriter`, `WriteJournal`, `OriginalFiles`, `TagFileRecovery` |
 | Настройки | model: `AppSettings`; settings: `DataStoreSettingsRepository`, `SettingsScreen`, `SettingsViewModel` |

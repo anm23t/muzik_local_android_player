@@ -2,6 +2,7 @@ package org.muzzzlo.player
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,6 +47,9 @@ class MainActivity : ComponentActivity() {
 
     private var appliedLanguage = AppLanguage.SYSTEM
 
+    /** Counts the requests to open the big player, from a tap on the widget (task 2.8.6). */
+    private var openPlayerRequests by mutableIntStateOf(0)
+
     override fun attachBaseContext(newBase: Context) {
         appliedLanguage = LocaleContext.savedLanguage(newBase)
         super.attachBaseContext(LocaleContext.wrap(newBase, appliedLanguage))
@@ -52,6 +58,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) takeOpenPlayerRequest(intent)
         playerController.connect()
         lifecycleScope.launch {
             // The language applies to the whole activity, so a change restarts it.
@@ -77,12 +84,26 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalCoverLoader provides coverLoader) {
                 MuzzzloTheme(accent, look.frameStyle, look.typefaces) {
                     TrackDeletionHost(deletionViewModel) {
-                        MuzzzloNavHost(backgroundViewModel, lyricsSyncViewModel)
+                        MuzzzloNavHost(backgroundViewModel, lyricsSyncViewModel, openPlayerRequests)
                     }
                     UpdatePrompts()
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeOpenPlayerRequest(intent)
+    }
+
+    private fun takeOpenPlayerRequest(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PLAYER, false) == true) openPlayerRequests++
+    }
+
+    companion object {
+        /** Opens the big player over the screens: a tap on the cover or the title of the widget. */
+        const val EXTRA_OPEN_PLAYER = "org.muzzzlo.player.OPEN_PLAYER"
     }
 }
 

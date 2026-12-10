@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The home screen widget (task 2.8.6). RemoteViews cannot read the Compose tokens, so the colors the layouts need
+  in XML are copies of MuzzzloColors (core:designsystem, Theme.kt); the code sets the rest from the tokens.
+-->
+<resources>
+    <!-- MuzzzloColors.Surface -->
+    <color name="widget_surface">#FF0B0B0B</color>
+    <!-- MuzzzloColors.Outline -->
+    <color name="widget_outline">#FF1F1F1F</color>
+    <!-- DefaultAccent: the progress bar before Android 12, where its color cannot be set from code -->
+    <color name="widget_accent_default">#FFCD253E</color>
+    <dimen name="widget_radius">16dp</dimen>
+    <dimen name="widget_cover_radius">8dp</dimen>
+</resources>

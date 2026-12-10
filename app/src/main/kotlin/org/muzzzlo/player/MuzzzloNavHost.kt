@@ -149,6 +149,7 @@ private fun NavHostController.goHome() {
 fun MuzzzloNavHost(
     backgroundViewModel: LiveBackgroundViewModel,
     lyricsSyncViewModel: LyricsSyncEntryViewModel,
+    openPlayerRequests: Int = 0,
 ) {
     val navController = rememberNavController()
     val background by backgroundViewModel.state.collectAsStateWithLifecycle()
@@ -163,6 +164,8 @@ fun MuzzzloNavHost(
     val openSummary: (String) -> Unit = { navController.navigate("summary/${Uri.encode(it)}") }
     val sheetScope = rememberCoroutineScope()
     val sheet = remember { PlayerSheetState(sheetScope) }
+    // A tap on the widget (task 2.8.6); 0 is the start, not a request.
+    LaunchedEffect(openPlayerRequests) { if (openPlayerRequests > 0) sheet.open() }
     // The screen the player was raised over, when the player sent the user to another screen: coming
     // back to it raises the player again. `left` turns true once another screen has been shown.
     var parked by remember { mutableStateOf<ParkedPlayer?>(null) }

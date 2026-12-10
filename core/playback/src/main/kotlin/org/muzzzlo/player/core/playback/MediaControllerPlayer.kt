@@ -109,7 +109,7 @@ internal class MediaControllerPlayer
             restoreIfStillEmpty(
                 isEmpty = { player.mediaItemCount == 0 },
                 load = { loadSavedQueue(store, library) },
-                apply = { (saved, tracks) -> applySavedQueue(player, saved, tracks) },
+                apply = { applySavedQueue(player, it) },
             )
             // Lost while restoring: the next connection restores again.
             if (connection.current !== player) return
@@ -119,15 +119,13 @@ internal class MediaControllerPlayer
 
         private fun applySavedQueue(
             player: Player,
-            saved: SavedPlayback,
-            tracks: List<Track>,
+            queue: ResumedQueue,
         ) {
-            val index = restoredIndex(saved, tracks.map { it.id })
             // The saved queue is already in play order; with the original order known, nothing is reshuffled.
-            originalIds = saved.originalIds?.takeIf { saved.shuffleEnabled }
-            player.shuffleModeEnabled = saved.shuffleEnabled
-            player.repeatMode = saved.repeatMode.toPlayerMode()
-            player.setMediaItems(tracks.map(Track::toMediaItem), index ?: 0, if (index != null) saved.positionMs else 0)
+            originalIds = queue.originalIds
+            player.shuffleModeEnabled = queue.shuffleEnabled
+            player.repeatMode = queue.repeatMode.toPlayerMode()
+            player.setMediaItems(queue.tracks.map(Track::toMediaItem), queue.startIndex, queue.startPositionMs)
             player.prepare()
         }
 
@@ -349,14 +347,13 @@ private fun buildController(
     future.addListener({ onResult(runCatching { future.get() }) }, Runnable::run)
 }
 
-/** The saved playback with the tracks that still exist; null when there is nothing to restore. */
-private suspend fun loadSavedQueue(
+/** The saved queue with the tracks still in the library, ready to resume; null when there is none. */
+internal suspend fun loadSavedQueue(
     store: PlaybackStateStore,
     library: LibraryRepository,
-): Pair<SavedPlayback, List<Track>>? {
+): ResumedQueue? {
     val saved = store.load() ?: return null
-    val tracks = library.tracksByIds(saved.trackIds)
-    return if (tracks.isEmpty()) null else saved to tracks
+    return resumedQueue(saved, library.tracksByIds(saved.trackIds))
 }
 
 /**
@@ -420,7 +417,7 @@ private fun Int.toRepeatMode() =
         else -> RepeatMode.OFF
     }
 
-private fun RepeatMode.toPlayerMode() =
+internal fun RepeatMode.toPlayerMode() =
     when (this) {
         RepeatMode.ALL -> Player.REPEAT_MODE_ALL
         RepeatMode.ONE -> Player.REPEAT_MODE_ONE

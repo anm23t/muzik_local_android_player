@@ -214,6 +214,8 @@ core:playback  core:library core:stats core:tags
 - Экспорт и импорт вручную: раздел «Data» настроек, файл выбирается системным окном (`CreateDocument`, `OpenDocument`), текст читает и пишет `BackupFiles`. Отдельно экспорт истории в CSV (`ListenCsv`, RFC 4180, время ISO 8601 UTC, исполнители через `; `; ячейка, начинающаяся с `=`, `+`, `-`, `@`, получает `'` в начале, чтобы таблица не считала её формулой).
 - Автокопия (0.6.4): раз в неделю WorkManager (`WorkManagerAutoBackupScheduler`, условие «батарея не разряжена», уникальная периодическая работа) запускает `AutoBackupWorker`, он пишет `muzzzlo-auto-ГГГГ-ММ-ДД.json` в папку, выбранную пользователем (`OpenDocumentTree` с постоянным правом, запись через `DocumentsContract` без доп. библиотек, `BackupFolder`). Остаются 5 последних копий, удаляются только файлы с таким именем (`AutoBackupFiles`). Результат попытки (время, неудача) виден в настройках; ошибка не повторяется, следующая попытка через неделю. «Сделать копию сейчас» запускает ту же работу один раз. Состояние лежит в DataStore (`DataStoreAutoBackupRepository`).
 
+Виджет на рабочий стол (2.8.6, `docs/decisions/018-widget.md`): `PlaybackService` через `WidgetDriver` перерисовывает виджет при смене трека, паузе, перемотке и смене настройки акцента, без таймеров; интерфейс `NowPlayingWidget` из `core:model` реализован в `app` (`RemoteViews`, раскладки 4×1 и 4×2). Кнопки виджета шлют сервису `ACTION_MEDIA_BUTTON`; команда «играть» при пустом плеере восстанавливает сохранённую очередь (`onPlaybackResumption`, `ResumedQueue`).
+
 ## 9. Интерфейс
 
 - Один `Activity`, навигация Compose Navigation, состояние экранов в ViewModel (`StateFlow`).

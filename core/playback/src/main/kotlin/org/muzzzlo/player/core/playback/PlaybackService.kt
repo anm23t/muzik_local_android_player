@@ -9,7 +9,10 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import androidx.media3.session.MediaSessionService
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +23,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.muzzzlo.player.core.model.AccentRepository
+import org.muzzzlo.player.core.model.CoverRepository
+import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.ListenRecorder
+import org.muzzzlo.player.core.model.NowPlayingWidget
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SleepTimer
@@ -28,7 +35,8 @@ import javax.inject.Inject
 
 /**
  * Owns the player and the media session. The player is a [CrossfadePlayer] over two ExoPlayers; Media3 provides the
- * notification, lock screen controls and headset buttons.
+ * notification, lock screen controls and headset buttons. The home screen widget follows the player through
+ * [WidgetDriver] (task 2.8.6); a play command with an empty player resumes the saved queue.
  */
 @AndroidEntryPoint
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -39,10 +47,21 @@ class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var sleepTimer: SleepTimer
 
+    @Inject lateinit var widget: NowPlayingWidget
+
+    @Inject lateinit var accents: AccentRepository
+
+    @Inject lateinit var covers: CoverRepository
+
+    @Inject lateinit var library: LibraryRepository
+
+    @Inject internal lateinit var playbackStore: PlaybackStateStore
+
     private var session: MediaSession? = null
     private var headsetResumer: HeadsetResumer? = null
     private var listenTracker: ListenTracker? = null
     private var sleepTimerDriver: SleepTimerDriver? = null
+    private var widgetDriver: WidgetDriver? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -98,7 +117,9 @@ class PlaybackService : MediaSessionService() {
                 applyBehavior(it, player, renderers, resumer)
             }
         }
-        session = MediaSession.Builder(this, player).build()
+        session = MediaSession.Builder(this, player).setCallback(ResumingCallback(player)).build()
+        val mainScope = CoroutineScope(scope.coroutineContext + Dispatchers.Main)
+        widgetDriver = WidgetDriver(player, settings, accents, covers, widget, mainScope).also(WidgetDriver::start)
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) },
         )
@@ -140,7 +161,42 @@ class PlaybackService : MediaSessionService() {
         if (player == null || !player.playWhenReady || player.mediaItemCount == 0) stopSelf()
     }
 
+    /**
+     * Resumes the saved queue when a play command finds the player empty: the play button of the widget or a headset
+     * after the process was killed (task 2.8.6). The app restores the queue itself when it connects
+     * ([MediaControllerPlayer]); then the player is not empty and this is not asked.
+     */
+    private inner class ResumingCallback(
+        private val player: CrossfadePlayer,
+    ) : MediaSession.Callback {
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ): ListenableFuture<MediaItemsWithStartPosition> {
+            val future = SettableFuture.create<MediaItemsWithStartPosition>()
+            scope.launch(Dispatchers.Main) {
+                val queue = runCatching { loadSavedQueue(playbackStore, library) }.getOrNull()
+                if (queue == null) {
+                    future.setException(UnsupportedOperationException("No saved queue"))
+                    return@launch
+                }
+                player.shuffleModeEnabled = queue.shuffleEnabled
+                player.repeatMode = queue.repeatMode.toPlayerMode()
+                future.set(
+                    MediaItemsWithStartPosition(
+                        queue.tracks.map { it.toMediaItem() },
+                        queue.startIndex,
+                        queue.startPositionMs,
+                    ),
+                )
+            }
+            return future
+        }
+    }
+
     override fun onDestroy() {
+        widgetDriver?.stop()
+        widgetDriver = null
         listenTracker?.stop()
         listenTracker = null
         sleepTimerDriver?.stop()
