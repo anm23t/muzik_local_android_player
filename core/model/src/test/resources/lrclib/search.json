@@ -1,0 +1,6 @@
+[
+ {"id":2,"trackName":"Harbour","artistName":"Ada Lane","albumName":"Low Tide (Live)","duration":260,"instrumental":false,"plainLyrics":"Live words","syncedLyrics":"[00:01.00] Live words"},
+ {"id":3,"trackName":"Harbour","artistName":"Ada Lane","albumName":"Singles","duration":201,"instrumental":false,"plainLyrics":"Plain words only","syncedLyrics":null},
+ {"id":4,"trackName":"Harbour","artistName":"Ada Lane","albumName":"Low Tide","duration":203,"instrumental":false,"plainLyrics":"Timed words","syncedLyrics":"[00:02.00] Timed words"},
+ {"id":5,"trackName":"Harbour","artistName":"Ada Lane","albumName":null,"duration":200,"instrumental":true,"plainLyrics":null,"syncedLyrics":null}
+]
