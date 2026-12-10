@@ -32,6 +32,7 @@ The screenshots use made-up test tracks with generated covers.
 - **Sound**: tuning from 415 to 466 Hz (432 Hz is one tap away), speed from 0.5× to 2.0×, the Nightcore and Slowed
   presets with the pitch shift shown in semitones.
 - Waveform instead of a progress bar; the accent color and the live background follow the playing cover.
+- A home screen widget in two sizes, six font pairs to choose from.
 
 **Lyrics**
 - From the lyrics tag, or from an `.lrc` / `.ttml` file next to the track. The most detailed one wins: TTML, then LRC
@@ -45,6 +46,8 @@ The screenshots use made-up test tracks with generated covers.
 - Several artists per track: split by `;` (or `,`), merged and renamed artist profiles, names with a comma remembered
   as one artist, a check for similar spellings.
 - Batch editing of several tracks or a whole album, renaming files by a template such as `{track} - {title}`.
+- Tags and covers from MusicBrainz for a track or an album, lyrics from lrclib.net. Both are off until you turn
+  them on.
 
 **Playlists and statistics**
 - Your playlists, smart playlists with rules, M3U/M3U8 import and export, "Favorites" and "Top songs".
@@ -102,8 +105,10 @@ Some actions have no button of their own. Here is where they hide.
    manager); allow it for this one install.
 3. Open WUZZZIK and grant access to audio files.
 
-Requires Android 8.0 (API 26) or newer. The app asks once whether it may check GitHub for a new release; that check is
-its only network request.
+Requires Android 8.0 (API 26) or newer. The app works offline. It asks once whether it may check GitHub for a new
+release. MusicBrainz and lrclib.net are off until you turn them on in Settings → Network; then only the names and the
+length of the track or album are sent, and only when you press a button. Files, ratings and statistics never leave the
+phone.
 
 ## Building
 
