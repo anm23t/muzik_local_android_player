@@ -1,16 +1,21 @@
 package org.muzzzlo.player.feature.library
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.muzzzlo.player.core.designsystem.component.AlbumRow
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
+import org.muzzzlo.player.core.designsystem.component.SectionTitle
+import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.model.Album
 import org.muzzzlo.player.core.model.HoursMinutes
 
@@ -35,20 +40,35 @@ fun AlbumListScreen(
         label = { it.label },
         onSortChosen = viewModel::onSortChosen,
         onBack = onBack,
-        isEmpty = state.isLoaded && state.albums.isEmpty(),
+        isEmpty = state.isLoaded && state.albums.isEmpty() && state.singles.isEmpty(),
         miniPlayer = miniPlayer,
         modifier = modifier,
     ) {
-        items(state.albums, key = { it.id }) { album ->
-            AlbumRow(
-                title = album.title,
-                subtitle = albumSubtitle(album),
-                onClick = { onOpenAlbum(album.id) },
-                ratingTenths = album.ratingTenths,
-                cover = { CoverImage(CoverSource.Album(album.id), it) },
-            )
+        albumRows(state.albums, onOpenAlbum)
+        if (state.singles.isNotEmpty()) {
+            item(key = SINGLES_TITLE_KEY) {
+                // The gap parts the sections; the page title already stands over a page of singles only.
+                val gap = if (state.albums.isEmpty()) 0.dp else MuzzzloDimens.SectionGap
+                SectionTitle(stringResource(R.string.artist_singles), Modifier.padding(top = gap))
+            }
+            albumRows(state.singles, onOpenAlbum)
         }
     }
+}
+
+private const val SINGLES_TITLE_KEY = "singles"
+
+private fun LazyListScope.albumRows(
+    albums: List<Album>,
+    onOpenAlbum: (Long) -> Unit,
+) = items(albums, key = { it.id }) { album ->
+    AlbumRow(
+        title = album.title,
+        subtitle = albumSubtitle(album),
+        onClick = { onOpenAlbum(album.id) },
+        ratingTenths = album.ratingTenths,
+        cover = { CoverImage(CoverSource.Album(album.id), it) },
+    )
 }
 
 private val AlbumSortField.label: Int

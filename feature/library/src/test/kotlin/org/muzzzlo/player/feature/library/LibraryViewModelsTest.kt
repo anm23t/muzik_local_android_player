@@ -58,8 +58,8 @@ import java.time.ZoneOffset
 class LibraryViewModelsTest {
     private val first = Track(1, "content://1", "First", listOf("A"), 10, "Album", 1_000, 1)
     private val second = Track(2, "content://2", "Second", listOf("A", "B"), 10, "Album", 1_000, 2)
-    private val album = Album(10, "Album", listOf("A"), 2010, 2, 100)
-    private val older = Album(11, "Older", listOf("C"), 1999, 1, 50)
+    private val album = Album(10, "Album", listOf("A"), 2010, 12, 100)
+    private val older = Album(11, "Older", listOf("C"), 1999, 10, 50)
 
     private val topSecond = TopTrack(2, "Second", listOf("A", "B"), 4, 400)
     private val topFirst = TopTrack(1, "First", listOf("A"), 3, 300)
@@ -239,7 +239,7 @@ class LibraryViewModelsTest {
     fun `the album list sorted by rating keeps albums without a rating last`() =
         runTest {
             val middle = album.copy(ratingTenths = 60)
-            val best = Album(12, "Best", listOf("C"), 2001, 1, 60, ratingTenths = 85)
+            val best = Album(12, "Best", listOf("C"), 2001, 9, 60, ratingTenths = 85)
             val lib = FakeLibrary(emptyList(), listOf(middle, older, best), emptyList())
             val viewModel = AlbumListViewModel(lib, FakeSortSettings())
             subscribe(viewModel.state)
@@ -249,6 +249,24 @@ class LibraryViewModelsTest {
 
             viewModel.onSortChosen(AlbumSortField.Rating)
             assertEquals(listOf(middle, best, older), viewModel.state.value.albums)
+        }
+
+    @Test
+    fun `the album list keeps releases of three tracks and fewer apart, sorted the same way`() =
+        runTest {
+            val late = Album(12, "Late single", listOf("C"), 2020, 1, 60)
+            val early = Album(13, "Early EP", listOf("C"), 2001, 3, 60)
+            val lib = FakeLibrary(emptyList(), listOf(album, late, older, early), emptyList())
+            val viewModel = AlbumListViewModel(lib, FakeSortSettings())
+            subscribe(viewModel.state)
+            assertEquals(listOf(album, older), viewModel.state.value.albums)
+            assertEquals(listOf(early, late), viewModel.state.value.singles)
+
+            viewModel.onSortChosen(AlbumSortField.Year)
+            viewModel.onSortChosen(AlbumSortField.Year)
+
+            assertEquals(listOf(album, older), viewModel.state.value.albums)
+            assertEquals(listOf(late, early), viewModel.state.value.singles)
         }
 
     @Test

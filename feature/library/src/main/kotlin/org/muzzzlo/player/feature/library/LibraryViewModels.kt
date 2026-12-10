@@ -167,9 +167,10 @@ private fun shownSummaries(
     }
 }
 
-/** What the album list renders: albums already in the chosen order. */
+/** What the album list renders: albums and, below them, [singles], both already in the chosen order. */
 data class AlbumListUiState(
     val albums: List<Album> = emptyList(),
+    val singles: List<Album> = emptyList(),
     val sort: AlbumSort = DefaultAlbumSort,
     val isLoaded: Boolean = false,
 )
@@ -186,7 +187,8 @@ class AlbumListViewModel
 
         val state: StateFlow<AlbumListUiState> =
             combine(library.observeAlbums(), sort.sort) { albums, sort ->
-                AlbumListUiState(albums.sortedBy(sort), sort, isLoaded = true)
+                val sections = albums.sortedBy(sort).sections()
+                AlbumListUiState(sections.albums, sections.singles, sort, isLoaded = true)
             }.stateIn(this, AlbumListUiState())
 
         /** A sort option was tapped: the list follows at once, a second tap flips the direction. */

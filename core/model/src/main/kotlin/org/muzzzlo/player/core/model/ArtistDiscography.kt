@@ -14,4 +14,9 @@ data class ArtistDiscography(
     val appearsOn: List<Album> = emptyList(),
 ) {
     val isEmpty: Boolean get() = albums.isEmpty() && singles.isEmpty() && appearsOn.isEmpty()
+
+    companion object {
+        /** A release with at most this many tracks is a single, on the artist card and on the "Albums" page. */
+        const val SINGLE_MAX_TRACKS = 3
+    }
 }

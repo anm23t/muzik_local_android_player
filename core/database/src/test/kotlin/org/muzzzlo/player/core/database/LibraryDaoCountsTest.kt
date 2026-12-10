@@ -16,9 +16,9 @@ import org.muzzzlo.player.core.database.entity.TrackArtistEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
 import org.robolectric.RobolectricTestRunner
 
-/** The sums the ratings of albums and artists are counted from (tasks 2.0.3 and 2.8.2). */
+/** The counts and sums of albums and artists: ratings (tasks 2.0.3 and 2.8.2) and track counts (2.8.4). */
 @RunWith(RobolectricTestRunner::class)
-class LibraryDaoRatingTest {
+class LibraryDaoCountsTest {
     private lateinit var db: MuzzzloDatabase
     private lateinit var dao: LibraryDao
 
@@ -39,6 +39,7 @@ class LibraryDaoRatingTest {
         number: Int? = null,
         isMissing: Boolean = false,
         rating: Int? = null,
+        trackTotal: Int? = null,
     ) = TrackEntity(
         mediaStoreId = null,
         uri = uri,
@@ -48,7 +49,7 @@ class LibraryDaoRatingTest {
         albumId = albumId,
         trackNumber = number,
         discNumber = null,
-        trackTotal = null,
+        trackTotal = trackTotal,
         discTotal = null,
         durationMs = 1000,
         isMissing = isMissing,
@@ -121,5 +122,15 @@ class LibraryDaoRatingTest {
 
             assertEquals(0, row.ratedCount)
             assertEquals(0L, row.ratingSum)
+        }
+
+    @Test
+    fun `album track count is the files that are there, not the total of the tag`() =
+        runBlocking {
+            val album = dao.insertAlbum(AlbumEntity(title = "Album", titleKey = "album"))
+            dao.insertTrack(track("u1", "One", album, 1, trackTotal = 12))
+            dao.insertTrack(track("u2", "Gone", album, 2, isMissing = true, trackTotal = 12))
+
+            assertEquals(1, dao.observeAlbums().first().single().trackCount)
         }
 }
