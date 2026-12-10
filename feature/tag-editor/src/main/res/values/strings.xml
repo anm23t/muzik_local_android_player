@@ -168,4 +168,31 @@
         <item quantity="one">%d track</item>
         <item quantity="other">%d tracks</item>
     </plurals>
+    <string name="tag_editor_lyrics_find">Find lyrics online</string>
+    <string name="lyrics_online_title">Lyrics from lrclib.net</string>
+    <string name="lyrics_online_searching">Searching…</string>
+    <string name="lyrics_online_nothing">lrclib.net has no lyrics for this track.</string>
+    <string name="lyrics_online_instrumental">lrclib.net marks this track as instrumental: it has no words.</string>
+    <string name="lyrics_online_failed">The search failed. Check the connection and try again.</string>
+    <string name="lyrics_online_synced">Synchronised lyrics</string>
+    <string name="lyrics_online_plain">Lyrics without times</string>
+    <string name="lyrics_online_use">Use</string>
+    <string name="lyrics_online_retry">Try again</string>
+    <string name="lyrics_batch_title">Find lyrics</string>
+    <plurals name="lyrics_batch_confirm">
+        <item quantity="one">Search lrclib.net for the lyrics of %d track and write what is found into its file. A track with lyrics is skipped.</item>
+        <item quantity="other">Search lrclib.net for the lyrics of %d tracks and write what is found into the files. Tracks with lyrics are skipped.</item>
+    </plurals>
+    <string name="lyrics_batch_start">Start</string>
+    <string name="lyrics_batch_searching">Searching: %1$d of %2$d</string>
+    <string name="lyrics_batch_writing">Writing: %1$d of %2$d</string>
+    <string name="lyrics_batch_stop">Stop</string>
+    <string name="lyrics_batch_stopping">Stopping after the current track…</string>
+    <string name="lyrics_batch_stopped">Stopped before the end.</string>
+    <string name="lyrics_batch_result">Found %1$d of %2$d.</string>
+    <string name="lyrics_batch_skipped">Skipped, already with lyrics: %1$d.</string>
+    <string name="lyrics_batch_network">The search ended early: lrclib.net did not answer. Check the connection.</string>
+    <string name="lyrics_batch_permission">The app was not allowed to change the files.</string>
+    <string name="lyrics_batch_not_written">Could not be written:\n%1$s</string>
+    <string name="lyrics_batch_done">Done</string>
 </resources>

@@ -96,7 +96,7 @@ fun TagEditorScreen(
                         canUndo = state.canUndoMusicBrainz,
                         lookup = viewModel.musicBrainz,
                     )
-                    TagFields(draft, state.errors, viewModel::onDraftChange)
+                    TagFields(draft, state.errors, viewModel::onDraftChange, viewModel::onFindLyrics)
                 }
                 PillButton(
                     text = stringResource(if (state.writing) R.string.tag_editor_saving else R.string.tag_editor_save),
@@ -113,14 +113,15 @@ fun TagEditorScreen(
     }
 }
 
-/** The windows over the editor: consent, MusicBrainz, confirmation, cover menu and problems. */
+/** The windows over the editor: consent, MusicBrainz, lyrics, confirmation, cover menu and problems. */
 @Composable
 private fun EditorDialogs(
     state: TagEditorState,
     viewModel: TagEditorViewModel,
     pickCover: () -> Unit,
 ) {
-    state.consent?.let { OnlineConsent(it, viewModel.musicBrainz::onConsent) }
+    state.consent?.let { OnlineConsent(it, viewModel::onConsent) }
+    state.lyricsSearch?.let { LyricsSearchDialog(it, viewModel::onUseLyrics, viewModel::onDismissLyrics) }
     state.musicBrainz?.let { MusicBrainzDialog(it, viewModel.musicBrainz) }
     when (val dialog = state.dialog) {
         null -> Unit
@@ -231,6 +232,7 @@ private fun TagFields(
     draft: TagDraft,
     errors: Map<TagField, FieldError>,
     onChange: (TagDraft) -> Unit,
+    onFindLyrics: () -> Unit,
 ) {
     TagTextField(stringResource(R.string.tag_editor_field_title), draft.title, { onChange(draft.copy(title = it)) })
     ValueListField(
@@ -290,6 +292,12 @@ private fun TagFields(
         value = draft.lyrics,
         onValueChange = { onChange(draft.copy(lyrics = it)) },
         singleLine = false,
+    )
+    PillButton(
+        text = stringResource(R.string.tag_editor_lyrics_find),
+        onClick = onFindLyrics,
+        icon = DesignR.drawable.ic_search,
+        enabled = draft.title.isNotBlank(),
     )
 }
 

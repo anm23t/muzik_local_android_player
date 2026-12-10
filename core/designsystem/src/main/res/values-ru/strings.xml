@@ -67,4 +67,6 @@
     <string name="network_consent_no">Не сейчас</string>
     <string name="network_musicbrainz_sends">Только по нажатию кнопки musicbrainz.org и coverartarchive.org получают исполнителя, название, альбом и длительность трека или альбом, его исполнителя и число треков. Файлы, оценки и статистика прослушиваний не отправляются никогда.</string>
     <string name="network_lrclib_sends">Только по нажатию кнопки lrclib.net получает исполнителя, название, альбом и длительность трека. Файлы, оценки и статистика прослушиваний не отправляются никогда.</string>
+    <string name="selection_find_lyrics">Найти тексты в сети</string>
+    <string name="selection_more">Ещё</string>
 </resources>

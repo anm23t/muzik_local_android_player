@@ -29,7 +29,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.CancellationException
 import org.muzzzlo.player.core.designsystem.component.LocalLiveBackground
+import org.muzzzlo.player.core.designsystem.component.LocalLyricsBatch
 import org.muzzzlo.player.core.designsystem.component.LocalLyricsSync
+import org.muzzzlo.player.core.designsystem.component.LyricsBatchEntry
 import org.muzzzlo.player.core.designsystem.component.LyricsSyncEntry
 import org.muzzzlo.player.feature.library.ALBUM_ID_ARG
 import org.muzzzlo.player.feature.library.ARTIST_ID_ARG
@@ -70,6 +72,8 @@ import org.muzzzlo.player.feature.tageditor.ArtistProfileScreen
 import org.muzzzlo.player.feature.tageditor.BATCH_ALBUM_ID_ARG
 import org.muzzzlo.player.feature.tageditor.BATCH_TRACK_IDS_ARG
 import org.muzzzlo.player.feature.tageditor.BatchTagEditorScreen
+import org.muzzzlo.player.feature.tageditor.LyricsBatchScreen
+import org.muzzzlo.player.feature.tageditor.LyricsFindScreen
 import org.muzzzlo.player.feature.tageditor.LyricsSyncScreen
 import org.muzzzlo.player.feature.tageditor.PROFILE_ARTIST_ID_ARG
 import org.muzzzlo.player.feature.tageditor.RENAME_TRACK_IDS_ARG
@@ -106,6 +110,8 @@ private const val ROUTE_SMART_PLAYLIST = "smart/{$SMART_PLAYLIST_ID_ARG}"
 private const val ROUTE_SMART_EDITOR = "smartEditor/{$SMART_PLAYLIST_ID_ARG}"
 private const val ROUTE_TAG_EDITOR = "tagEditor/{$TRACK_ID_ARG}"
 private const val ROUTE_LYRICS_SYNC = "lyricsSync/{$TRACK_ID_ARG}"
+private const val ROUTE_LYRICS_FIND = "lyricsFind/{$TRACK_ID_ARG}"
+private const val ROUTE_LYRICS_BATCH = "lyricsBatch/{$BATCH_TRACK_IDS_ARG}"
 private const val ROUTE_BATCH_TAG_EDITOR = "tagEditorAlbum/{$BATCH_ALBUM_ID_ARG}"
 private const val ROUTE_TRACKS_TAG_EDITOR = "tagEditorTracks/{$BATCH_TRACK_IDS_ARG}"
 private const val ROUTE_RENAME = "renameFiles/{$RENAME_TRACK_IDS_ARG}"
@@ -222,6 +228,8 @@ fun MuzzzloNavHost(
         LocalLiveBackground provides true,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
         LocalLyricsSync provides lyricsSync,
+        LocalLyricsBatch provides
+            LyricsBatchEntry { navController.navigate("lyricsBatch/${trackIdsArgument(it)}") },
     ) {
         Box(Modifier.fillMaxSize().onSizeChanged { sheet.heightPx = it.height.toFloat() }) {
             AppBackgroundLayer(
@@ -461,6 +469,18 @@ fun MuzzzloNavHost(
                     LyricsSyncScreen(onClose = { navController.popBackStack() })
                 }
                 composable(
+                    ROUTE_LYRICS_FIND,
+                    arguments = listOf(navArgument(TRACK_ID_ARG) { type = NavType.LongType }),
+                ) {
+                    LyricsFindScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
+                    ROUTE_LYRICS_BATCH,
+                    arguments = listOf(navArgument(BATCH_TRACK_IDS_ARG) { type = NavType.StringType }),
+                ) {
+                    LyricsBatchScreen(onClose = { navController.popBackStack() })
+                }
+                composable(
                     ROUTE_RENAME,
                     arguments = listOf(navArgument(RENAME_TRACK_IDS_ARG) { type = NavType.StringType }),
                 ) {
@@ -552,6 +572,7 @@ private fun PlayerLayer(
             onOpenAlbum = { fromPlayer(albumRoute(it)) },
             onHome = goHome,
             onEditTags = { fromPlayer(tagEditorRoute(it)) },
+            onFindLyrics = { fromPlayer("lyricsFind/$it") },
             onSheetDrag = sheet::dragBy,
             onSheetRelease = sheet::release,
         )

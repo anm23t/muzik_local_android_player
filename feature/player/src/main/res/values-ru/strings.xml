@@ -45,4 +45,6 @@
     <string name="sound_reset_speed">Вернуть 1.0×</string>
     <string name="sound_preset_nightcore">Nightcore</string>
     <string name="sound_preset_slowed">Slowed</string>
+    <string name="player_no_lyrics">У этого трека нет текста.</string>
+    <string name="player_find_lyrics">Найти текст в сети</string>
 </resources>

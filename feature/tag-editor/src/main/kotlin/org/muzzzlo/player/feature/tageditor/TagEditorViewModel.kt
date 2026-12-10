@@ -14,7 +14,9 @@ import org.muzzzlo.player.core.model.ConsentGate
 import org.muzzzlo.player.core.model.CoverEdit
 import org.muzzzlo.player.core.model.EmbeddedPicture
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.LyricsQuery
 import org.muzzzlo.player.core.model.MusicBrainzSource
+import org.muzzzlo.player.core.model.OnlineLyricsSource
 import org.muzzzlo.player.core.model.OnlineSource
 import org.muzzzlo.player.core.model.OnlineSourceSwitches
 import org.muzzzlo.player.core.model.SettingsRepository
@@ -74,6 +76,7 @@ sealed interface EditorDialog {
  * @property musicBrainz the window of "Find in MusicBrainz" (task 2.8.8).
  * @property consent the network source the consent window asks about.
  * @property canUndoMusicBrainz a MusicBrainz candidate filled the draft and can be taken back.
+ * @property lyricsSearch the window of "Find lyrics online" (task 2.8.10).
  */
 data class TagEditorState(
     val trackTitle: String = "",
@@ -90,6 +93,7 @@ data class TagEditorState(
     val musicBrainz: MbSearch? = null,
     val consent: OnlineSource? = null,
     val canUndoMusicBrainz: Boolean = false,
+    val lyricsSearch: LyricsSearch? = null,
 ) {
     val isLoading: Boolean get() = draft == null && loadError == null
 
@@ -103,6 +107,7 @@ data class TagEditorState(
  * by the screen and retried once the user allows it.
  */
 @HiltViewModel
+@Suppress("LongParameterList") // Injected by Hilt; each is one source of the editor.
 class TagEditorViewModel
     @Inject
     constructor(
@@ -112,6 +117,7 @@ class TagEditorViewModel
         private val permissions: WritePermissions,
         private val settings: SettingsRepository,
         musicBrainzSource: MusicBrainzSource,
+        lyricsSource: OnlineLyricsSource,
         pictureBytes: PictureBytes,
         onlineSources: OnlineSourceSwitches,
         savedState: SavedStateHandle,
@@ -130,12 +136,18 @@ class TagEditorViewModel
         /** The length of the track, for the candidates of MusicBrainz. */
         private var trackLengthMs = 0L
 
+        /** One consent window for both network buttons of the editor. */
+        private val gate = ConsentGate(onlineSources)
+
+        /** "Find lyrics online" (task 2.8.10). */
+        private val lyricsLookup = LyricsLookup(lyricsSource, gate, viewModelScope)
+
         /** "Find in MusicBrainz" (task 2.8.8). */
         val musicBrainz =
             TrackMusicBrainz(
                 source = musicBrainzSource,
                 pictures = pictureBytes,
-                gate = ConsentGate(onlineSources),
+                gate = gate,
                 scope = viewModelScope,
                 draft = ::currentDraft,
                 trackLengthMs = { trackLengthMs },
@@ -144,6 +156,9 @@ class TagEditorViewModel
 
         init {
             viewModelScope.launch { load() }
+            viewModelScope.launch {
+                lyricsLookup.search.collect { found -> mutableState.update { it.copy(lyricsSearch = found) } }
+            }
             viewModelScope.launch {
                 musicBrainz.search.collect {
                         s ->
@@ -185,6 +200,29 @@ class TagEditorViewModel
         }
 
         fun onDraftChange(draft: TagDraft) = updateDraft(draft)
+
+        /** The answer of the consent window, for whichever network button asked. */
+        fun onConsent(agreed: Boolean) {
+            viewModelScope.launch { gate.answer(agreed) }
+        }
+
+        /** Searches with the names as they stand in the editor (task 2.8.10). */
+        fun onFindLyrics() {
+            val draft = currentDraft() ?: return
+            if (draft.title.isBlank()) return
+            lyricsLookup.find(
+                LyricsQuery(draft.artists.firstOrNull().orEmpty(), draft.title, draft.album, trackLengthMs),
+            )
+        }
+
+        /** "Use": the found text goes into the field; the file is written only by "Save". */
+        fun onUseLyrics() {
+            val found = state.value.lyricsSearch as? LyricsSearch.Found ?: return
+            currentDraft()?.let { updateDraft(it.copy(lyrics = found.text)) }
+            lyricsLookup.dismiss()
+        }
+
+        fun onDismissLyrics() = lyricsLookup.dismiss()
 
         fun onCoverClicked() = showDialog(EditorDialog.CoverMenu)
 

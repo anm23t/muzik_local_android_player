@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,6 +89,7 @@ fun PlayerScreen(
     onOpenAlbum: (Long) -> Unit,
     onHome: () -> Unit,
     onEditTags: (Long) -> Unit,
+    onFindLyrics: (Long) -> Unit,
     onSheetDrag: (Float) -> Unit,
     onSheetRelease: (Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -119,6 +121,8 @@ fun PlayerScreen(
 
     val coverLift = rememberCoverLift(lyricsViewModel, onSheetDrag, onSheetRelease)
     val lyrics = lyricsState.lyrics
+    // The tags or a lyrics file may have changed while another screen was over the player.
+    LaunchedEffect(Unit) { lyricsViewModel.onPlayerShown() }
     val titleLinks = TitleLinks(viewModel::artistChoices, onOpenArtist, viewModel::albumOf, onOpenAlbum)
 
     ScreenFrame(modifier.swipeGestures(vertical = closeSwipe), spacing = MuzzzloDimens.SmallGap) {
@@ -143,7 +147,7 @@ fun PlayerScreen(
                 contentDescription = stringResource(R.string.player_lyrics),
                 onClick = lyricsViewModel::onToggle,
                 accented = lyricsState.showLyrics,
-                enabled = lyricsState.available || lyricsState.showLyrics,
+                enabled = lyricsState.canToggle,
             )
             Spacer(Modifier.width(MuzzzloDimens.ContentGap))
             RoundIconButton(
@@ -203,6 +207,11 @@ fun PlayerScreen(
                                             durationMs = state.durationMs,
                                         ),
                                     onLineTap = lyricsViewModel::onLineTapped,
+                                    modifier = Modifier.graphicsLayer { translationX = coverSwipe.offsetPx },
+                                )
+                            } else if (lyricsState.showEmpty) {
+                                EmptyLyrics(
+                                    onFind = { lyricsState.trackId?.let(onFindLyrics) },
                                     modifier = Modifier.graphicsLayer { translationX = coverSwipe.offsetPx },
                                 )
                             }

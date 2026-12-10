@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -13,8 +14,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.model.Lyrics
 import org.muzzzlo.player.core.model.LyricsRepository
@@ -32,20 +36,28 @@ private const val STOP_TIMEOUT_MS = 5_000L
  * @property lyrics the lyrics of the playing track; null while they load or when it has none.
  * @property isLoading the lyrics of a new track are being read.
  * @property showLyrics the player shows the lyrics instead of the cover.
+ * @property showEmpty the lyrics view says that the track has none and offers to find them (task 2.8.10).
+ * @property trackId the playing track.
  */
 data class LyricsUiState(
     val lyrics: Lyrics? = null,
     val isLoading: Boolean = false,
     val showLyrics: Boolean = false,
+    val showEmpty: Boolean = false,
+    val trackId: Long? = null,
 ) {
-    /** The lyrics button works and the swipe up opens the lyrics. */
+    /** The track has lyrics: the swipe up opens them. */
     val available: Boolean get() = lyrics != null
+
+    /** The lyrics button works: for a track without lyrics it opens the empty state. */
+    val canToggle: Boolean get() = showLyrics || available || (trackId != null && !isLoading)
 }
 
 /** Lyrics of one track as they are being read; [durationMs] is the length of the track. */
 private data class LoadedLyrics(
     val lyrics: Lyrics?,
     val isLoading: Boolean,
+    val trackId: Long? = null,
     val durationMs: Long = 0,
 )
 
@@ -79,7 +91,8 @@ internal fun showsLyrics(
 /**
  * Reads the lyrics of the playing track while the big player is open and keeps the lyrics mode. The mode is a
  * setting, so it stays when the track changes and after the player closes; a track without lyrics shows the cover,
- * and the next track with lyrics brings them back.
+ * and the next track with lyrics brings them back. The button on a track without lyrics opens the empty state for
+ * that track only ([askedFor]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -90,32 +103,62 @@ class LyricsViewModel
         private val settings: SettingsRepository,
         private val repository: LyricsRepository,
     ) : ViewModel() {
+        /** The track whose lyrics view the user opened although it had no lyrics. */
+        private val askedFor = MutableStateFlow<Long?>(null)
+
+        /** Counts the requests to read the lyrics of the same track again. */
+        private val reloads = MutableStateFlow(0)
+
         private val loaded: Flow<LoadedLyrics> =
             player.state
                 .map { it.currentTrack }
                 .distinctUntilChanged { a, b -> a?.id == b?.id && a?.uri == b?.uri }
-                .flatMapLatest(::lyricsOf)
+                .onEach { track -> askedFor.update { asked -> asked?.takeIf { it == track?.id } } }
+                .flatMapLatest { track ->
+                    // Only the first read of a track says it is loading, so reading it again does not flash.
+                    reloads.withIndex().flatMapLatest { lyricsOf(track, announce = it.index == 0) }
+                }
 
         val state: StateFlow<LyricsUiState> =
             combine(
                 loaded,
                 settings.settings.map { it.lyricsShown to it.approximateWordHighlight }.distinctUntilChanged(),
-            ) { lyrics, wantedAndApproximate ->
-                lyrics to wantedAndApproximate
-            }.runningFold(LyricsUiState()) { previous, (lyrics, wantedAndApproximate) ->
+                askedFor,
+            ) { lyrics, wantedAndApproximate, asked ->
+                Triple(lyrics, wantedAndApproximate, asked)
+            }.runningFold(LyricsUiState()) { previous, (lyrics, wantedAndApproximate, asked) ->
                 val (wanted, approximate) = wantedAndApproximate
+                val askedHere = asked != null && asked == lyrics.trackId
+                // The empty state does not count: the next track must not open in the lyrics view because of it.
+                val wasShowing = previous.showLyrics && !previous.showEmpty
                 LyricsUiState(
                     lyrics = highlighted(lyrics.lyrics, approximate, lyrics.durationMs),
                     isLoading = lyrics.isLoading,
-                    showLyrics = showsLyrics(wanted, !lyrics.isLoading, lyrics.lyrics != null, previous.showLyrics),
+                    showLyrics =
+                        askedHere ||
+                            showsLyrics(wanted, !lyrics.isLoading, lyrics.lyrics != null, wasShowing),
+                    showEmpty = askedHere && !lyrics.isLoading && lyrics.lyrics == null,
+                    trackId = lyrics.trackId,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LyricsUiState())
 
         /** The lyrics button and the miniature cover: switches between the lyrics and the cover. */
         fun onToggle() {
             val current = state.value
-            if (!current.showLyrics && !current.available) return
-            viewModelScope.launch { settings.setLyricsShown(!current.showLyrics) }
+            when {
+                current.showEmpty -> askedFor.value = null
+                current.showLyrics -> {
+                    askedFor.value = null
+                    viewModelScope.launch { settings.setLyricsShown(false) }
+                }
+                current.available -> viewModelScope.launch { settings.setLyricsShown(true) }
+                current.canToggle -> askedFor.value = current.trackId
+            }
+        }
+
+        /** The player came on screen: the lyrics may have changed in the editor or on the search screen. */
+        fun onPlayerShown() {
+            reloads.update { it + 1 }
         }
 
         /** A swipe up over the cover opens the lyrics; false when the track has none, so the cover bounces back. */
@@ -128,13 +171,17 @@ class LyricsViewModel
         /** A tap on a synchronised line jumps to it. */
         fun onLineTapped(timeMs: Long) = player.seekTo(timeMs)
 
-        private fun lyricsOf(track: Track?): Flow<LoadedLyrics> =
+        private fun lyricsOf(
+            track: Track?,
+            announce: Boolean,
+        ): Flow<LoadedLyrics> =
             if (track == null) {
                 flowOf(LoadedLyrics(null, isLoading = false))
             } else {
                 flow {
-                    emit(LoadedLyrics(null, isLoading = true))
-                    emit(LoadedLyrics(repository.lyricsOf(track.id)?.lyrics, isLoading = false, track.durationMs))
+                    if (announce) emit(LoadedLyrics(null, isLoading = true, trackId = track.id))
+                    val lyrics = repository.lyricsOf(track.id)?.lyrics
+                    emit(LoadedLyrics(lyrics, isLoading = false, trackId = track.id, durationMs = track.durationMs))
                 }
             }
     }

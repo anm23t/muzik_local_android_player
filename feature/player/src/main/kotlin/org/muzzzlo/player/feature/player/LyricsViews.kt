@@ -43,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
+import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.gesture.AxisSwipe
 import org.muzzzlo.player.core.designsystem.gesture.RUBBER_BAND
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
@@ -56,6 +57,7 @@ import org.muzzzlo.player.core.model.PlayerState
 import org.muzzzlo.player.core.model.lineAt
 import org.muzzzlo.player.core.model.lyricSides
 import kotlin.math.abs
+import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /** Lines that are not sung now are dimmed this much (task 2.0.7, no mockup, DESIGN.md, section 7). */
 private const val DIMMED_ALPHA = 0.45f
@@ -154,6 +156,34 @@ internal fun LyricsPane(
     when (lyrics) {
         is Lyrics.Plain -> PlainLyrics(lyrics, modifier)
         is Lyrics.Synced -> SyncedLyrics(lyrics, playback, onLineTap, modifier)
+    }
+}
+
+/**
+ * The lyrics view of a track without lyrics, opened by the lyrics button (task 2.8.10, no mockup): it says so and
+ * offers to find them online.
+ */
+@Composable
+internal fun EmptyLyrics(
+    onFind: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.player_no_lyrics),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MuzzzloColors.TextSecondary,
+            textAlign = TextAlign.Center,
+        )
+        PillButton(
+            text = stringResource(R.string.player_find_lyrics),
+            onClick = onFind,
+            icon = DesignR.drawable.ic_search,
+        )
     }
 }
 

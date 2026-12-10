@@ -179,4 +179,33 @@
         <item quantity="many">%d треков</item>
         <item quantity="other">%d трека</item>
     </plurals>
+    <string name="tag_editor_lyrics_find">Найти текст в сети</string>
+    <string name="lyrics_online_title">Тексты из lrclib.net</string>
+    <string name="lyrics_online_searching">Идёт поиск…</string>
+    <string name="lyrics_online_nothing">На lrclib.net нет текста этого трека.</string>
+    <string name="lyrics_online_instrumental">На lrclib.net трек отмечен как инструментальный: слов в нём нет.</string>
+    <string name="lyrics_online_failed">Поиск не удался. Проверьте соединение и попробуйте ещё раз.</string>
+    <string name="lyrics_online_synced">Синхронизированный текст</string>
+    <string name="lyrics_online_plain">Текст без времени</string>
+    <string name="lyrics_online_use">Использовать</string>
+    <string name="lyrics_online_retry">Попробовать ещё раз</string>
+    <string name="lyrics_batch_title">Поиск текстов</string>
+    <plurals name="lyrics_batch_confirm">
+        <item quantity="one">Найти на lrclib.net текст для %d трека и записать найденное в файл. Трек с текстом будет пропущен.</item>
+        <item quantity="few">Найти на lrclib.net тексты для %d треков и записать найденное в файлы. Треки с текстом будут пропущены.</item>
+        <item quantity="many">Найти на lrclib.net тексты для %d треков и записать найденное в файлы. Треки с текстом будут пропущены.</item>
+        <item quantity="other">Найти на lrclib.net тексты для %d треков и записать найденное в файлы. Треки с текстом будут пропущены.</item>
+    </plurals>
+    <string name="lyrics_batch_start">Начать</string>
+    <string name="lyrics_batch_searching">Поиск: %1$d из %2$d</string>
+    <string name="lyrics_batch_writing">Запись: %1$d из %2$d</string>
+    <string name="lyrics_batch_stop">Остановить</string>
+    <string name="lyrics_batch_stopping">Остановка после текущего трека…</string>
+    <string name="lyrics_batch_stopped">Остановлено до конца списка.</string>
+    <string name="lyrics_batch_result">Найдено %1$d из %2$d.</string>
+    <string name="lyrics_batch_skipped">Пропущено, текст уже есть: %1$d.</string>
+    <string name="lyrics_batch_network">Поиск прерван: lrclib.net не отвечает. Проверьте соединение.</string>
+    <string name="lyrics_batch_permission">Приложению не разрешили изменить файлы.</string>
+    <string name="lyrics_batch_not_written">Не удалось записать:\n%1$s</string>
+    <string name="lyrics_batch_done">Готово</string>
 </resources>

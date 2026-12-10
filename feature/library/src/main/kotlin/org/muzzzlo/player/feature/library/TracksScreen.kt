@@ -63,6 +63,7 @@ fun TracksScreen(
                 onSelectAll = viewModel::onSelectAll,
                 onEditTags = { onEditTracks(viewModel.takePicked()) },
                 addToPlaylist = viewModel::addPickedToPlaylist,
+                takePicked = viewModel::takePicked,
                 onRenameFiles = onRenameFiles?.let { rename -> { rename(viewModel.takePicked()) } },
             )
         } else {

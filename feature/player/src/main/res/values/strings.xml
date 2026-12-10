@@ -44,4 +44,6 @@
     <string name="sound_reset_speed">Back to 1.0×</string>
     <string name="sound_preset_nightcore">Nightcore</string>
     <string name="sound_preset_slowed">Slowed</string>
+    <string name="player_no_lyrics">This track has no lyrics.</string>
+    <string name="player_find_lyrics">Find lyrics online</string>
 </resources>

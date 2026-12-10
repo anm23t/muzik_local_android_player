@@ -140,7 +140,11 @@ class LyricsSaver(
         }
     }
 
-    private suspend fun saveToTag(
+    /**
+     * Writes [text] as it is into the lyrics tag, every other tag kept: also for text that is not written from
+     * [Lyrics], such as lyrics found online (task 2.8.10).
+     */
+    suspend fun saveToTag(
         trackId: Long,
         text: String,
     ): LyricsSaveResult {

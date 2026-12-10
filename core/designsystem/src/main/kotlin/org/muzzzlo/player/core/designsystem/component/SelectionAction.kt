@@ -31,6 +31,10 @@ enum class SelectionAction(
     EditTags(R.drawable.ic_pencil, R.string.selection_edit_tags),
     AddToPlaylist(R.drawable.ic_list_plus, R.string.track_action_add_to_playlist),
     RenameFiles(R.drawable.ic_file_pen, R.string.selection_rename_files),
+    FindLyrics(R.drawable.ic_text, R.string.selection_find_lyrics),
+
+    /** Opens the actions that do not fit into the bar. */
+    More(R.drawable.ic_more_horizontal, R.string.selection_more),
 }
 
 /**
@@ -45,7 +49,7 @@ fun SelectionBar(
     onSelectAll: () -> Unit,
     onAction: (SelectionAction) -> Unit,
     modifier: Modifier = Modifier,
-    actions: List<SelectionAction> = SelectionAction.entries,
+    actions: List<SelectionAction>,
 ) {
     Row(
         modifier.fillMaxWidth(),
@@ -82,7 +86,8 @@ fun SelectionBar(
 /**
  * [SelectionBar] with the actions carried out: "Edit tags" and "Rename files" go to [onEditTags] and
  * [onRenameFiles] (null leaves the button out), "Add to playlist" opens the picker of [addToPlaylist] for the picked
- * tracks.
+ * tracks, "Find lyrics" takes them with [takePicked] to [LocalLyricsBatch] (task 2.8.10). The bar has room for three
+ * buttons: with both "Rename files" and "Find lyrics" they stand in the window behind "More".
  */
 @Composable
 fun PickedTracksBar(
@@ -91,23 +96,50 @@ fun PickedTracksBar(
     onSelectAll: () -> Unit,
     onEditTags: () -> Unit,
     addToPlaylist: () -> AddToPlaylist,
+    takePicked: () -> List<Long>,
     modifier: Modifier = Modifier,
     onRenameFiles: (() -> Unit)? = null,
 ) {
     var target by remember { mutableStateOf<AddToPlaylist?>(null) }
+    var moreOpen by remember { mutableStateOf(false) }
+    val findLyrics = LocalLyricsBatch.current
+    val onAction: (SelectionAction) -> Unit = { action ->
+        when (action) {
+            SelectionAction.EditTags -> onEditTags()
+            SelectionAction.AddToPlaylist -> target = addToPlaylist()
+            SelectionAction.RenameFiles -> onRenameFiles?.invoke()
+            SelectionAction.FindLyrics -> findLyrics?.open(takePicked())
+            SelectionAction.More -> moreOpen = true
+        }
+    }
+    val extra =
+        listOfNotNull(
+            SelectionAction.RenameFiles.takeIf { onRenameFiles != null },
+            SelectionAction.FindLyrics.takeIf { findLyrics != null },
+        )
     SelectionBar(
         count = count,
         onClose = onClose,
         onSelectAll = onSelectAll,
-        onAction = { action ->
-            when (action) {
-                SelectionAction.EditTags -> onEditTags()
-                SelectionAction.AddToPlaylist -> target = addToPlaylist()
-                SelectionAction.RenameFiles -> onRenameFiles?.invoke()
-            }
-        },
+        onAction = onAction,
         modifier = modifier,
-        actions = SelectionAction.entries.filter { it != SelectionAction.RenameFiles || onRenameFiles != null },
+        actions =
+            listOf(SelectionAction.EditTags, SelectionAction.AddToPlaylist) +
+                if (extra.size > 1) listOf(SelectionAction.More) else extra,
     )
+    if (moreOpen) {
+        MuzzzloDialog(title = stringResource(R.string.selection_more), onDismiss = { moreOpen = false }) {
+            extra.forEach { action ->
+                ActionRow(
+                    icon = action.icon,
+                    text = stringResource(action.label),
+                    onClick = {
+                        moreOpen = false
+                        onAction(action)
+                    },
+                )
+            }
+        }
+    }
     target?.let { AddToPlaylistDialogs(it, onDismiss = { target = null }) }
 }

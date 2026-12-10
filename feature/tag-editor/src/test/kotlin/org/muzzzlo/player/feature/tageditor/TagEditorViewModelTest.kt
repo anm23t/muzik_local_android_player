@@ -31,12 +31,15 @@ import org.muzzzlo.player.core.model.EmbeddedPicture
 import org.muzzzlo.player.core.model.EqualizerSettings
 import org.muzzzlo.player.core.model.FileTags
 import org.muzzzlo.player.core.model.FontPair
+import org.muzzzlo.player.core.model.FoundLyrics
 import org.muzzzlo.player.core.model.InterfaceTheme
 import org.muzzzlo.player.core.model.LibraryRepository
+import org.muzzzlo.player.core.model.LyricsQuery
 import org.muzzzlo.player.core.model.MbRecording
 import org.muzzzlo.player.core.model.MbReleaseRef
 import org.muzzzlo.player.core.model.MusicBrainzSource
 import org.muzzzlo.player.core.model.OnlineLookup
+import org.muzzzlo.player.core.model.OnlineLyricsSource
 import org.muzzzlo.player.core.model.OnlineSource
 import org.muzzzlo.player.core.model.OnlineSourceSwitches
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
@@ -68,6 +71,8 @@ class TagEditorViewModelTest {
     private val settings = FakeSettings()
     private val switches = FakeSwitches()
     private val musicBrainz = FakeMusicBrainz()
+    private val lyricsQueries = mutableListOf<LyricsQuery>()
+    private var lyricsFound: OnlineLookup<FoundLyrics> = OnlineLookup.NotFound
     private val pictureBytes = PictureBytes { bytes -> if (bytes.contentEquals(COVER_BYTES)) picked else null }
 
     @BeforeEach
@@ -87,12 +92,68 @@ class TagEditorViewModelTest {
             },
             settings = settings,
             musicBrainzSource = musicBrainz,
+            lyricsSource =
+                OnlineLyricsSource { query ->
+                    lyricsQueries += query
+                    lyricsFound
+                },
             pictureBytes = pictureBytes,
             onlineSources = switches,
             savedState = SavedStateHandle(mapOf(TRACK_ID_ARG to TRACK_ID)),
         )
 
     private fun TagEditorViewModel.retitle(title: String) = onDraftChange(state.value.draft!!.copy(title = title))
+
+    @Test
+    fun `with lrclib off the lyrics search asks first and sends nothing`() {
+        val viewModel = viewModel()
+        viewModel.onFindLyrics()
+
+        assertEquals(OnlineSource.LRCLIB, viewModel.state.value.consent)
+        viewModel.onConsent(false)
+        assertNull(viewModel.state.value.consent)
+        assertEquals(emptyList<LyricsQuery>(), lyricsQueries)
+        assertNull(viewModel.state.value.lyricsSearch)
+    }
+
+    @Test
+    fun `found lyrics are shown and fill the field only on use`() {
+        lyricsFound = OnlineLookup.Found(FoundLyrics.Text("[00:01.00] words", synced = true))
+        val viewModel = viewModel()
+        viewModel.onFindLyrics()
+        viewModel.onConsent(true)
+
+        assertEquals(listOf(LyricsQuery("A", "Song", "", 1_000)), lyricsQueries)
+        assertEquals(LyricsSearch.Found("[00:01.00] words", synced = true), viewModel.state.value.lyricsSearch)
+        assertEquals("", viewModel.state.value.draft?.lyrics)
+
+        viewModel.onUseLyrics()
+
+        assertEquals("[00:01.00] words", viewModel.state.value.draft?.lyrics)
+        assertNull(viewModel.state.value.lyricsSearch)
+        assertTrue(viewModel.state.value.canSave)
+        assertEquals(emptyList<TagEdit>(), repository.writes)
+    }
+
+    @Test
+    fun `no lyrics, no words and a failure are told apart`() {
+        switches.enabled.value = setOf(OnlineSource.LRCLIB)
+        val viewModel = viewModel()
+
+        val answers =
+            listOf(
+                OnlineLookup.NotFound to LyricsSearch.NothingFound,
+                OnlineLookup.Found(FoundLyrics.Instrumental) to LyricsSearch.Instrumental,
+                OnlineLookup.Failed to LyricsSearch.Failed,
+            )
+        answers.forEach { (answer, shown) ->
+            lyricsFound = answer
+            viewModel.onFindLyrics()
+            assertEquals(shown, viewModel.state.value.lyricsSearch)
+        }
+        viewModel.onDismissLyrics()
+        assertNull(viewModel.state.value.lyricsSearch)
+    }
 
     @Test
     fun `the editor shows the tags and the cover of the file`() {
@@ -531,7 +592,7 @@ class TagEditorViewModelTest {
     }
 }
 
-private class FakeSettings : SettingsRepository {
+internal class FakeSettings : SettingsRepository {
     override suspend fun setListSort(
         list: SortedList,
         sort: StoredSort,

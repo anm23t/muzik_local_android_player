@@ -64,15 +64,55 @@ class LyricsViewModelTest {
         }
 
     @Test
-    fun `a track without lyrics shows the cover and its button does nothing`() =
+    fun `a track without lyrics shows the cover and only its button opens the empty state`() =
         runTest {
             val vm = viewModel()
             play(without)
+            assertFalse(vm.state.value.showLyrics)
+            assertTrue(vm.state.value.canToggle)
+            assertFalse(vm.onSwipeUp())
 
             vm.onToggle()
-            assertFalse(vm.state.value.available)
+            assertTrue(vm.state.value.showLyrics)
+            assertTrue(vm.state.value.showEmpty)
+            assertEquals(3L, vm.state.value.trackId)
+
+            vm.onToggle()
+            assertFalse(vm.state.value.showLyrics)
             assertFalse(settings.settings.value.lyricsShown)
-            assertFalse(vm.onSwipeUp())
+        }
+
+    @Test
+    fun `the empty state is closed by the next track and does not come back with its own`() =
+        runTest {
+            val vm = viewModel()
+            play(without)
+            vm.onToggle()
+
+            play(withLyrics)
+            assertFalse(vm.state.value.showLyrics)
+
+            play(without)
+            assertFalse(vm.state.value.showLyrics)
+        }
+
+    @Test
+    fun `lyrics found online appear in place of the empty state, read again without a loading flash`() =
+        runTest {
+            val vm = viewModel()
+            play(without)
+            vm.onToggle()
+            repository.found += 3L
+
+            vm.onPlayerShown()
+
+            assertTrue(vm.state.value.showLyrics)
+            assertFalse(vm.state.value.showEmpty)
+            assertTrue(vm.state.value.available)
+            assertFalse(vm.state.value.isLoading)
+
+            vm.onToggle()
+            assertFalse(vm.state.value.showLyrics)
         }
 
     @Test
@@ -134,6 +174,7 @@ class LyricsViewModelTest {
             play(null)
             assertFalse(vm.state.value.showLyrics)
             assertFalse(vm.state.value.available)
+            assertFalse(vm.state.value.canToggle)
         }
 
     @Test
@@ -149,12 +190,22 @@ class LyricsViewModelTest {
     private class FakeLyrics : LyricsRepository {
         var next: CompletableDeferred<TrackLyrics?>? = null
 
+        /** Tracks that got lyrics after the start. */
+        val found = mutableSetOf<Long>()
+
         override suspend fun lyricsOf(trackId: Long): TrackLyrics? {
             next?.let {
                 next = null
                 return it.await()
             }
-            return if (trackId == 3L) null else TrackLyrics(Lyrics.Plain("Text $trackId"), LyricsSource.TAG)
+            return if (trackId == 3L && trackId !in found) {
+                null
+            } else {
+                TrackLyrics(
+                    Lyrics.Plain("Text $trackId"),
+                    LyricsSource.TAG,
+                )
+            }
         }
     }
 }

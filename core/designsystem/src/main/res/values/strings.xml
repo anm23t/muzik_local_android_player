@@ -68,4 +68,6 @@
     <string name="network_lrclib" translatable="false">lrclib.net</string>
     <string name="network_musicbrainz_sends">Only when you press the button, musicbrainz.org and coverartarchive.org get the artist, title, album and length of the track, or the album, its artist and number of tracks. Your files, ratings and listening statistics are never sent.</string>
     <string name="network_lrclib_sends">Only when you press the button, lrclib.net gets the artist, title, album and length of the track. Your files, ratings and listening statistics are never sent.</string>
+    <string name="selection_find_lyrics">Find lyrics online</string>
+    <string name="selection_more">More</string>
 </resources>
