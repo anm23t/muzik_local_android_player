@@ -246,17 +246,6 @@ interface ListenEventDao {
         limit: Int,
     ): Flow<List<TopTrackRow>>
 
-    /** Counted listens of the tracks of one artist, all time. */
-    @Query(
-        """
-        SELECT COUNT(*)
-        FROM listen_event e
-        JOIN track_artist ta ON ta.track_id = e.track_id
-        WHERE e.counted = 1 AND ta.artist_id = :artistId
-        """,
-    )
-    fun observeArtistPlayCount(artistId: Long): Flow<Int>
-
     /**
      * Albums of the latest listens, counted or skipped, the most recent first. Listens of tracks that are gone,
      * tracks without an album and queues started from a playlist are left out.

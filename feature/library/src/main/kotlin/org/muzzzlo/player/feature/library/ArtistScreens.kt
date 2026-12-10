@@ -43,6 +43,7 @@ import org.muzzzlo.player.core.designsystem.component.CoverTile
 import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
 import org.muzzzlo.player.core.designsystem.component.OutlinedPanel
 import org.muzzzlo.player.core.designsystem.component.PillButton
+import org.muzzzlo.player.core.designsystem.component.RatingPill
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
 import org.muzzzlo.player.core.designsystem.component.ScreenFrame
 import org.muzzzlo.player.core.designsystem.component.SectionTitle
@@ -115,6 +116,7 @@ fun ArtistListScreen(
                     if (state.selecting) viewModel.onArtistTicked(artist.id) else onOpenArtist(artist.id)
                 },
                 selected = artist.id in state.selectedIds,
+                ratingTenths = artist.ratingTenths,
                 photo =
                     artist.photoPath?.let { path ->
                         @Composable {
@@ -214,7 +216,7 @@ private val ArtistSortField.label: Int
 
 /**
  * Artist card (33:714) with back and home on top (owner's decision, DESIGN.md, section 3). A long press on the
- * photo picks a new one. The header shows the artist's total listens, the top songs play as a queue.
+ * photo picks a new one. The header shows the artist's mean rating, the top songs play as a queue.
  *
  * @param onOpenSongs opens the list of all songs of the artist ("All Songs").
  * @param onEditArtist opens the profile editor (rename, merge, split) of the artist with this id.
@@ -263,7 +265,6 @@ fun ArtistScreen(
             ) {
                 ArtistHeader(
                     artist,
-                    totalPlays = state.totalPlays,
                     onPhotoLongPress = { if (artist.photoPath == null) pickPhoto() else photoMenuOpen = true },
                 )
                 TopSongs(state.topSongs, viewModel::onTopSongClicked)
@@ -289,7 +290,6 @@ fun ArtistScreen(
 @Composable
 private fun ArtistHeader(
     artist: Artist,
-    totalPlays: Int,
     onPhotoLongPress: () -> Unit,
 ) {
     OutlinedPanel {
@@ -322,11 +322,7 @@ private fun ArtistHeader(
                     style = MaterialTheme.typography.titleSmall,
                     color = MuzzzloColors.TextSecondary,
                 )
-                Text(
-                    text = pluralStringResource(R.plurals.artist_play_count, totalPlays, totalPlays),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MuzzzloColors.TextSecondary,
-                )
+                artist.ratingTenths?.let { RatingPill(it) }
             }
         }
     }

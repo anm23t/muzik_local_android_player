@@ -166,8 +166,6 @@ class ListenWriterTest {
             limit: Int,
         ) = emptyFlow<List<TopTrackRow>>()
 
-        override fun observeArtistPlayCount(artistId: Long) = emptyFlow<Int>()
-
         override fun observeRecentAlbums(limit: Int) = emptyFlow<List<RecentAlbumRow>>()
     }
 

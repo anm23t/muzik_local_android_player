@@ -80,6 +80,7 @@ fun AlbumRow(
  * @param photo photo added by the user; null shows the empty circle of the mockup.
  * @param selected the row is ticked in the selection mode: the accent container behind it, as in a chosen option
  * of the sort dialog (15:117; not in the mockup, DESIGN.md, section 7).
+ * @param ratingTenths mean rating of the artist in tenths, shown as a [RatingPill] at the end; null shows nothing.
  */
 @Composable
 fun ArtistRow(
@@ -88,6 +89,7 @@ fun ArtistRow(
     modifier: Modifier = Modifier,
     photo: (@Composable (Modifier) -> Unit)? = null,
     selected: Boolean = false,
+    ratingTenths: Int? = null,
 ) {
     Row(
         modifier
@@ -109,6 +111,7 @@ fun ArtistRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (ratingTenths != null) RatingPill(ratingTenths)
     }
 }
 

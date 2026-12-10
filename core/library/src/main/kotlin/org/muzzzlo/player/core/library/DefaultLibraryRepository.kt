@@ -55,7 +55,10 @@ internal class DefaultLibraryRepository
 
         override fun observeArtists(): Flow<List<Artist>> =
             dao.observeArtists().map { rows ->
-                rows.map { Artist(it.id, it.name, it.trackCount, it.photoPath, it.dateAdded) }
+                rows.map {
+                    val rating = AlbumRating.of(it.ratingSum, it.ratedCount)
+                    Artist(it.id, it.name, it.trackCount, it.photoPath, it.dateAdded, rating)
+                }
             }.flowOn(dispatchers.default)
 
         override fun observeArtistTracks(artistId: Long): Flow<List<Track>> =

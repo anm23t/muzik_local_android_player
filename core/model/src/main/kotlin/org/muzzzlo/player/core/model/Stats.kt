@@ -71,9 +71,6 @@ interface StatsRepository {
         limit: Int = DEFAULT_TOP_LIMIT,
     ): Flow<List<TopTrack>>
 
-    /** Counted listens of all tracks of one artist, all time; every artist of a track gets the listen. */
-    fun artistPlays(artistId: Long): Flow<Int>
-
     /**
      * Albums of the latest listens (counted or skipped) with the time of the latest one, the most recent first, at
      * most [limit]. Listens of deleted tracks, of tracks without an album and of queues started from a playlist do

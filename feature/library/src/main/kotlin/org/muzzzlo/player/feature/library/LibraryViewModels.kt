@@ -327,7 +327,6 @@ data class ArtistUiState(
     val artist: Artist? = null,
     val discography: ArtistDiscography = ArtistDiscography(),
     val topSongs: List<ArtistTopSong> = emptyList(),
-    val totalPlays: Int = 0,
     val isLoaded: Boolean = false,
 )
 
@@ -338,8 +337,8 @@ data class ArtistTopSong(
 )
 
 /**
- * Artist card (33:714): photo, number of songs and total listens, top songs (up to five, all time) and albums.
- * Every artist of a track gets its listens, so a feature track counts for each of them.
+ * Artist card (33:714): photo, number of songs and mean rating, top songs (up to five, all time) and albums.
+ * Every artist of a track gets its listens and its rating, so a feature track counts for each of them.
  *
  * Opened by id from the artist list ([ARTIST_ID_ARG]) or by name from the player and the album card
  * ([ARTIST_NAME_ARG]), where only names are at hand.
@@ -367,9 +366,8 @@ class ArtistViewModel
                         library.observeArtists().map { artists -> artists.firstOrNull { it.id == id } },
                         library.observeArtistAlbums(id),
                         topSongs(id),
-                        stats.artistPlays(id),
-                    ) { artist, discography, top, plays ->
-                        ArtistUiState(artist, discography, top, plays, isLoaded = true)
+                    ) { artist, discography, top ->
+                        ArtistUiState(artist, discography, top, isLoaded = true)
                     }
                 }
             }.stateIn(this, ArtistUiState())

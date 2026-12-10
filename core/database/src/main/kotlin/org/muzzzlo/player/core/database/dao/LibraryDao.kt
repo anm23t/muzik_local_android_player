@@ -40,6 +40,7 @@ data class AlbumRow(
  *
  * @property photoPath copy of the photo the user picked (column `photo_uri`).
  * @property dateAdded when the first of their tracks appeared on the device (MediaStore `date_added`, seconds).
+ * @property ratedCount present tracks with a rating, [ratingSum] is the sum of those ratings in tenths.
  */
 data class ArtistRow(
     val id: Long,
@@ -47,6 +48,8 @@ data class ArtistRow(
     @ColumnInfo(name = "photo_uri") val photoPath: String?,
     @ColumnInfo(name = "track_count") val trackCount: Int,
     @ColumnInfo(name = "date_added") val dateAdded: Long?,
+    @ColumnInfo(name = "rated_count") val ratedCount: Int,
+    @ColumnInfo(name = "rating_sum") val ratingSum: Long,
 )
 
 /**
@@ -207,7 +210,8 @@ interface LibraryDao {
     fun observeAlbumArtists(): Flow<List<AlbumArtistName>>
 
     @Query(
-        "SELECT ar.id, ar.name, ar.photo_uri, COUNT(t.id) AS track_count, MIN(t.date_added) AS date_added " +
+        "SELECT ar.id, ar.name, ar.photo_uri, COUNT(t.id) AS track_count, MIN(t.date_added) AS date_added, " +
+            "COUNT(t.rating_tenths) AS rated_count, COALESCE(SUM(t.rating_tenths), 0) AS rating_sum " +
             "FROM artist ar JOIN track_artist ta ON ta.artist_id = ar.id " +
             "JOIN track t ON t.id = ta.track_id AND t.is_missing = 0 " +
             "GROUP BY ar.id ORDER BY ar.name_key",

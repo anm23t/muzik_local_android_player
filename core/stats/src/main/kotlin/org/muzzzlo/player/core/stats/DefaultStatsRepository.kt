@@ -72,8 +72,6 @@ internal class DefaultStatsRepository
                 rows.map { TopTrack(it.trackId, it.title, snapshotNames(it.artistsSnapshot), it.plays, it.playedMs) }
             }
 
-        override fun artistPlays(artistId: Long): Flow<Int> = dao.observeArtistPlayCount(artistId)
-
         override fun recentAlbums(limit: Int): Flow<List<RecentAlbum>> =
             dao.observeRecentAlbums(limit).map { rows -> rows.map { RecentAlbum(it.albumId, it.lastListenedAt) } }
     }

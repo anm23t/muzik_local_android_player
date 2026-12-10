@@ -1,8 +1,9 @@
 package org.muzzzlo.player.core.model
 
 /**
- * The rating of an album (task 2.0.3): the arithmetic mean of the ratings of its tracks. It is not stored, it is
- * counted from the track ratings in tenths (CLAUDE.md, decision 12), so nothing can get out of step with them.
+ * The rating of an album (task 2.0.3) or of an artist (task 2.8.2): the arithmetic mean of the ratings of its
+ * tracks. It is not stored, it is counted from the track ratings in tenths (CLAUDE.md, decision 12), so nothing
+ * can get out of step with them.
  */
 object AlbumRating {
     /**

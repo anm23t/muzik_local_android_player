@@ -331,12 +331,5 @@ class ListenEventDaoStatsTest {
             listen(null, 21)
             val top = dao.observeArtistTopTracks(x, 5).first()
             assertEquals(5, top.size)
-            assertEquals(7, dao.observeArtistPlayCount(x).first())
-        }
-
-    @Test
-    fun artistPlayCountOfNoListensIsZero() =
-        runBlocking {
-            assertEquals(0, dao.observeArtistPlayCount(artist("X")).first())
         }
 }

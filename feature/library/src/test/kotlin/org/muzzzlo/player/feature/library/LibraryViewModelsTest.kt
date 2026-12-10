@@ -432,15 +432,25 @@ class LibraryViewModelsTest {
         }
 
     @Test
-    fun `the artist card shows the top songs and the total listens`() =
+    fun `the artist card follows the rating of the artist`() =
+        runTest {
+            val viewModel = ArtistViewModel(library, stats, player, SavedStateHandle(mapOf(ARTIST_ID_ARG to anna.id)))
+            subscribe(viewModel.state)
+            assertEquals(null, viewModel.state.value.artist?.ratingTenths)
+
+            library.artists.value = listOf(anna.copy(ratingTenths = 84))
+
+            assertEquals(84, viewModel.state.value.artist?.ratingTenths)
+        }
+
+    @Test
+    fun `the artist card shows the top songs with their listens`() =
         runTest {
             stats.artistTop.value = listOf(topSecond, topFirst)
-            stats.artistPlayCount.value = 9
             val viewModel = ArtistViewModel(library, stats, player, SavedStateHandle(mapOf(ARTIST_ID_ARG to anna.id)))
             subscribe(viewModel.state)
 
             assertEquals(listOf(second to 4, first to 3), viewModel.state.value.topSongs.map { it.track to it.plays })
-            assertEquals(9, viewModel.state.value.totalPlays)
         }
 
     @Test
@@ -714,7 +724,6 @@ class LibraryViewModelsTest {
     private class FakeStats : StatsRepository {
         val recent = MutableStateFlow<List<RecentAlbum>>(emptyList())
         val artistTop = MutableStateFlow<List<TopTrack>>(emptyList())
-        val artistPlayCount = MutableStateFlow(0)
 
         override fun totals(period: StatsPeriod) = error("not used")
 
@@ -738,8 +747,6 @@ class LibraryViewModelsTest {
             limit: Int,
         ) = artistTop
 
-        override fun artistPlays(artistId: Long) = artistPlayCount
-
         override fun recentAlbums(limit: Int) = recent
     }
 
@@ -750,7 +757,7 @@ class LibraryViewModelsTest {
     ) : LibraryRepository {
         private val tracks = MutableStateFlow(tracks)
         private val albums = MutableStateFlow(albums)
-        private val artists = MutableStateFlow(artists)
+        val artists = MutableStateFlow(artists)
         val photoCalls = mutableListOf<String>()
 
         /** The library now holds [list], as after a scan. */

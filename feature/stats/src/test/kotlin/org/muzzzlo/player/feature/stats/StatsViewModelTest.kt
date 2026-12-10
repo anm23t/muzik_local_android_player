@@ -304,8 +304,6 @@ class StatsViewModelTest {
             limit: Int,
         ) = flowOf(emptyList<TopTrack>())
 
-        override fun artistPlays(artistId: Long) = flowOf(0)
-
         override fun recentAlbums(limit: Int) = flowOf(emptyList<RecentAlbum>())
     }
 }
